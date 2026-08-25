@@ -8,9 +8,14 @@ inter_expr: simple_expr SUB simple_expr SUP simple_expr -> sub_sup
            | simple_expr
 
 simple_expr: atom
+           | "[" matrix_rows "]"                        -> matrix
            | left_bracket expr right_bracket            -> grouped
            | UNARY_OP simple_expr                       -> unary
            | BINARY_OP simple_expr simple_expr          -> binary
+
+matrix_rows: matrix_row ("," matrix_row)*
+matrix_row: "[" matrix_elements "]"
+matrix_elements: expr ("," expr)*
 
 atom: IDENTIFIER
      | NUMBER

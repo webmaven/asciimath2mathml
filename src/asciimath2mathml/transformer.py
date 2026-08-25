@@ -198,6 +198,71 @@ class MathMLTransformer(Transformer):
         row.append(children[2])
         return row
 
+    def matrix(self, children):
+        """Transforms matrix notation into MathML mtable."""
+        # children[0] is the matrix_rows node
+        matrix_rows_node = children[0]
+        
+        # Create wrapper mrow with brackets
+        wrapper = ET.Element("mrow")
+        
+        # Left bracket
+        left_bracket = ET.SubElement(wrapper, "mo")
+        left_bracket.text = "["
+        
+        # Create mtable
+        mtable = ET.SubElement(wrapper, "mtable")
+        
+        # matrix_rows_node contains list of row elements
+        if hasattr(matrix_rows_node, 'tag') and matrix_rows_node.tag == "mtr":
+            # Single row
+            mtable.append(matrix_rows_node)
+        elif isinstance(matrix_rows_node, list):
+            # Multiple rows
+            for row in matrix_rows_node:
+                if hasattr(row, 'tag'):
+                    mtable.append(row)
+        
+        # Right bracket
+        right_bracket = ET.SubElement(wrapper, "mo")
+        right_bracket.text = "]"
+        
+        return wrapper
+
+    def matrix_rows(self, children):
+        """Collects matrix rows."""
+        # Filter to get only mtr elements
+        rows = [c for c in children if hasattr(c, 'tag') and c.tag == "mtr"]
+        if len(rows) == 1:
+            return rows[0]
+        return rows
+
+    def matrix_row(self, children):
+        """Transforms a single matrix row into mtr."""
+        # children[0] is matrix_elements
+        mtr = ET.Element("mtr")
+        
+        elements_node = children[0]
+        if isinstance(elements_node, list):
+            for elem in elements_node:
+                if hasattr(elem, 'tag'):
+                    mtd = ET.SubElement(mtr, "mtd")
+                    mtd.append(elem)
+        elif hasattr(elements_node, 'tag'):
+            # Single element
+            mtd = ET.SubElement(mtr, "mtd")
+            mtd.append(elements_node)
+        
+        return mtr
+
+    def matrix_elements(self, children):
+        """Collects elements within a matrix row."""
+        # Filter to Elements only
+        elements = [c for c in children if hasattr(c, 'tag')]
+        if len(elements) == 1:
+            return elements[0]
+        return elements
+
     def atom(self, children):
         """Terminal token conversions mapping dictionary."""
         token = children[0]
