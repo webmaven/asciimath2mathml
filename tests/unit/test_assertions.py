@@ -190,3 +190,18 @@ def test_matrix_notation():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_special_symbols():
+    """Special mathematical symbols like infinity."""
+    res = convert("x -> oo")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mi>x</mi>'
+        '<mo>→</mo>'
+        '<mo>∞</mo>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
