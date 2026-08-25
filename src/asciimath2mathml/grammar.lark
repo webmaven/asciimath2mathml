@@ -31,6 +31,7 @@ BINARY_OP: "frac" | "root" | "stackrel"
 IDENTIFIER: /[A-Za-z][A-Za-z0-9]*/
           | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
           | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
+          | "sum" | "prod" | "int" | "oint" | "lim"
 
 NUMBER: /-?[0-9]+(\.[0-9]+)?/
 OPERATOR: "+" | "-" | "*" | "=" | "<" | ">" | "->" | "=>"

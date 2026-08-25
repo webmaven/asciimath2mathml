@@ -64,9 +64,25 @@ class MathMLTransformer(Transformer):
         """Structural layout mapping for single subscripts."""
         # Filter out SUB token - children are [atom, SUB, atom]
         atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
-        sub_node = ET.Element("msub")
-        sub_node.append(atoms[0])  # Base element
-        sub_node.append(atoms[1])  # Subscript value
+        
+        # Check if base is lim operator (uses munder for subscript)
+        base = atoms[0]
+        is_lim = False
+        if hasattr(base, 'tag') and base.tag == "mo":
+            op_text = base.text if base.text else ""
+            is_lim = op_text == "lim"
+        
+        if is_lim:
+            # Use munder for lim operator
+            sub_node = ET.Element("munder")
+            sub_node.append(atoms[0])  # Operator
+            sub_node.append(atoms[1])  # Limit (under)
+        else:
+            # Use msub for regular expressions
+            sub_node = ET.Element("msub")
+            sub_node.append(atoms[0])  # Base element
+            sub_node.append(atoms[1])  # Subscript value
+        
         return sub_node
 
     def sup(self, children):
@@ -82,10 +98,27 @@ class MathMLTransformer(Transformer):
         """Structural layout mapping for combined dual scripts."""
         # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
         atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
-        subsup_node = ET.Element("msubsup")
-        subsup_node.append(atoms[0])  # Base element
-        subsup_node.append(atoms[1])  # Subscript value
-        subsup_node.append(atoms[2])  # Exponent value
+        
+        # Check if base is a large operator (sum, prod, int, lim)
+        base = atoms[0]
+        is_large_op = False
+        if hasattr(base, 'tag') and base.tag == "mo":
+            op_text = base.text if base.text else ""
+            is_large_op = op_text in ["∑", "∏", "∫", "∮", "lim"]
+        
+        if is_large_op:
+            # Use munderover for large operators
+            subsup_node = ET.Element("munderover")
+            subsup_node.append(atoms[0])  # Operator
+            subsup_node.append(atoms[1])  # Lower limit (under)
+            subsup_node.append(atoms[2])  # Upper limit (over)
+        else:
+            # Use msubsup for regular expressions
+            subsup_node = ET.Element("msubsup")
+            subsup_node.append(atoms[0])  # Base element
+            subsup_node.append(atoms[1])  # Subscript value
+            subsup_node.append(atoms[2])  # Exponent value
+        
         return subsup_node
 
     def grouped(self, children):
@@ -180,7 +213,24 @@ class MathMLTransformer(Transformer):
             # Clear wrapping quote boundaries cleanly
             el.text = str(token)[1:-1]
         else:
-            # IDENTIFIER
-            el = ET.Element("mi")
-            el.text = str(token)
+            # IDENTIFIER - check if it's a large operator
+            token_str = str(token)
+            if token_str == "sum":
+                el = ET.Element("mo")
+                el.text = "∑"
+            elif token_str == "prod":
+                el = ET.Element("mo")
+                el.text = "∏"
+            elif token_str == "int":
+                el = ET.Element("mo")
+                el.text = "∫"
+            elif token_str == "oint":
+                el = ET.Element("mo")
+                el.text = "∮"
+            elif token_str == "lim":
+                el = ET.Element("mo")
+                el.text = "lim"
+            else:
+                el = ET.Element("mi")
+                el.text = token_str
         return el

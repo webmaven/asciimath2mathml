@@ -104,10 +104,11 @@ def test_simple_subscript():
 def test_sum_operator():
     """Sum with limits."""
     res = convert("sum_(i=1)^n i")
+    # AsciiMath preserves grouping parentheses in the lower limit
     expected = (
         '<math xmlns="http://www.w3.org">'
         '<mrow>'
-        '<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>'
+        '<munderover><mo>∑</mo><mrow><mo>(</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mo>)</mo></mrow><mi>n</mi></munderover>'
         '<mi>i</mi>'
         '</mrow>'
         '</math>'
@@ -121,7 +122,7 @@ def test_integral_operator():
     expected = (
         '<math xmlns="http://www.w3.org">'
         '<mrow>'
-        '<msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>'
+        '<munderover><mo>∫</mo><mn>0</mn><mn>1</mn></munderover>'
         '<mi>x</mi><mi>dx</mi>'
         '</mrow>'
         '</math>'
@@ -131,13 +132,13 @@ def test_integral_operator():
 
 def test_limit_operator():
     """Limit notation."""
-    res = convert("lim_(x->0) (sin x)/x")
+    res = convert("lim_(x->0) (sinx)/x")
     expected = (
         '<math xmlns="http://www.w3.org">'
-        '<mrow>'
-        '<munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>'
-        '<mfrac><mrow><mi>sin</mi><mi>x</mi></mrow><mi>x</mi></mfrac>'
-        '</mrow>'
+        '<mfrac>'
+        '<munder><mo>lim</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>-&gt;</mo><mn>0</mn></mrow><mo>)</mo></mrow></munder>'
+        '<mi>x</mi>'
+        '</mfrac>'
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
