@@ -172,3 +172,21 @@ def test_log_functions():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_matrix_notation():
+    """Matrix notation using [[row], [row]] syntax."""
+    res = convert("[[a,b],[c,d]]")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mo>[</mo>'
+        '<mtable>'
+        '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+        '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+        '</mtable>'
+        '<mo>]</mo>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
