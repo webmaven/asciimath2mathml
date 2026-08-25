@@ -1,0 +1,143 @@
+"""Unit tests for asciimath2mathml conversion."""
+
+import xml.etree.ElementTree as ET
+
+from asciimath2mathml import convert
+
+
+def normalize_xml(xml_str: str) -> str:
+    """Removes semantic whitespace spacing to ensure stable string comparisons."""
+    try:
+        root = ET.fromstring(xml_str)
+        return ET.tostring(root, encoding="unicode", method="xml")
+    except Exception:
+        return xml_str
+
+
+def test_inline_basic_tokens():
+    """Simple variables and integer bounds."""
+    res = convert("x + 42")
+    expected = '<math xmlns="http://www.w3.org"><mrow><mi>x</mi><mo>+</mo><mn>42</mn></mrow></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_script_hierarchies():
+    """Dual script nesting validation."""
+    res = convert("x_1^2")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_fractional_division_bounds():
+    """Explicit fraction formatting."""
+    res = convert("(a + b) / c")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mfrac>'
+        '<mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow>'
+        '<mi>c</mi>'
+        '</mfrac>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_unary_radical_roots():
+    """Square root formatting logic."""
+    res = convert("sqrt(x)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<msqrt><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msqrt>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_display_block_wrapping():
+    """Style flags for independent blocks."""
+    res = convert("x", display_block=True)
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mstyle displaystyle="true"><mi>x</mi></mstyle>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_defensive_fallback_protocol():
+    """Fallback output for malformed strings."""
+    res = convert("x + [broken syntax")
+    assert '<mtext>' in res
+    assert 'xmlns="http://www.w3.org"' in res
+
+
+def test_simple_identifier():
+    """Simple variable conversion."""
+    res = convert("x")
+    assert "<mi>x</mi>" in res
+
+
+def test_number():
+    """Number conversion."""
+    res = convert("42")
+    assert "<mn>42</mn>" in res
+
+
+def test_simple_superscript():
+    """Superscript conversion."""
+    res = convert("x^2")
+    expected = '<math xmlns="http://www.w3.org"><msup><mi>x</mi><mn>2</mn></msup></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_simple_subscript():
+    """Subscript conversion."""
+    res = convert("x_1")
+    expected = '<math xmlns="http://www.w3.org"><msub><mi>x</mi><mn>1</mn></msub></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_sum_operator():
+    """Sum with limits."""
+    res = convert("sum_(i=1)^n i")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>'
+        '<mi>i</mi>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_integral_operator():
+    """Integral with limits."""
+    res = convert("int_0^1 x dx")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>'
+        '<mi>x</mi><mi>dx</mi>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_limit_operator():
+    """Limit notation."""
+    res = convert("lim_(x->0) (sin x)/x")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>'
+        '<mfrac><mrow><mi>sin</mi><mi>x</mi></mrow><mi>x</mi></mfrac>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)

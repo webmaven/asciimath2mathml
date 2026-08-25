@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asciimath2mathml"
+version = "0.1.0"
+description = "Convert AsciiMath strings to MathML markup"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "asciimath2mathml contributors"}
+]
+requires-python = ">=3.8"
+dependencies = [
+    "lark>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+asciimath2mathml = ["grammar.lark"]

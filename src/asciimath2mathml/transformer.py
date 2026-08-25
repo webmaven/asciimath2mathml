@@ -1,0 +1,186 @@
+"""ElementTree structural mapping logic for MathML generation."""
+
+import xml.etree.ElementTree as ET
+
+from lark import Transformer, Token
+
+
+class MathMLTransformer(Transformer):
+    """Stateless transformation specification for AsciiMath AST to ElementTree."""
+
+    def start(self, children):
+        """Pass the accumulated nodes upward natively."""
+        # Filter out any non-Element children (shouldn't happen at top level)
+        elements = [c for c in children if hasattr(c, 'tag')]
+        if len(elements) == 1:
+            return elements[0]
+        row = ET.Element("mrow")
+        row.extend(elements)
+        return row
+
+    def expr(self, children):
+        """Handles horizontal sequencing and fraction boundaries."""
+        # Filter to only Elements
+        elements = [c for c in children if hasattr(c, 'tag')]
+        
+        if len(elements) == 1:
+            return elements[0]
+
+        # Differentiate fraction division syntax mappings
+        # Check if there's a DIV token among the original children
+        div_tokens = [c for c in children if isinstance(c, Token) and c.type == "DIV"]
+        if len(div_tokens) > 0 and len(elements) >= 2:
+            # Division: first element is numerator, last is denominator
+            frac = ET.Element("mfrac")
+            frac.append(elements[0])
+            frac.append(elements[-1])
+            return frac
+
+        row = ET.Element("mrow")
+        row.extend(elements)
+        return row
+
+    def inter_expr(self, children):
+        """Pass through the single expression or handle subscript/superscript."""
+        elements = [c for c in children if hasattr(c, 'tag')]
+        if len(elements) == 1:
+            return elements[0]
+        # For sub/sup combinations that got flattened, wrap in mrow
+        row = ET.Element("mrow")
+        row.extend(elements)
+        return row
+
+    def simple_expr(self, children):
+        """Pass through single expressions."""
+        elements = [c for c in children if hasattr(c, 'tag')]
+        if len(elements) == 1:
+            return elements[0]
+        # Multiple elements - wrap in mrow
+        row = ET.Element("mrow")
+        row.extend(elements)
+        return row
+
+    def sub(self, children):
+        """Structural layout mapping for single subscripts."""
+        # Filter out SUB token - children are [atom, SUB, atom]
+        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
+        sub_node = ET.Element("msub")
+        sub_node.append(atoms[0])  # Base element
+        sub_node.append(atoms[1])  # Subscript value
+        return sub_node
+
+    def sup(self, children):
+        """Structural layout mapping for single superscripts."""
+        # Filter out SUP token - children are [atom, SUP, atom]
+        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
+        sup_node = ET.Element("msup")
+        sup_node.append(atoms[0])  # Base element
+        sup_node.append(atoms[1])  # Exponent value
+        return sup_node
+
+    def sub_sup(self, children):
+        """Structural layout mapping for combined dual scripts."""
+        # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
+        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
+        subsup_node = ET.Element("msubsup")
+        subsup_node.append(atoms[0])  # Base element
+        subsup_node.append(atoms[1])  # Subscript value
+        subsup_node.append(atoms[2])  # Exponent value
+        return subsup_node
+
+    def grouped(self, children):
+        """Wraps enclosed expressions securely within brackets."""
+        row = ET.Element("mrow")
+
+        # Get the brackets and inner expression (children now have expr transformed)
+        left_bracket = "("
+        right_bracket = ")"
+        inner_expr = None
+
+        for c in children:
+            if isinstance(c, Token):
+                if c.type == "LEFT_BRACKET":
+                    left_bracket = str(c)
+                elif c.type == "RIGHT_BRACKET":
+                    right_bracket = str(c)
+            elif hasattr(c, 'tag'):  # It's an Element
+                inner_expr = c
+
+        # Inject standard operator wrappers for outer delimiters
+        left_op = ET.SubElement(row, "mo")
+        left_op.text = left_bracket
+
+        if inner_expr is not None:
+            row.append(inner_expr)
+
+        right_op = ET.SubElement(row, "mo")
+        right_op.text = right_bracket
+
+        return row
+
+    def unary(self, children):
+        """Maps operations like square roots natively."""
+        op, operand = children
+        if str(op) == "sqrt":
+            sqrt_node = ET.Element("msqrt")
+            sqrt_node.append(operand)
+            return sqrt_node
+        elif str(op) == "text":
+            # Direct shift to semantic text rendering block
+            operand.tag = "mtext"
+            return operand
+
+        # Default style decorator mapping fallback
+        row = ET.Element("mrow")
+        op_node = ET.SubElement(row, "mo")
+        op_node.text = str(op)
+        row.append(operand)
+        return row
+
+    def binary(self, children):
+        """Handles binary operations like frac and root."""
+        op = str(children[0])
+        
+        if op == "frac":
+            frac = ET.Element("mfrac")
+            frac.append(children[1])
+            frac.append(children[2])
+            return frac
+        elif op == "root":
+            root = ET.Element("mroot")
+            root.append(children[1])  # radicand
+            root.append(children[2])  # index
+            return root
+        elif op == "stackrel":
+            mrow = ET.Element("mrow")
+            mrow.append(children[1])
+            mrow.append(children[2])
+            return mrow
+        
+        # Fallback
+        row = ET.Element("mrow")
+        op_node = ET.SubElement(row, "mo")
+        op_node.text = op
+        row.append(children[1])
+        row.append(children[2])
+        return row
+
+    def atom(self, children):
+        """Terminal token conversions mapping dictionary."""
+        token = children[0]
+
+        if token.type == "NUMBER":
+            el = ET.Element("mn")
+            el.text = str(token)
+        elif token.type == "OPERATOR":
+            el = ET.Element("mo")
+            el.text = str(token)
+        elif token.type == "TEXT":
+            el = ET.Element("mtext")
+            # Clear wrapping quote boundaries cleanly
+            el.text = str(token)[1:-1]
+        else:
+            # IDENTIFIER
+            el = ET.Element("mi")
+            el.text = str(token)
+        return el

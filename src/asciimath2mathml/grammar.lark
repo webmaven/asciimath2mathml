@@ -1,0 +1,41 @@
+?start: expr
+
+expr: inter_expr+ (DIV inter_expr)*
+
+inter_expr: simple_expr SUB simple_expr SUP simple_expr -> sub_sup
+           | simple_expr SUB simple_expr                -> sub
+           | simple_expr SUP simple_expr                -> sup
+           | simple_expr
+
+simple_expr: atom
+           | left_bracket expr right_bracket            -> grouped
+           | UNARY_OP simple_expr                       -> unary
+           | BINARY_OP simple_expr simple_expr          -> binary
+
+atom: IDENTIFIER
+     | NUMBER
+     | OPERATOR
+     | TEXT
+
+left_bracket: "(" | "[" | "{" | "(:" | "{:"
+right_bracket: ")" | "]" | "}" | ":)" | ":}"
+
+// Dynamic Earley terminal rules
+DIV: "//" | "/"
+SUB: "_"
+SUP: "^"
+
+UNARY_OP: "sqrt" | "text" | "bb" | "cc" | "tt" | "fr" | "sin" | "cos" | "tan"
+BINARY_OP: "frac" | "root" | "stackrel"
+
+IDENTIFIER: /[A-Za-z][A-Za-z0-9]*/
+          | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
+          | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
+
+NUMBER: /-?[0-9]+(\.[0-9]+)?/
+OPERATOR: "+" | "-" | "*" | "=" | "<" | ">" | "->" | "=>"
+        | "!=" | "<=" | ">="
+
+TEXT: /"[^"\\]*(?:\\.[^"\\]*)*"/
+
+%ignore /[ \t\n\r]+/
