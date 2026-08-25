@@ -142,3 +142,33 @@ def test_limit_operator():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_trig_functions():
+    """Trigonometric functions."""
+    res = convert("sin(x) + cos(y)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mrow><mo>sin</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>cos</mo><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_log_functions():
+    """Logarithmic functions."""
+    res = convert("log(x) + ln(y)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mrow><mo>log</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>ln</mo><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)

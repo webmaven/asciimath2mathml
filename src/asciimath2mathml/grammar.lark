@@ -25,7 +25,7 @@ DIV: "//" | "/"
 SUB: "_"
 SUP: "^"
 
-UNARY_OP: "sqrt" | "text" | "bb" | "cc" | "tt" | "fr" | "sin" | "cos" | "tan"
+UNARY_OP: "sqrt" | "text" | "bb" | "cc" | "tt" | "fr" | "sin" | "cos" | "tan" | "log" | "ln" | "exp"
 BINARY_OP: "frac" | "root" | "stackrel"
 
 IDENTIFIER: /[A-Za-z][A-Za-z0-9]*/
