@@ -205,3 +205,20 @@ def test_special_symbols():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_additional_trig_functions():
+    """Additional trigonometric functions (cot, sec, csc)."""
+    res = convert("cot(x) + sec(y) + csc(z)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mrow><mo>cot</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>sec</mo><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>csc</mo><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
