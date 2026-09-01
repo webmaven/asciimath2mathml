@@ -295,3 +295,29 @@ def test_arrows():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_logic_operators():
+    """Logic operators (and, or, not, forall, exists)."""
+    res = convert("A and B or not C")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mi>A</mi><mo>∧</mo><mi>B</mi><mo>∨</mo><mo>¬</mo><mi>C</mi>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_quantifiers():
+    """Quantifiers (forall, exists)."""
+    res = convert("AA x : P(x) and EE y : Q(y)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mo>∀</mo><mi>x</mi><mo>:</mo><mi>P</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>∧</mo><mo>∃</mo><mi>y</mi><mo>:</mo><mi>Q</mi><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)

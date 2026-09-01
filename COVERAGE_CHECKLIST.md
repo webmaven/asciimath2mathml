@@ -48,20 +48,20 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Sine | `\sin` | `sin` | ✅ |
 | Cosine | `\cos` | `cos` | ✅ |
 | Tangent | `\tan` | `tan` | ✅ |
-| Cotangent | `\cot` | `cot` | ❌ |
-| Secant | `\sec` | `sec` | ❌ |
-| Cosecant | `\csc` | `csc` | ❌ |
-| Arcsine | `\arcsin` | `arcsin` | ❌ |
-| Arccosine | `\arccos` | `arccos` | ❌ |
-| Arctangent | `\arctan` | `arctan` | ❌ |
+| Cotangent | `\cot` | `cot` | ✅ |
+| Secant | `\sec` | `sec` | ✅ |
+| Cosecant | `\csc` | `csc` | ✅ |
+| Arcsine | `\arcsin` | `arcsin` | ✅ |
+| Arccosine | `\arccos` | `arccos` | ✅ |
+| Arctangent | `\arctan` | `arctan` | ✅ |
 
 ### Hyperbolic Functions
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| sinh | `\sinh` | `sinh` | ❌ |
-| cosh | `\cosh` | `cosh` | ❌ |
-| tanh | `\tanh` | `tanh` | ❌ |
-| coth | `\coth` | `coth` | ❌ |
+| sinh | `\sinh` | `sinh` | ✅ |
+| cosh | `\cosh` | `cosh` | ✅ |
+| tanh | `\tanh` | `tanh` | ✅ |
+| coth | `\coth` | `coth` | ✅ |
 
 ### Logarithms
 | Feature | LaTeX | AsciiMath | Status |
@@ -107,21 +107,21 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Special Symbols
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Infinity | `\infty` | `oo` | ❌ |
+| Infinity | `\infty` | `oo` | ✅ |
 | Partial | `\partial` | `del` or `partial` | ❌ |
 | Nabla | `\nabla` | `grad` or `nabla` | ❌ |
-| Plus-minus | `\pm` | `+-` | ❌ |
-| Minus-plus | `\mp` | `-+` | ❌ |
-| Times | `\times` | `xx` | ❌ |
-| Divide | `\div` | `-:` | ❌ |
+| Plus-minus | `\pm` | `+-` | ✅ |
+| Minus-plus | `\mp` | `-+` | ✅ |
+| Times | `\times` | `xx` | ✅ |
+| Divide | `\div` | `-:` | ✅ |
 | Centered dot | `\cdot` | `*` or `cdot` | ❌ |
 | Not equal | `\neq` or `\ne` | `!=` | ✅ (operator) |
 | Less than equal | `\leq` or `\le` | `<=` | ✅ (operator) |
 | Greater than equal | `\geq` or `\ge` | `>=` | ✅ (operator) |
 | Much less | `\ll` | `<<` | ❌ |
 | Much greater | `\gg` | `>>` | ❌ |
-| Approximately | `\approx` | `~~` | ❌ |
-| Equivalent | `\equiv` | `-=` | ❌ |
+| Approximately | `\approx` | `~~` | ✅ |
+| Equivalent | `\equiv` | `-=` | ✅ |
 | Proportional | `\propto` | `prop` | ❌ |
 | Prime | `'` | `'` | ❌ |
 
@@ -129,14 +129,14 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
 | Right arrow | `\rightarrow` or `\to` | `->` | ✅ (operator) |
-| Left arrow | `\leftarrow` or `\gets` | `<-` | ❌ |
-| Left-right arrow | `\leftrightarrow` | `<->` | ❌ |
+| Left arrow | `\leftarrow` or `\gets` | `<-` | ✅ |
+| Left-right arrow | `\leftrightarrow` | `<->` | ✅ |
 | Right arrow (implies) | `\Rightarrow` or `\implies` | `=>` | ✅ (operator) |
 | Left arrow | `\Leftarrow` | `<=` (conflicts with ≤) | ❌ |
-| Double arrow | `\Leftrightarrow` or `\iff` | `<=>` | ❌ |
+| Double arrow | `\Leftrightarrow` or `\iff` | `<=>` | ✅ |
 | Up arrow | `\uparrow` | `uarr` | ❌ |
 | Down arrow | `\downarrow` | `darr` | ❌ |
-| Maps to | `\mapsto` | `|->` | ❌ |
+| Maps to | `\mapsto` | `|->` | ✅ |
 
 ### Set Theory
 | Feature | LaTeX | AsciiMath | Status |
@@ -156,14 +156,14 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Logic
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| And | `\land` or `\wedge` | `^^` or `and` | ❌ |
-| Or | `\lor` or `\vee` | `vv` or `or` | ❌ |
-| Not | `\neg` or `\lnot` | `not` or `!` | ❌ |
-| For all | `\forall` | `AA` | ❌ |
-| Exists | `\exists` | `EE` | ❌ |
+| And | `\land` or `\wedge` | `and` | ✅ |
+| Or | `\lor` or `\vee` | `or` | ✅ |
+| Not | `\neg` or `\lnot` | `not` | ✅ |
+| For all | `\forall` | `AA` | ✅ |
+| Exists | `\exists` | `EE` | ✅ |
 | Does not exist | `\nexists` | `!EE` | ❌ |
-| Therefore | `\therefore` | `:.` | ❌ |
-| Because | `\because` | `:'` | ❌ |
+| Therefore | `\therefore` | `:.` | ✅ |
+| Because | `\because` | `:'` | ✅ |
 
 ### Accents and Decorations
 | Feature | LaTeX | AsciiMath | Status |
@@ -213,24 +213,25 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ## Priority Implementation Order
 
 ### High Priority (Common Usage)
-1. ❌ Remaining trig functions (cot, sec, csc, arcsin, arccos, arctan)
-2. ❌ Hyperbolic functions (sinh, cosh, tanh, coth)
-3. ❌ Special symbols (infinity `oo`, partial `del`, nabla `grad`)
-4. ❌ Common operators (times `xx`, cdot `*`, divide `-:`)
-5. ❌ Arrows (left arrow, bidirectional arrows)
+1. ✅ Trigonometric functions (sin, cos, tan, cot, sec, csc, arcsin, arccos, arctan)
+2. ✅ Hyperbolic functions (sinh, cosh, tanh, coth)
+3. ✅ Special symbols (infinity `oo`, times `xx`, divide `-:`, approx `~~`, equiv `-=`)
+4. ✅ Arrows (left arrow, bidirectional arrows, maps-to)
+5. ❌ Partial (`del`), Nabla (`grad`)
 6. ❌ Accents (hat, bar, vec, dot, ddot)
 
 ### Medium Priority (Mathematical Writing)
-7. ❌ Set theory symbols (in, subset, union, intersection)
-8. ❌ Logic symbols (and, or, not, forall, exists)
-9. ❌ Additional comparison operators (approx, equiv, much less/greater)
-10. ❌ Prime notation for derivatives
+7. ❌ Set theory symbols (in, subset, union, intersection, empty set)
+8. ❌ Logic symbols (does not exist `!EE`)
+9. ❌ Prime notation for derivatives
+10. ❌ Comparison operators (much less `<<`, much greater `>>`)
 
 ### Lower Priority (Advanced/Specialized)
 11. ❌ Matrix variants (pmatrix, Bmatrix, vmatrix)
 12. ❌ Floor/ceiling brackets
 13. ❌ Advanced delimiters (angle brackets)
 14. ❌ Additional text styles (sans-serif, roman)
+15. ❌ Up/down arrows (uarr, darr)
 
 ## Testing Strategy
 

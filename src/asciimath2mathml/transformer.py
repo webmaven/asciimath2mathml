@@ -289,6 +289,11 @@ class MathMLTransformer(Transformer):
                 "+-": "±",
                 "-+": "∓",
                 "><": "⋄",
+                "and": "∧",
+                "or": "∨",
+                "not": "¬",
+                "AA": "∀",
+                "EE": "∃",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "TEXT":
