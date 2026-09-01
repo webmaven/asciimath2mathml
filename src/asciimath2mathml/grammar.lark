@@ -38,10 +38,11 @@ IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|log|ln|exp)\b)[
           | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
           | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
           | "sum" | "prod" | "int" | "oint" | "lim"
+          | "oo"
 
 NUMBER: /-?[0-9]+(\.[0-9]+)?/
 OPERATOR: "+" | "-" | "*" | "=" | "<" | ">" | "->" | "=>"
-        | "!=" | "<=" | ">="
+        | "!=" | "<=" | ">=" | "oo"
 
 TEXT: /"[^"\\]*(?:\\.[^"\\]*)*"/
 

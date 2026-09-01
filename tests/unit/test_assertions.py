@@ -136,7 +136,7 @@ def test_limit_operator():
     expected = (
         '<math xmlns="http://www.w3.org">'
         '<mfrac>'
-        '<munder><mo>lim</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>-&gt;</mo><mn>0</mn></mrow><mo>)</mo></mrow></munder>'
+        '<munder><mo>lim</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow><mo>)</mo></mrow></munder>'
         '<mi>x</mi>'
         '</mfrac>'
         '</math>'
