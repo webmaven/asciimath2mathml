@@ -282,3 +282,16 @@ def test_plus_minus():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_arrows():
+    """Arrow operators (left, right, maps-to, up, down)."""
+    res = convert("a <- b -> c |-> d <-> e <=> f")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mi>a</mi><mo>←</mo><mi>b</mi><mo>→</mo><mi>c</mi><mo>↦</mo><mi>d</mi><mo>↔</mo><mi>e</mi><mo>⇔</mo><mi>f</mi>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
