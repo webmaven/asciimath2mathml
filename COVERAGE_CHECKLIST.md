@@ -108,8 +108,8 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
 | Infinity | `\infty` | `oo` | ✅ |
-| Partial | `\partial` | `del` or `partial` | ❌ |
-| Nabla | `\nabla` | `grad` or `nabla` | ❌ |
+| Partial | `\partial` | `del` | ✅ |
+| Nabla | `\nabla` | `grad` | ✅ |
 | Plus-minus | `\pm` | `+-` | ✅ |
 | Minus-plus | `\mp` | `-+` | ✅ |
 | Times | `\times` | `xx` | ✅ |
@@ -141,16 +141,16 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Set Theory
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Empty set | `\emptyset` or `\varnothing` | `O/` or `emptyset` | ❌ |
-| Element of | `\in` | `in` | ❌ |
-| Not element of | `\notin` | `!in` | ❌ |
-| Contains | `\ni` | `ni` | ❌ |
-| Subset | `\subset` | `sub` | ❌ |
-| Superset | `\supset` | `sup` | ❌ |
-| Subset or equal | `\subseteq` | `sube` | ❌ |
-| Superset or equal | `\supseteq` | `supe` | ❌ |
-| Intersection | `\cap` | `nn` or `cap` | ❌ |
-| Union | `\cup` | `uu` or `cup` | ❌ |
+| Empty set | `\emptyset` or `\varnothing` | `emptyset` | ✅ |
+| Element of | `\in` | `in` | ✅ |
+| Not element of | `\notin` | `!in` or `notin` | ✅ |
+| Contains | `\ni` | `ni` | ✅ |
+| Subset | `\subset` | `sub` | ✅ |
+| Superset | `\supset` | `sup` | ✅ |
+| Subset or equal | `\subseteq` | `sube` | ✅ |
+| Superset or equal | `\supseteq` | `supe` | ✅ |
+| Intersection | `\cap` | `nn` or `cap` | ✅ |
+| Union | `\cup` | `uu` or `cup` | ✅ |
 | Set difference | `\setminus` | `\\` | ❌ |
 
 ### Logic
@@ -217,7 +217,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 2. ✅ Hyperbolic functions (sinh, cosh, tanh, coth)
 3. ✅ Special symbols (infinity `oo`, times `xx`, divide `-:`, approx `~~`, equiv `-=`)
 4. ✅ Arrows (left arrow, bidirectional arrows, maps-to)
-5. ❌ Partial (`del`), Nabla (`grad`)
+5. ✅ Partial (`del`), Nabla (`grad`)
 6. ❌ Accents (hat, bar, vec, dot, ddot)
 
 ### Medium Priority (Mathematical Writing)

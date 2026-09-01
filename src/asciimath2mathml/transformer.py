@@ -294,6 +294,21 @@ class MathMLTransformer(Transformer):
                 "not": "¬",
                 "AA": "∀",
                 "EE": "∃",
+                "del": "∂",
+                "grad": "∇",
+                "in": "∈",
+                "!in": "∉",
+                "notin": "∉",
+                "ni": "∋",
+                "sub": "⊂",
+                "sup": "⊃",
+                "sube": "⊆",
+                "supe": "⊇",
+                "nn": "∩",
+                "uu": "∪",
+                "cap": "∩",
+                "cup": "∪",
+                "emptyset": "∅",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "TEXT":
