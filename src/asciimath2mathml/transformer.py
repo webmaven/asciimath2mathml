@@ -289,11 +289,34 @@ class MathMLTransformer(Transformer):
 
     def atom(self, children):
         """Terminal token conversions mapping dictionary."""
+        # Handle IDENTIFIER followed by PRIME (f', f'', etc.)
+        if len(children) == 2 and children[1].type == "PRIME":
+            base = children[0]
+            prime = children[1]
+            prime_text = str(prime)
+            prime_count = len(prime_text)
+            # Map prime count to Unicode
+            prime_map = {1: "′", 2: "″", 3: "‴"}
+            prime_symbol = prime_map.get(prime_count, "′" * prime_count)
+            # Use msup for superscript prime
+            msup = ET.Element("msup")
+            base_el = ET.Element("mi")
+            base_el.text = str(base)
+            msup.append(base_el)
+            prime_el = ET.Element("mo")
+            prime_el.text = prime_symbol
+            msup.append(prime_el)
+            return msup
+
         token = children[0]
 
         if token.type == "NUMBER":
             el = ET.Element("mn")
             el.text = str(token)
+        elif token.type == "PRIME":
+            # Standalone prime
+            el = ET.Element("mo")
+            el.text = "′"
         elif token.type == "OPERATOR":
             el = ET.Element("mo")
             op_text = str(token)
@@ -333,6 +356,7 @@ class MathMLTransformer(Transformer):
                 "cap": "∩",
                 "cup": "∪",
                 "emptyset": "∅",
+                "prop": "∝",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "TEXT":

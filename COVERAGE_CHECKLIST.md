@@ -122,8 +122,8 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Much greater | `\gg` | `>>` | ❌ |
 | Approximately | `\approx` | `~~` | ✅ |
 | Equivalent | `\equiv` | `-=` | ✅ |
-| Proportional | `\propto` | `prop` | ❌ |
-| Prime | `'` | `'` | ❌ |
+| Proportional | `\propto` | `prop` | ✅ |
+| Prime | `'` | `f'` (′, ″, ‴) | ✅ |
 
 ### Arrows
 | Feature | LaTeX | AsciiMath | Status |
@@ -223,7 +223,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Medium Priority (Mathematical Writing)
 7. ❌ Set theory symbols (in, subset, union, intersection, empty set)
 8. ❌ Logic symbols (does not exist `!EE`)
-9. ❌ Prime notation for derivatives
+9. ✅ Prime notation for derivatives (f', f'', f''')
 10. ❌ Comparison operators (much less `<<`, much greater `>>`)
 
 ### Lower Priority (Advanced/Specialized)
