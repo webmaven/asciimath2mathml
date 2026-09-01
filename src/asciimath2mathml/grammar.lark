@@ -37,8 +37,8 @@ UNARY_OP: "sqrt" | "text" | "bb" | "cc" | "tt" | "fr"
          | "log" | "ln" | "exp"
 BINARY_OP: "frac" | "root" | "stackrel"
 
-// IDENTIFIER must NOT match UNARY_OP terms, so they're always recognized as operators
-IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp)\b)[A-Za-z][A-Za-z0-9]*/
+// IDENTIFIER must NOT match UNARY_OP terms or OPERATOR symbols, so they're always recognized correctly
+IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx)\b)[A-Za-z][A-Za-z0-9]*/
           | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
           | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
           | "sum" | "prod" | "int" | "oint" | "lim"
@@ -47,6 +47,7 @@ IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|arcsin|arccos|a
 NUMBER: /-?[0-9]+(\.[0-9]+)?/
 OPERATOR: "+" | "-" | "*" | "=" | "<" | ">" | "->" | "=>"
         | "!=" | "<=" | ">=" | "oo"
+        | "xx" | "-:" | "~~" | "-=" | "+-" | "><"
 
 TEXT: /"[^"\\]*(?:\\.[^"\\]*)*"/
 

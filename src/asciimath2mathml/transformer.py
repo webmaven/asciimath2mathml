@@ -274,14 +274,19 @@ class MathMLTransformer(Transformer):
             el = ET.Element("mo")
             op_text = str(token)
             # Map asciimath shorthand to Unicode symbols
-            if op_text == "oo":
-                el.text = "∞"
-            elif op_text == "->":
-                el.text = "→"
-            elif op_text == "=>":
-                el.text = "⇒"
-            else:
-                el.text = op_text
+            symbol_map = {
+                "oo": "∞",
+                "->": "→",
+                "=>": "⇒",
+                "xx": "×",
+                "-:": "÷",
+                "~~": "≈",
+                "-=": "≡",
+                "+-": "±",
+                "-+": "∓",
+                "><": "⋄",
+            }
+            el.text = symbol_map.get(op_text, op_text)
         elif token.type == "TEXT":
             el = ET.Element("mtext")
             # Clear wrapping quote boundaries cleanly

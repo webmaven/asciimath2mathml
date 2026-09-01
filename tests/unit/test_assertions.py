@@ -258,3 +258,27 @@ def test_hyperbolic_functions():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_more_operators():
+    """Additional mathematical operators (times, divide, approx, equiv)."""
+    res = convert("a xx b -: c ~~ d -= e")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mi>a</mi><mo>×</mo><mi>b</mi><mo>÷</mo><mi>c</mi><mo>≈</mo><mi>d</mi><mo>≡</mo><mi>e</mi>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_plus_minus():
+    """Plus-minus and minus-plus operators."""
+    res = convert("x +- y")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow><mi>x</mi><mo>±</mo><mi>y</mi></mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
