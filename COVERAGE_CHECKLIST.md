@@ -168,14 +168,14 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Accents and Decorations
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Hat | `\hat{a}` | `hat a` | ❌ |
-| Bar | `\bar{a}` | `bar a` | ❌ |
-| Tilde | `\tilde{a}` | `tilde a` | ❌ |
-| Dot | `\dot{a}` | `dot a` | ❌ |
-| Double dot | `\ddot{a}` | `ddot a` | ❌ |
-| Vector arrow | `\vec{a}` | `vec a` | ❌ |
-| Underline | `\underline{a}` | `ul a` | ❌ |
-| Overline | `\overline{a}` | `overline a` or `bar a` | ❌ |
+| Hat | `\hat{a}` | `hat a` | ✅ |
+| Bar | `\bar{a}` | `bar a` | ✅ |
+| Tilde | `\tilde{a}` | `tilde a` | ✅ |
+| Dot | `\dot{a}` | `dot a` | ✅ |
+| Double dot | `\ddot{a}` | `ddot a` | ✅ |
+| Vector arrow | `\vec{a}` | `vec a` | ✅ |
+| Underline | `\underline{a}` | `ul a` | ✅ |
+| Overline | `\overline{a}` | `bar a` | ✅ |
 
 ### Text Styles
 | Feature | LaTeX | AsciiMath | Status |
@@ -218,7 +218,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 3. ✅ Special symbols (infinity `oo`, times `xx`, divide `-:`, approx `~~`, equiv `-=`)
 4. ✅ Arrows (left arrow, bidirectional arrows, maps-to)
 5. ✅ Partial (`del`), Nabla (`grad`)
-6. ❌ Accents (hat, bar, vec, dot, ddot)
+6. ✅ Accents (hat, bar, vec, dot, ddot, ul)
 
 ### Medium Priority (Mathematical Writing)
 7. ❌ Set theory symbols (in, subset, union, intersection, empty set)

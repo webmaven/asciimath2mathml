@@ -35,10 +35,11 @@ UNARY_OP: "sqrt" | "text" | "bb" | "cc" | "tt" | "fr"
          | "arcsin" | "arccos" | "arctan"
          | "sinh" | "cosh" | "tanh" | "coth"
          | "log" | "ln" | "exp"
+         | "hat" | "bar" | "vec" | "tilde" | "dot" | "ddot" | "ul"
 BINARY_OP: "frac" | "root" | "stackrel"
 
 // IDENTIFIER must NOT match UNARY_OP terms or OPERATOR symbols, so they're always recognized correctly
-IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|AA|EE|del|grad|in|notin|ni|sub|sup|sube|supe|nn|uu|cap|cup|emptyset)\b)[A-Za-z][A-Za-z0-9]*/
+IDENTIFIER: /(?!(?:sqrt|text|bb|cc|tt|fr|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|AA|EE|del|grad|in|notin|ni|sub|sup|sube|supe|nn|uu|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul)\b)[A-Za-z][A-Za-z0-9]*/
           | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
           | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
           | "sum" | "prod" | "int" | "oint" | "lim"

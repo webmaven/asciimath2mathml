@@ -163,6 +163,30 @@ class MathMLTransformer(Transformer):
             operand.tag = "mtext"
             return operand
 
+        # Accent operators: use mover (over) or munder (under)
+        accent_map = {
+            "hat": "̂",
+            "bar": "̄",
+            "vec": "⃗",
+            "tilde": "̃",
+            "dot": "̇",
+            "ddot": "̈",
+        }
+        op_str = str(op)
+        if op_str in accent_map:
+            mover = ET.Element("mover")
+            mover.append(operand)
+            accent = ET.SubElement(mover, "mo")
+            accent.text = accent_map[op_str]
+            return mover
+        elif op_str == "ul":
+            # Underline uses munder
+            munder = ET.Element("munder")
+            munder.append(operand)
+            accent = ET.SubElement(munder, "mo")
+            accent.text = "̱"
+            return munder
+
         # Default style decorator mapping fallback
         row = ET.Element("mrow")
         op_node = ET.SubElement(row, "mo")
