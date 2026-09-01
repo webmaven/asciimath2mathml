@@ -222,3 +222,39 @@ def test_additional_trig_functions():
         '</math>'
     )
     assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_arc_trig_functions():
+    """Inverse trigonometric functions (arcsin, arccos, arctan)."""
+    res = convert("arcsin(x) + arccos(y) + arctan(z)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mrow><mo>arcsin</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>arccos</mo><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>arctan</mo><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
+
+
+def test_hyperbolic_functions():
+    """Hyperbolic trigonometric functions (sinh, cosh, tanh, coth)."""
+    res = convert("sinh(x) + cosh(y) + tanh(z) + coth(w)")
+    expected = (
+        '<math xmlns="http://www.w3.org">'
+        '<mrow>'
+        '<mrow><mo>sinh</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>cosh</mo><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>tanh</mo><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow></mrow>'
+        '<mo>+</mo>'
+        '<mrow><mo>coth</mo><mrow><mo>(</mo><mi>w</mi><mo>)</mo></mrow></mrow>'
+        '</mrow>'
+        '</math>'
+    )
+    assert normalize_xml(res) == normalize_xml(expected)
