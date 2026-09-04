@@ -89,18 +89,18 @@ The abstract syntax tree (AST) traversal pass converts tokens natively into stan
 
 convert("a^2 + b^2")
 
-<math xmlns="http://w3.org"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></mrow></math>
 
 ## 3.2 Block Formula Target Execution
 
 convert("a/b", display_block=True)
 
-<math xmlns="http://w3.org"><mstyle displaystyle="true"><mfrac><mi>a</mi><b/></mfrac></mstyle></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mfrac><mi>a</mi><b/></mfrac></mstyle></math>
 
 ## 3.3 Defensive Fallback Protocol
 If any runtime exceptions surface during parsing or tree evaluation passes, the compiler must intercept the error loop, escape the original text, and fall back to:
 
-<math xmlns="http://w3.org"><mtext>[Escaped Raw Input Text String]</mtext></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>[Escaped Raw Input Text String]</mtext></math>
 
 ------------------------------
 ## Part 3: The Performance-Test Suite Specification
@@ -284,13 +284,13 @@ def normalize_xml(xml_str: str) -> str:
 def test_inline_basic_tokens():
     # Simple variables and integer bounds
     res = convert("x + 42")
-    expected = '<math xmlns="http://w3.org"><mrow><mi>x</mi><mo>+</mo><mn>42</mn></mrow></math>'
+    expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>+</mo><mn>42</mn></mrow></math>'
     assert normalize_xml(res) == normalize_xml(expected)
 def test_script_hierarchies():
     # Dual script nesting validation
     res = convert("x_1^2")
     expected = (
-        '<math xmlns="http://w3.org">'
+        '<math xmlns="http://www.w3.org/1998/Math/MathML">'
         '<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>'
         '</math>'
     )
@@ -299,7 +299,7 @@ def test_fractional_division_bounds():
     # Explicit fraction formatting
     res = convert("(a + b) / c")
     expected = (
-        '<math xmlns="http://w3.org">'
+        '<math xmlns="http://www.w3.org/1998/Math/MathML">'
         '<mfrac>'
         '<mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow>'
         '<mi>c</mi>'
@@ -311,7 +311,7 @@ def test_unary_radical_roots():
     # Square root formatting logic
     res = convert("sqrt(x)")
     expected = (
-        '<math xmlns="http://w3.org">'
+        '<math xmlns="http://www.w3.org/1998/Math/MathML">'
         '<msqrt><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msqrt>'
         '</math>'
     )
@@ -320,7 +320,7 @@ def test_display_block_wrapping():
     # Style flags for independent blocks
     res = convert("x", display_block=True)
     expected = (
-        '<math xmlns="http://w3.org">'
+        '<math xmlns="http://www.w3.org/1998/Math/MathML">'
         '<mstyle displaystyle="true"><mi>x</mi></mstyle>'
         '</math>'
     )

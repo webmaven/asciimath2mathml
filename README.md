@@ -13,6 +13,7 @@ Convert AsciiMath strings to MathML markup.
 - **WebAssembly compatible** - Runs in Pyodide without compiled extensions
 - **Graceful degradation** - Falls back to escaped text on parse errors
 - **Formal EBNF grammar** - Lark-based Earley parser for predictable handling
+- **Comprehensive coverage** - Implements all core mathematical symbols, matrix styles, and delimiters. See [`COVERAGE_CHECKLIST.md`](./COVERAGE_CHECKLIST.md) and [`ROADMAP.md`](./ROADMAP.md) for full specification plans.
 
 ## Installation
 
@@ -96,23 +97,28 @@ convert("x_1^2 + y_1^2 = z_1^2")
 | `sqrt(x)` | `<msqrt>` | Square root |
 | `(...)` | `<mrow>` | Grouped expression |
 
-## Testing
-
-Run the test suite:
+## Development
 
 ```bash
-pytest tests/unit/
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"   # editable install — required before running tests
 ```
 
-Run performance benchmarks:
+## Testing
 
 ```bash
-python tests/performance/test_benchmark.py
+# Unit tests
+pytest tests/ --ignore=tests/performance -v
+
+# Performance benchmarks
+pytest tests/performance/ -v
 ```
 
 ## Performance
 
-The library targets sub-2.5ms conversion time per formula on standard hardware. See `tests/performance/` for benchmark profiles.
+The library targets sub-2.5ms conversion time per formula on standard hardware.
+See [`tests/performance/`](./tests/performance/) for benchmark profiles.
 
 ## License
 

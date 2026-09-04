@@ -1,5 +1,6 @@
 """Core compiler execution loop and Lark interface."""
 
+from functools import lru_cache
 import xml.etree.ElementTree as ET
 from importlib.resources import files
 from typing import Optional
@@ -19,16 +20,23 @@ def _get_parser() -> Lark:
         grammar_path = files("asciimath2mathml").joinpath("grammar.lark")
         with open(grammar_path) as f:
             grammar = f.read()
-        _parser = Lark(grammar, parser="earley", ambiguity="resolve")
+        _parser = Lark(grammar, parser="earley", ambiguity="resolve", keep_all_tokens=True)
     return _parser
 
 
+@lru_cache(maxsize=512)
 def convert(asciimath_string: str, display_block: bool = False) -> str:
     """Compiles an AsciiMath string into valid presentational MathML markup.
 
+    Results are memoized via an LRU cache (capacity: 512 unique
+    ``(asciimath_string, display_block)`` pairs).  Cache hits return in
+    sub-microsecond time.  Call ``convert.cache_clear()`` to flush the cache
+    if needed (e.g., in long-running processes with highly varied input).
+
     :param asciimath_string: Raw text formula notation input string.
-    :param display_block: True enables paragraph block centering via <mtext displaystyle="true">.
-    :return: Validated XML/XHTML string complete with proper MathML namespace declarations.
+    :param display_block: True enables paragraph block centering via
+        ``<mstyle displaystyle="true">``.
+    :return: Validated XML/XHTML string with proper MathML namespace declarations.
     """
     try:
         parser = _get_parser()

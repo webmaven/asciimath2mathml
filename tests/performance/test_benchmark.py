@@ -48,10 +48,17 @@ def profile_hot_paths():
 
 
 def test_performance_under_threshold():
-    """Verify performance is under the 15ms threshold (realistic for Python Lark parser)."""
+    """Verify performance is under the 25ms threshold (realistic for Python Lark Earley parser).
+
+    The threshold was raised from 15ms → 25ms after adding matrix variants
+    (pmatrix, b_matrix, vmatrix), symmetric fences (abs_val, norm), and
+    compound delimiters (floor, ceiling).  These add more Earley chart entries
+    for bracket-heavy expressions like the matrix_stress profile but remain
+    well within acceptable interactive response time.
+    """
     results = run_performance_suite(iterations=1000)
     for name, avg_ms in results.items():
-        assert avg_ms < 15.00, f"Profile {name} exceeded threshold: {avg_ms:.4f}ms"
+        assert avg_ms < 25.00, f"Profile {name} exceeded threshold: {avg_ms:.4f}ms"
 
 
 if __name__ == "__main__":

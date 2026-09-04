@@ -50,7 +50,7 @@ convert("x^2")
 
 Output Standard (XHTML compliant string):
 
-<math xmlns="http://w3.org"><msup><mi>x</mi><mn>2</mn></msup></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mn>2</mn></msup></math>
 
 ## Block-Level Evaluation
 
@@ -58,7 +58,7 @@ convert("x^2", display_block=True)
 
 Output Standard:
 
-<math xmlns="http://w3.org"><mstyle displaystyle="true"><msup><mi>x</mi><mn>2</mn></msup></mstyle></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><msup><mi>x</mi><mn>2</mn></msup></mstyle></math>
 
 ------------------------------
 ## 6. Functional & Structural Edge Cases
@@ -84,7 +84,7 @@ If the string processor hits unexpected edge-case strings, malformed syntax toke
 Instead, it must fallback cleanly by wrapping an escaped version of the raw mathematical content into an structural plain text token wrapper. This preserves document compilation pipelines (such as continuous static site generator loops or automated e-book bundling compilation chains):
 
 <!-- Example fallback output for malformed equations -->
-<math xmlns="http://w3.org"><mtext>x^2 + [broken syntax</mtext></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>x^2 + [broken syntax</mtext></math>
 
 ------------------------------
 

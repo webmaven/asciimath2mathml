@@ -39,8 +39,8 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Integral | `\int` | `int` | ✅ |
 | Contour integral | `\oint` | `oint` | ✅ |
 | Limit | `\lim` | `lim` | ✅ |
-| Double integral | `\iint` | N/A (use `int int`) | ❌ |
-| Triple integral | `\iiint` | N/A (use `int int int`) | ❌ |
+| Double integral | `\iint` | `iint` | ✅ |
+| Triple integral | `\iiint` | `iiint` | ✅ |
 
 ### Trigonometric Functions
 | Feature | LaTeX | AsciiMath | Status |
@@ -75,10 +75,10 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
 | Basic matrix | `\begin{matrix}...\end{matrix}` | `[[a,b],[c,d]]` | ✅ |
-| Parentheses matrix | `\begin{pmatrix}...\end{pmatrix}` | `((a,b),(c,d))` or special syntax | ❌ |
+| Parentheses matrix | `\begin{pmatrix}...\end{pmatrix}` | `((a,b),(c,d))` | ✅ |
 | Brackets matrix | `\begin{bmatrix}...\end{bmatrix}` | `[[a,b],[c,d]]` (already brackets) | ✅ |
-| Braces matrix | `\begin{Bmatrix}...\end{Bmatrix}` | `{{a,b},{c,d}}` or special syntax | ❌ |
-| Determinant | `\begin{vmatrix}...\end{vmatrix}` | `|(a,b),(c,d)|` or special syntax | ❌ |
+| Braces matrix | `\begin{Bmatrix}...\end{Bmatrix}` | `{{a,b},{c,d}}` | ✅ |
+| Determinant | `\begin{vmatrix}...\end{vmatrix}` | `|(a,b),(c,d)|` or `|[a,b],[c,d]|` | ✅ |
 
 ### Greek Letters (lowercase)
 | Feature | LaTeX | AsciiMath | Status |
@@ -114,12 +114,12 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Minus-plus | `\mp` | `-+` | ✅ |
 | Times | `\times` | `xx` | ✅ |
 | Divide | `\div` | `-:` | ✅ |
-| Centered dot | `\cdot` | `*` or `cdot` | ❌ |
+| Centered dot | `\cdot` | `cdot` | ✅ |
 | Not equal | `\neq` or `\ne` | `!=` | ✅ (operator) |
 | Less than equal | `\leq` or `\le` | `<=` | ✅ (operator) |
 | Greater than equal | `\geq` or `\ge` | `>=` | ✅ (operator) |
-| Much less | `\ll` | `<<` | ❌ |
-| Much greater | `\gg` | `>>` | ❌ |
+| Much less | `\ll` | `<<` | ✅ |
+| Much greater | `\gg` | `>>` | ✅ |
 | Approximately | `\approx` | `~~` | ✅ |
 | Equivalent | `\equiv` | `-=` | ✅ |
 | Proportional | `\propto` | `prop` | ✅ |
@@ -128,14 +128,16 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Arrows
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Right arrow | `\rightarrow` or `\to` | `->` | ✅ (operator) |
+| Right arrow | `\rightarrow` or `\to` | `->` | ✅ |
 | Left arrow | `\leftarrow` or `\gets` | `<-` | ✅ |
 | Left-right arrow | `\leftrightarrow` | `<->` | ✅ |
-| Right arrow (implies) | `\Rightarrow` or `\implies` | `=>` | ✅ (operator) |
-| Left arrow | `\Leftarrow` | `<=` (conflicts with ≤) | ❌ |
-| Double arrow | `\Leftrightarrow` or `\iff` | `<=>` | ✅ |
-| Up arrow | `\uparrow` | `uarr` | ❌ |
-| Down arrow | `\downarrow` | `darr` | ❌ |
+| Double right (implies) | `\Rightarrow` or `\implies` | `=>` or `rArr` or `Rightarrow` | ✅ |
+| Double left | `\Leftarrow` | `lArr` or `Leftarrow` | ✅ |
+| Double left-right | `\Leftrightarrow` or `\iff` | `<=>` or `hArr` or `Leftrightarrow` | ✅ |
+| Double up | `\Uparrow` | `uArr` or `Uparrow` | ✅ |
+| Double down | `\Downarrow` | `dArr` or `Downarrow` | ✅ |
+| Up arrow | `\uparrow` | `uarr` | ✅ |
+| Down arrow | `\downarrow` | `darr` | ✅ |
 | Maps to | `\mapsto` | `|->` | ✅ |
 
 ### Set Theory
@@ -151,7 +153,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Superset or equal | `\supseteq` | `supe` | ✅ |
 | Intersection | `\cap` | `nn` or `cap` | ✅ |
 | Union | `\cup` | `uu` or `cup` | ✅ |
-| Set difference | `\setminus` | `\\` | ❌ |
+| Set difference | `\setminus` | `\\` | ✅ |
 
 ### Logic
 | Feature | LaTeX | AsciiMath | Status |
@@ -161,7 +163,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Not | `\neg` or `\lnot` | `not` | ✅ |
 | For all | `\forall` | `AA` | ✅ |
 | Exists | `\exists` | `EE` | ✅ |
-| Does not exist | `\nexists` | `!EE` | ❌ |
+| Does not exist | `\nexists` | `!EE` | ✅ |
 | Therefore | `\therefore` | `:.` | ✅ |
 | Because | `\because` | `:'` | ✅ |
 
@@ -183,11 +185,11 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Text mode | `\text{...}` | `text(...)` | ✅ |
 | Bold | `\mathbf{...}` | `bb(...)` | ✅ |
 | Italic | `\mathit{...}` | (default for identifiers) | ✅ |
-| Roman | `\mathrm{...}` | `rm(...)` | ❌ |
+| Roman | `\mathrm{...}` | `rm(...)` | ✅ |
 | Calligraphic | `\mathcal{...}` | `cc(...)` | ✅ |
 | Fraktur | `\mathfrak{...}` | `fr(...)` | ✅ |
 | Typewriter | `\mathtt{...}` | `tt(...)` | ✅ |
-| Sans-serif | `\mathsf{...}` | `sf(...)` | ❌ |
+| Sans-serif | `\mathsf{...}` | `sf(...)` | ✅ |
 | Blackboard bold | `\mathbb{...}` | `bb(...)` (same as bold) | ✅ |
 
 ### Brackets and Delimiters
@@ -196,11 +198,11 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Parentheses | `(...)` | `(...)` | ✅ |
 | Brackets | `[...]` | `[...]` | ✅ |
 | Braces | `\{...\}` | `{...}` | ✅ |
-| Angle brackets | `\langle...\rangle` | `(:...:)` | ❌ |
-| Floor | `\lfloor...\rfloor` | `|__...__| ` | ❌ |
-| Ceiling | `\lceil...\rceil` | `|~...~|` | ❌ |
-| Absolute value | `|...|` | `|...|` or `abs(...)` | ✅ |
-| Norm | `\|...\|` | `||...||` | ❌ |
+| Angle brackets | `\langle...\rangle` | `(:...:)` | ✅ |
+| Floor | `\lfloor...\rfloor` | `\|__...__\|` | ✅ |
+| Ceiling | `\lceil...\rceil` | `\|~...~\|` | ✅ |
+| Absolute value | `\|...\|` | `\|...\|` or `abs(...)` | ✅ |
+| Norm | `\|\|...\|\|` | `\|\|...\|\|` or `norm(...)` | ✅ |
 
 ### Spacing
 | Feature | LaTeX | AsciiMath | Status |
@@ -221,17 +223,22 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 6. ✅ Accents (hat, bar, vec, dot, ddot, ul)
 
 ### Medium Priority (Mathematical Writing)
-7. ❌ Set theory symbols (in, subset, union, intersection, empty set)
-8. ❌ Logic symbols (does not exist `!EE`)
+7. ✅ Set theory symbols (in, subset, union, intersection, empty set)
+8. ✅ Logic symbols (does not exist `!EE`)
 9. ✅ Prime notation for derivatives (f', f'', f''')
-10. ❌ Comparison operators (much less `<<`, much greater `>>`)
+10. ✅ Comparison operators (much less `<<`, much greater `>>`)
 
 ### Lower Priority (Advanced/Specialized)
-11. ❌ Matrix variants (pmatrix, Bmatrix, vmatrix)
-12. ❌ Floor/ceiling brackets
-13. ❌ Advanced delimiters (angle brackets)
-14. ❌ Additional text styles (sans-serif, roman)
-15. ❌ Up/down arrows (uarr, darr)
+11. ✅ Matrix variants (pmatrix `((…))`, Bmatrix `{{…}}`, vmatrix `|rows|`)
+12. ✅ Floor/ceiling brackets (`|__…__|`, `|~…~|`)
+13. ✅ Angle bracket delimiters `(:...:)`, invisible fences `{:...:}`
+14. ✅ Additional text styles (sans-serif `sf`, roman `rm`)
+15. ✅ Up/down arrows (`uarr`, `darr`)
+16. ✅ Set difference (`\\`)
+17. ✅ Norm (`||...||` and `norm(...)`)
+18. ✅ Centered dot (`cdot`)
+19. ✅ Double-arrow aliases (`lArr`/`Leftarrow`, `rArr`/`Rightarrow`, `uArr`/`Uparrow`, `dArr`/`Downarrow`, `hArr`/`Leftrightarrow`)
+20. ✅ Multiple integrals (`iint` ∬, `iiint` ∭) with sub/sup limits
 
 ## Testing Strategy
 
