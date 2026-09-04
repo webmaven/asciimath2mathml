@@ -38,7 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`{:...:}` invisible fences** — grouping brackets that produce no visible
   glyph (the inner expression is wrapped in `<mrow>` with no `<mo>` elements).
 - **GitHub Actions CI** (`.github/workflows/ci.yml`) — runs unit and performance
-  tests across Python 3.9–3.12 on every push and pull request.
+  tests across Python 3.9–3.14 on every push and pull request.
 - **`CONTRIBUTING.md`** — documents virtual-environment setup, the test commands,
   and the red-green TDD cycle used for new features.
 - **Matrix variants**:
