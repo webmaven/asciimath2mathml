@@ -11,7 +11,7 @@ license = {text = "MIT"}
 authors = [
     {name = "asciimath2mathml contributors"}
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "lark>=1.1.0",
 ]

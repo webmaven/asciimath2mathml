@@ -205,13 +205,12 @@ def test_cli_main_no_args_provided(
     assert "<msup><mi>x</mi><mn>2</mn></msup>" in out
 
 
-def test_cli_main_no_args_provided_failure_exits(
+def test_cli_main_no_args_provided_failure_returns_one(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(sys, "argv", ["asciimath2mathml", "-s", "("])
-    with pytest.raises(SystemExit) as excinfo:
-        main(None)
-    assert excinfo.value.code == 1
+    code = main(None)
+    assert code == 1
     _, err = capsys.readouterr()
     assert "Error" in err
 

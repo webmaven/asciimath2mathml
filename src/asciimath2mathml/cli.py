@@ -88,8 +88,6 @@ def main(args: list[str] | None = None) -> int:
             raw_input = parsed.file.read_text(encoding="utf-8")
         except OSError as err:
             sys.stderr.write(f"Error reading input file: {err}\n")
-            if args is None:
-                sys.exit(1)
             return 1
     else:
         if sys.stdin is not None:
@@ -107,29 +105,24 @@ def main(args: list[str] | None = None) -> int:
 
     if raw_input is None:
         parser.print_help(sys.stderr)
-        if args is None:
-            sys.exit(1)
         return 1
 
     # Convert AsciiMath to MathML Element
     indent = 2 if parsed.pretty else None
     display: Literal["inline", "block"] = "block" if parsed.block else "inline"
+    xmlns = None if parsed.no_xmlns else "http://www.w3.org/1998/Math/MathML"
 
     try:
         element = convert_to_element(
             raw_input.strip(),
+            xmlns=xmlns,
             display=display,
             strict=parsed.strict,
             indent=indent,
         )
     except AsciiMathSyntaxError as err:
         sys.stderr.write(f"Error: {err}\n")
-        if args is None:
-            sys.exit(1)
         return 1
-
-    if parsed.no_xmlns:
-        element.attrib.pop("xmlns", None)
 
     output_str = ET.tostring(element, encoding="unicode", method="xml")
 
@@ -138,8 +131,6 @@ def main(args: list[str] | None = None) -> int:
             parsed.output.write_text(output_str + "\n", encoding="utf-8")
         except OSError as err:
             sys.stderr.write(f"Error writing output file: {err}\n")
-            if args is None:
-                sys.exit(1)
             return 1
     else:
         sys.stdout.write(output_str + "\n")

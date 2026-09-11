@@ -226,7 +226,7 @@ Compiles an AsciiMath string into a valid XHTML Presentation MathML string.
 **Returns:**
 - `str`: Serialized XML string with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
 
-### `convert_to_element(asciimath_string: str, *, display: str = "inline", display_block: bool = False, parent: ET.Element | None = None, strict: bool = False, indent: int | None = None) -> ET.Element`
+### `convert_to_element(asciimath_string: str, *, display: str = "inline", display_block: bool = False, parent: ET.Element | None = None, strict: bool = False, indent: int | None = None, xmlns: str | None = "http://www.w3.org/1998/Math/MathML") -> ET.Element`
 
 Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representing the root `<math>` node.
 
@@ -237,9 +237,10 @@ Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representin
 - `parent` (`ET.Element | None`, optional): Optional parent element to which the `<math>` element is appended.
 - `strict` (`bool`, default `False`): If `True`, raises `AsciiMathSyntaxError` when input cannot be parsed instead of falling back to `<mtext>`.
 - `indent` (`int | None`, optional): Optional indentation level in spaces for pretty-printing.
+- `xmlns` (`str | None`, default `"http://www.w3.org/1998/Math/MathML"`): XML namespace for the `<math>` element, or `None`/`""` to omit.
 
 **Returns:**
-- `ET.Element`: The root `<math>` element with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
+- `ET.Element`: The root `<math>` element with XML namespace declaration (if provided).
 
 ### Exceptions
 

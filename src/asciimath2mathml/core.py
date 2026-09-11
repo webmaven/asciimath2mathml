@@ -34,6 +34,7 @@ def convert_to_element(
     parent: ET.Element | None = None,
     strict: bool = False,
     indent: int | None = None,
+    xmlns: str | None = "http://www.w3.org/1998/Math/MathML",
 ) -> ET.Element:
     """Compile an AsciiMath string into an XML ElementTree Element.
 
@@ -43,16 +44,18 @@ def convert_to_element(
     :param parent: Optional parent element to which the <math> element is appended.
     :param strict: If True, raise AsciiMathSyntaxError when input cannot be parsed.
     :param indent: Optional indentation level in spaces for pretty-printing.
+    :param xmlns: XML namespace for the <math> element, or None/"" to omit.
     :return: The root <math> ET.Element.
     """
     is_block = (display == "block") or display_block
+    attrib: dict[str, str] = {"xmlns": xmlns} if xmlns else {}
     try:
         parser = _get_parser()
         tree = parser.parse(asciimath_string)
         transformer = MathMLTransformer()
         result = transformer.transform(tree)
 
-        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
+        math = ET.Element("math", attrib=attrib)
         if is_block:
             style = ET.SubElement(math, "mstyle", displaystyle="true")
             style.append(result)
@@ -60,8 +63,8 @@ def convert_to_element(
             math.append(result)
     except (ParseError, Exception) as err:
         if strict:
-            raise AsciiMathSyntaxError(asciimath_string) from err
-        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
+            raise AsciiMathSyntaxError(f"Invalid AsciiMath syntax: {asciimath_string!r}") from err
+        math = ET.Element("math", attrib=attrib)
         mtext = ET.SubElement(math, "mtext")
         mtext.text = asciimath_string
 

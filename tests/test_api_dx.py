@@ -24,6 +24,26 @@ def test_convert_to_element_xmlns_attribute():
     assert elem.attrib.get("xmlns") == "http://www.w3.org/1998/Math/MathML"
 
 
+def test_convert_to_element_xmlns_none():
+    elem = convert_to_element("x", xmlns=None)
+    assert "xmlns" not in elem.attrib
+
+
+def test_convert_to_element_xmlns_explicit_default():
+    elem = convert_to_element("x", xmlns="http://www.w3.org/1998/Math/MathML")
+    assert elem.attrib.get("xmlns") == "http://www.w3.org/1998/Math/MathML"
+
+
+def test_convert_to_element_xmlns_empty():
+    elem = convert_to_element("x", xmlns="")
+    assert "xmlns" not in elem.attrib
+
+
+def test_convert_to_element_xmlns_fallback():
+    elem = convert_to_element("(", strict=False, xmlns=None)
+    assert "xmlns" not in elem.attrib
+
+
 def test_convert_to_element_display_block():
     elem = convert_to_element("x", display="block")
     mstyle = elem.find("mstyle")
@@ -58,8 +78,9 @@ def test_convert_to_element_strict_valid():
 
 
 def test_convert_to_element_strict_invalid_raises():
-    with pytest.raises(AsciiMathSyntaxError):
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
         convert_to_element("(", strict=True)
+    assert str(excinfo.value) == "Invalid AsciiMath syntax: '('"
 
 
 def test_convert_to_element_non_strict_invalid_fallback():
