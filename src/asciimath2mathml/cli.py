@@ -7,6 +7,7 @@ import io
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Literal
 
 from asciimath2mathml import __version__, convert_to_element
 from asciimath2mathml.exceptions import AsciiMathSyntaxError
@@ -112,7 +113,7 @@ def main(args: list[str] | None = None) -> int:
 
     # Convert AsciiMath to MathML Element
     indent = 2 if parsed.pretty else None
-    display = "block" if parsed.block else "inline"
+    display: Literal["inline", "block"] = "block" if parsed.block else "inline"
 
     try:
         element = convert_to_element(

@@ -6,26 +6,25 @@ from pathlib import Path
 import pytest
 
 import asciimath2mathml
+from asciimath2mathml import (
+    AsciiMathError,
+    AsciiMathSyntaxError,
+    convert_to_element,
+)
 
 
 def test_convert_to_element_returns_math_element():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x")
     assert isinstance(elem, ET.Element)
     assert elem.tag == "math"
 
 
 def test_convert_to_element_xmlns_attribute():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x")
     assert elem.attrib.get("xmlns") == "http://www.w3.org/1998/Math/MathML"
 
 
 def test_convert_to_element_display_block():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x", display="block")
     mstyle = elem.find("mstyle")
     assert mstyle is not None
@@ -33,8 +32,6 @@ def test_convert_to_element_display_block():
 
 
 def test_convert_to_element_display_block_backward_compat():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x", display_block=True)
     mstyle = elem.find("mstyle")
     assert mstyle is not None
@@ -42,15 +39,11 @@ def test_convert_to_element_display_block_backward_compat():
 
 
 def test_convert_to_element_display_inline():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x", display="inline")
     assert elem.find("mstyle") is None
 
 
 def test_convert_to_element_parent_attachment():
-    from asciimath2mathml import convert_to_element
-
     parent = ET.Element("div")
     elem = convert_to_element("x", parent=parent)
     assert elem.tag == "math"
@@ -59,23 +52,17 @@ def test_convert_to_element_parent_attachment():
 
 
 def test_convert_to_element_strict_valid():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x + y", strict=True)
     assert isinstance(elem, ET.Element)
     assert elem.tag == "math"
 
 
 def test_convert_to_element_strict_invalid_raises():
-    from asciimath2mathml import AsciiMathSyntaxError, convert_to_element
-
     with pytest.raises(AsciiMathSyntaxError):
         convert_to_element("(", strict=True)
 
 
 def test_convert_to_element_non_strict_invalid_fallback():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("(", strict=False)
     assert isinstance(elem, ET.Element)
     assert elem.tag == "math"
@@ -85,8 +72,6 @@ def test_convert_to_element_non_strict_invalid_fallback():
 
 
 def test_convert_to_element_indent():
-    from asciimath2mathml import convert_to_element
-
     elem = convert_to_element("x", indent=2)
     xml_str = ET.tostring(elem, encoding="unicode")
     assert "\n" in xml_str
@@ -94,14 +79,10 @@ def test_convert_to_element_indent():
 
 
 def test_asciimath_syntax_error_subclass_of_asciimath_error():
-    from asciimath2mathml import AsciiMathError, AsciiMathSyntaxError
-
     assert issubclass(AsciiMathSyntaxError, AsciiMathError)
 
 
 def test_asciimath_error_subclass_of_exception():
-    from asciimath2mathml import AsciiMathError
-
     assert issubclass(AsciiMathError, Exception)
 
 
@@ -123,8 +104,6 @@ def test_top_level_exports():
 
 
 def test_top_level_imports():
-    from asciimath2mathml import AsciiMathError, AsciiMathSyntaxError, convert_to_element
-
     assert callable(convert_to_element)
     assert issubclass(AsciiMathSyntaxError, Exception)
     assert issubclass(AsciiMathError, Exception)

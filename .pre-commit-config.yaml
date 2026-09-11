@@ -23,4 +23,5 @@ repos:
         types: [python]
         files: ^src/
         additional_dependencies:
+          - mypy>=1.10.0
           - lark>=1.1.0
