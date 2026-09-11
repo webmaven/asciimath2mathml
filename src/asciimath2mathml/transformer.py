@@ -552,6 +552,25 @@ class MathMLTransformer(Transformer):
                 "Downarrow":   "⇓",
                 "hArr":        "⇔",
                 "Leftrightarrow": "⇔",
+                # Tier 1.1 relational & binary operators
+                "!=": "≠",
+                "~=": "≅",
+                "-<": "≺",
+                ">-": "≻",
+                "-<=": "⪯",
+                ">-=": "⪰",
+                "mlt": "≪",
+                "mgt": "≫",
+                "o+": "⊕",
+                "ox": "⊗",
+                "o.": "⊙",
+                "@": "∘",
+                "^^": "∧",
+                "vv": "∨",
+                "_|_": "⊥",
+                "TT": "⊤",
+                "**": "∗",
+                "***": "⋆",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "SET_DIFF":

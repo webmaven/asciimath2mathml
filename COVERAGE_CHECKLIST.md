@@ -115,12 +115,23 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Times | `\times` | `xx` | ✅ |
 | Divide | `\div` | `-:` | ✅ |
 | Centered dot | `\cdot` | `cdot` | ✅ |
-| Not equal | `\neq` or `\ne` | `!=` | ✅ (operator) |
-| Less than equal | `\leq` or `\le` | `<=` | ✅ (operator) |
-| Greater than equal | `\geq` or `\ge` | `>=` | ✅ (operator) |
-| Much less | `\ll` | `<<` | ✅ |
-| Much greater | `\gg` | `>>` | ✅ |
+| Not equal | `\neq` or `\ne` | `!=` | ✅ |
+| Less than equal | `\leq` or `\le` | `<=` | ✅ |
+| Greater than equal | `\geq` or `\ge` | `>=` | ✅ |
+| Much less | `\ll` | `<<` or `mlt` | ✅ |
+| Much greater | `\gg` | `>>` or `mgt` | ✅ |
 | Approximately | `\approx` | `~~` | ✅ |
+| Congruent / Approx eq | `\cong` | `~=` | ✅ |
+| Precedes | `\prec` | `-<` | ✅ |
+| Succeeds | `\succ` | `>-` | ✅ |
+| Precedes or equal | `\preceq` | `-<=` | ✅ |
+| Succeeds or equal | `\succeq` | `>-=` | ✅ |
+| Circled plus | `\oplus` | `o+` | ✅ |
+| Circled times | `\otimes` | `ox` | ✅ |
+| Circled dot | `\odot` | `o.` | ✅ |
+| Composition | `\circ` | `@` | ✅ |
+| Asterisk operator | `\ast` | `**` | ✅ |
+| Star operator | `\star` | `***` | ✅ |
 | Equivalent | `\equiv` | `-=` | ✅ |
 | Proportional | `\propto` | `prop` | ✅ |
 | Prime | `'` | `f'` (′, ″, ‴) | ✅ |
@@ -158,12 +169,14 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Logic
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| And | `\land` or `\wedge` | `and` | ✅ |
-| Or | `\lor` or `\vee` | `or` | ✅ |
+| And | `\land` or `\wedge` | `and` or `^^` | ✅ |
+| Or | `\lor` or `\vee` | `or` or `vv` | ✅ |
 | Not | `\neg` or `\lnot` | `not` | ✅ |
 | For all | `\forall` | `AA` | ✅ |
 | Exists | `\exists` | `EE` | ✅ |
 | Does not exist | `\nexists` | `!EE` | ✅ |
+| Top / True | `\top` | `TT` | ✅ |
+| Bottom / False | `\bot` | `_|_` | ✅ |
 | Therefore | `\therefore` | `:.` | ✅ |
 | Because | `\because` | `:'` | ✅ |
 
@@ -239,6 +252,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 18. ✅ Centered dot (`cdot`)
 19. ✅ Double-arrow aliases (`lArr`/`Leftarrow`, `rArr`/`Rightarrow`, `uArr`/`Uparrow`, `dArr`/`Downarrow`, `hArr`/`Leftrightarrow`)
 20. ✅ Multiple integrals (`iint` ∬, `iiint` ∭) with sub/sup limits
+21. ✅ Relational & binary operators (Tier 1.1: != ≠, ~= ≅, -< ≺, >- ≻, -<= ⪯, >-= ⪰, mlt ≪, mgt ≫, o+ ⊕, ox ⊗, o. ⊙, @ ∘, ^^ ∧, vv ∨, _|_ ⊥, TT ⊤, ** ∗, *** ⋆)
 
 ## Testing Strategy
 
