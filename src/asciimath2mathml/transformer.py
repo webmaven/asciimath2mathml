@@ -602,6 +602,22 @@ class MathMLTransformer(Transformer):
                 "supset": "⊃",
                 "subseteq": "⊆",
                 "supseteq": "⊇",
+                # Tier 2.1 Arrow aliases & variants
+                "rarr": "→",
+                "larr": "←",
+                "harr": "↔",
+                ">->": "↣",
+                "->>": "↠",
+                ">->>": "⤖",
+                # Tier 2.2 Turnstiles, semidirect & geometry
+                "|--": "⊢",
+                "|==": "⊨",
+                "|><": "⋉",
+                "><|": "⋊",
+                "|><|": "⋈",
+                "/_": "∠",
+                "/_\\": "△",
+                "frown": "⌢",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "EMPTYSET_SLASH":

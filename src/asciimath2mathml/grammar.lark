@@ -98,7 +98,7 @@ BINARY_OP: "frac" | "root" | "stackrel"
 // IDENTIFIER must NOT match UNARY_OP terms, new OPERATOR aliases, or reserved
 // keywords. The negative lookahead list is kept in sync with UNARY_OP, OPERATOR,
 // and the multi-char IDENTIFIER literals listed below.
-IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bb|cc|tt|fr|rm|sf|abs|norm|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nn|uu|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vv|TT)\b))[A-Za-z][A-Za-z0-9]*/
+IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bb|cc|tt|fr|rm|sf|abs|norm|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nn|uu|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vv|TT|rarr|larr|harr|frown)\b))[A-Za-z][A-Za-z0-9]*/
            | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
            | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
            | /varepsilon|vartheta|varphi/
@@ -109,10 +109,10 @@ IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bb|cc|tt|fr|rm|sf|abs|norm|sin|cos|tan|c
 
 NUMBER: /-?[0-9]+(\.[0-9]+)?/
 OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "-" | "="
-        | ">-=" | ">-" | "<<" | ">>" | "<=" | ">=" | "<" | ">"
-        | "->" | "=>" | "!=" | "oo"
-        | "xx" | "-:" | "~=" | "~~" | "-=" | "+-" | "><"
-        | "<-" | "|->" | "<->" | "<=>"
+        | ">->>" | ">->" | ">-=" | ">-" | "<<" | ">>" | "<=" | ">=" | "<" | ">"
+        | "->>" | "->" | "=>" | "!=" | "oo"
+        | "xx" | "-:" | "~=" | "~~" | "-=" | "+-" | "><|" | "><"
+        | "<-" | "|><|" | "|><" | "|--" | "|==" | "|->" | "<->" | "<=>"
         | "and" | "or" | "not" | "neg" | "AA" | "EE" | "!EE"
         | "forall" | "exists" | "implies" | "iff" | "therefore" | "because"
         | ":" | "del" | "partial" | "grad" | "nabla"
@@ -122,13 +122,14 @@ OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "-" | "="
         | "nn" | "uu" | "cap" | "cup"
         | "emptyset" | "prop"
         | "times" | "div" | "pm" | "ne" | "le" | "ge" | "lt" | "gt"
-        | "uarr" | "darr" | "cdots" | "cdot"
+        | "uarr" | "darr" | "rarr" | "larr" | "harr" | "cdots" | "cdot"
         | "vdots" | "ddots"
         | "aleph" | "diamond" | "square"
         | "lArr" | "rArr" | "uArr" | "dArr" | "hArr"
         | "Leftarrow" | "Rightarrow" | "Uparrow" | "Downarrow" | "Leftrightarrow"
         | "mlt" | "mgt" | "o+" | "ox" | "o." | "@"
         | "^^" | "vv" | "_|_" | "TT"
+        | /\/_\\/ | "/_" | "frown"
 
 // Empty set slash: isolated named terminal with priority .2 to beat DIV "/" and IDENTIFIER "O"
 EMPTYSET_SLASH.2: "O/"

@@ -144,6 +144,9 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Equivalent | `\equiv` | `-=` | ✅ |
 | Proportional | `\propto` | `prop` | ✅ |
 | Prime | `'` | `f'` (′, ″, ‴) | ✅ |
+| Left semidirect | `\ltimes` | `\|><` | ✅ |
+| Right semidirect | `\rtimes` | `><\|` | ✅ |
+| Bowtie | `\bowtie` | `\|><\|` | ✅ |
 
 ### Ellipses
 | Feature | LaTeX | AsciiMath | Status |
@@ -159,13 +162,19 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Diamond | `\diamond` | `diamond` | ✅ |
 | Square | `\square` | `square` | ✅ |
 | Empty set (slash) | `\emptyset` | `O/` | ✅ |
+| Angle | `\angle` | `/_` | ✅ |
+| Triangle | `\triangle` | `/_\\` | ✅ |
+| Frown | `\frown` | `frown` | ✅ |
 
 ### Arrows
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Right arrow | `\rightarrow` or `\to` | `->` | ✅ |
-| Left arrow | `\leftarrow` or `\gets` | `<-` | ✅ |
-| Left-right arrow | `\leftrightarrow` | `<->` | ✅ |
+| Right arrow | `\rightarrow` or `\to` | `->` or `rarr` | ✅ |
+| Left arrow | `\leftarrow` or `\gets` | `<-` or `larr` | ✅ |
+| Left-right arrow | `\leftrightarrow` | `<->` or `harr` | ✅ |
+| Tail right arrow | `\rightarrowtail` | `>->` | ✅ |
+| Two-headed right arrow | `\twoheadrightarrow` | `->>` | ✅ |
+| Two-headed right arrow with tail | `\twoheadrightarrowtail` | `>->>` | ✅ |
 | Double right (implies) | `\Rightarrow` or `\implies` | `=>` or `rArr` or `Rightarrow` or `implies` | ✅ |
 | Double left | `\Leftarrow` | `lArr` or `Leftarrow` | ✅ |
 | Double left-right | `\Leftrightarrow` or `\iff` | `<=>` or `hArr` or `Leftrightarrow` or `iff` | ✅ |
@@ -213,6 +222,8 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Bottom / False | `\bot` | `_|_` | ✅ |
 | Therefore | `\therefore` | `:.` or `therefore` | ✅ |
 | Because | `\because` | `:'` or `because` | ✅ |
+| Proves / turnstile | `\vdash` | `\|--` | ✅ |
+| Models / double turnstile | `\vDash` | `\|==` | ✅ |
 
 ### Accents and Decorations
 | Feature | LaTeX | AsciiMath | Status |
@@ -289,6 +300,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 21. ✅ Relational & binary operators (Tier 1.1: != ≠, ~= ≅, -< ≺, >- ≻, -<= ⪯, >-= ⪰, mlt ≪, mgt ≫, o+ ⊕, ox ⊗, o. ⊙, @ ∘, ^^ ∧, vv ∨, _|_ ⊥, TT ⊤, ** ∗, *** ⋆)
 22. ✅ Blackboard bold sets, constants, ellipses & Greek variants (Tier 1.2 & 1.3: CC ℂ, NN ℕ, QQ ℚ, RR ℝ, ZZ ℤ, cdots ⋯, vdots ⋮, ddots ⋱, aleph ℵ, diamond ◇, square □, O/ ∅, varepsilon ɛ, vartheta ϑ, varphi ϕ)
 23. ✅ Standard TeX command aliases (Tier 1.4: times ×, div ÷, pm ±, ne ≠, le ≤, ge ≥, lt <, gt >, infty ∞, partial ∂, nabla ∇, forall ∀, exists ∃, neg ¬, implies ⇒, iff ⇔, therefore ∴, because ∵, subset ⊂, supset ⊃, subseteq ⊆, supseteq ⊇)
+24. ✅ Arrow variants, turnstiles, semidirect products & geometry (Tier 2.1 & 2.2: rarr →, larr ←, harr ↔, >-> ↣, ->> ↠, >->> ⤖, |-- ⊢, |== ⊨, |>< ⋉, ><| ⋊, |><| ⋈, /_ ∠, /_\\ △, frown ⌢)
 
 ## Testing Strategy
 
