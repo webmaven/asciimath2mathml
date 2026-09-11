@@ -1,16 +1,15 @@
 """Core compiler execution loop and Lark interface."""
 
-from functools import lru_cache
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from importlib.resources import files
-from typing import Optional
 
 from lark import Lark, ParseError
 
 from asciimath2mathml.transformer import MathMLTransformer
 
 # Module-level parser instance (lazy-loaded)
-_parser: Optional[Lark] = None
+_parser: Lark | None = None
 
 
 def _get_parser() -> Lark:
@@ -18,8 +17,7 @@ def _get_parser() -> Lark:
     global _parser
     if _parser is None:
         grammar_path = files("asciimath2mathml").joinpath("grammar.lark")
-        with open(grammar_path) as f:
-            grammar = f.read()
+        grammar = grammar_path.read_text(encoding="utf-8")
         _parser = Lark(grammar, parser="earley", ambiguity="resolve", keep_all_tokens=True)
     return _parser
 
@@ -61,8 +59,7 @@ def convert(asciimath_string: str, display_block: bool = False) -> str:
         mtext = ET.SubElement(math, "mtext")
         # Escape special XML characters
         escaped = (
-            asciimath_string
-            .replace("&", "&amp;")
+            asciimath_string.replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace('"', "&quot;")

@@ -1,5 +1,5 @@
 ## Part 1: The Formal Lark (Earley) EBNF Syntax
-The following grammar represents the complete context-free grammar optimized explicitly for a Lark-based Earley parser execution loop. It addresses AsciiMath's structural ambiguity by shifting precedence evaluation from strict token rules to dynamic tree traversal patterns. [1] 
+The following grammar represents the complete context-free grammar optimized explicitly for a Lark-based Earley parser execution loop. It addresses AsciiMath's structural ambiguity by shifting precedence evaluation from strict token rules to dynamic tree traversal patterns. [1]
 
 ?start: expr
 
@@ -50,7 +50,7 @@ This specification defines the functional boundary, interface contracts, and com
 
 * Compilation of AsciiMath tokens directly into presentational MathML Core elements.
 * Explicit support for programmatic toggle switches configuring inline versus display_block markup wrappers.
-* Execution safety in isolated virtual contexts, guaranteeing compilation capability within Pyodide WebAssembly runtimes. [2] 
+* Execution safety in isolated virtual contexts, guaranteeing compilation capability within Pyodide WebAssembly runtimes. [2]
 
 ## 1.2 Exclusions
 
@@ -125,27 +125,27 @@ import timeitimport cProfileimport pstatsfrom typing import Dict
 def run_performance_suite(iterations: int = 10000) -> Dict[str, float]:
     results = {}
     print(f"Initializing Engine Performance Verification Loop ({iterations} iterations per string)...")
-    
+
     for name, payload in PROFILES.items():
         # Bind payload using lambda wrappers to minimize lookup resolution variables
         timer = timeit.Timer(lambda: convert(payload))
         total_time = timer.timeit(number=iterations)
         avg_ms = (total_time / iterations) * 1000
-        
+
         results[name] = avg_ms
         print(f"Profile: {name:<20} | Average Duration: {avg_ms:>8.4f} ms")
-        
+
     return results
 def profile_hot_paths():
     """Generates execution hot-path reports to identify grammar or lexer backtracking issues."""
     print("\nTracing Internal Execution Micro-Operations...")
     profiler = cProfile.Profile()
     profiler.enable()
-    
+
     # Stress-test with a complex string to force maximum Earley chart processing
     for _ in range(1000):
         convert("sqrt((x_1 - x_2)^2 / (y_1 - y_2)^2) + alpha_beta")
-        
+
     profiler.disable()
     stats = pstats.Stats(profiler).sort_stats('cumulative')
     stats.print_stats(15)  # Limit output to top 15 hot operations
@@ -176,14 +176,14 @@ class MathMLTransformer(Transformer):
         # Handles horizontal sequencing and fraction boundaries
         if len(children) == 1:
             return children[0]
-            
+
         # Differentiate fraction division syntax mappings
         if len(children) == 3 and isinstance(children[1], Token) and children[1].type == "DIV":
             frac = ET.Element("mfrac")
             frac.append(children[0])
             frac.append(children[2])
             return frac
-            
+
         row = ET.Element("mrow")
         row.extend(children)
         return row
@@ -213,13 +213,13 @@ class MathMLTransformer(Transformer):
     def grouped(self, children) -> ET.Element:
         # Wraps enclosed expressions securely within brackets
         row = ET.Element("mrow")
-        
+
         # Inject standard operator wrappers for outer delimiters
         left_op = ET.SubElement(row, "mo")
         left_op.text = str(children[0])
-        
+
         row.append(children[1]) # Inner child expression tree
-        
+
         right_op = ET.SubElement(row, "mo")
         right_op.text = str(children[2])
         return row
@@ -235,7 +235,7 @@ class MathMLTransformer(Transformer):
             # Direct shift to semantic text rendering block
             operand.tag = "mtext"
             return operand
-            
+
         # Default style decorator mapping fallback
         row = ET.Element("mrow")
         op_node = ET.SubElement(row, "mo")
@@ -245,7 +245,7 @@ class MathMLTransformer(Transformer):
 
     def atom(self, children) -> ET.Element:
         token = children[0]
-        
+
         # Terminal token conversions mapping dictionary
         if token.type == "NUMBER":
             el = ET.Element("mn")
@@ -367,8 +367,8 @@ The template passes the node properties natively over to the Python compilation 
 <!-- src/asciidoctype/templates/stem.pt -->
 <div tal:define="is_block python: node.node_name == 'block_stem'"
      tal:attributes="class python: 'stemblock' if is_block else 'stem-inline'">
-    
-    <div class="math-content" 
+
+    <div class="math-content"
          tal:content="structure: python: render_math(node.content, display_block=is_block)">
         <!-- Fallback textual representation generated if rendering loops fail -->
         <code tal:content="node.content">x^2</code>
@@ -384,11 +384,11 @@ This ensures that the template expressions stay completely declarative, keeping 
 # Initialize template lookup spacesTEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")templates = PageTemplateLoader(TEMPLATE_DIR, suffix=".pt")
 def render_node(node) -> str:
     """Recursively walks the AsciiDoc ASG and binds structural properties."""
-    
+
     # Delegate rendering to specific math processors based on node traits
     if node.node_name in ("block_stem", "inline_stem"):
         flavor = node.attributes.get("style", "asciimath")
-        
+
         # Branch to the correct math library handler
         if flavor == "asciimath":
             math_renderer = asciimath_convert
@@ -406,7 +406,7 @@ def render_node(node) -> str:
             node=node,
             render_math=math_renderer
         )
-        
+
     # Process other standard node elements (paragraphs, sections, lists)...
     return ""
 

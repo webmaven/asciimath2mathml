@@ -18,43 +18,85 @@ def test_not_equal_symbol():
 
 
 def test_approximation_and_order():
-    assert normalize_xml(convert("a ~= b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≅</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a -< b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≺</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a >- b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≻</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a -<= b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⪯</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a >-= b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⪰</mo><mi>b</mi></mrow></math>')
+    assert normalize_xml(convert("a ~= b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≅</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a -< b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≺</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a >- b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≻</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a -<= b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⪯</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a >-= b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⪰</mo><mi>b</mi></mrow></math>'
+    )
 
 
 def test_double_inequalities_aliases():
-    assert normalize_xml(convert("a mlt b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≪</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a mgt b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≫</mo><mi>b</mi></mrow></math>')
+    assert normalize_xml(convert("a mlt b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≪</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a mgt b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>≫</mo><mi>b</mi></mrow></math>'
+    )
 
 
 def test_circled_operators():
-    assert normalize_xml(convert("a o+ b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊕</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a ox b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊗</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a o. b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊙</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("f @ g")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>f</mi><mo>∘</mo><mi>g</mi></mrow></math>')
+    assert normalize_xml(convert("a o+ b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊕</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a ox b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊗</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a o. b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⊙</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("f @ g")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>f</mi><mo>∘</mo><mi>g</mi></mrow></math>'
+    )
 
 
 def test_lattice_logic_constants():
-    assert normalize_xml(convert("a ^^ b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∧</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a vv b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∨</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("_|_")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>⊥</mo></math>')
-    assert normalize_xml(convert("TT")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>⊤</mo></math>')
+    assert normalize_xml(convert("a ^^ b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∧</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a vv b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∨</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("_|_")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>⊥</mo></math>'
+    )
+    assert normalize_xml(convert("TT")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>⊤</mo></math>'
+    )
 
 
 def test_star_variants():
-    assert normalize_xml(convert("a ** b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∗</mo><mi>b</mi></mrow></math>')
-    assert normalize_xml(convert("a *** b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⋆</mo><mi>b</mi></mrow></math>')
+    assert normalize_xml(convert("a ** b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∗</mo><mi>b</mi></mrow></math>'
+    )
+    assert normalize_xml(convert("a *** b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⋆</mo><mi>b</mi></mrow></math>'
+    )
 
 
 def test_identifier_preservation():
     """Ensure identifier prefixes like 'oxygen' and 'mltx' are not swallowed by keywords."""
-    assert normalize_xml(convert("oxygen")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>oxygen</mi></math>')
-    assert normalize_xml(convert("mltx")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>mltx</mi></math>')
-    assert normalize_xml(convert("TTable")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>TTable</mi></math>')
-    assert normalize_xml(convert("o + b")) == normalize_xml('<math xmlns="http://www.w3.org"><mrow><mi>o</mi><mo>+</mo><mi>b</mi></mrow></math>')
+    assert normalize_xml(convert("oxygen")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>oxygen</mi></math>'
+    )
+    assert normalize_xml(convert("mltx")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>mltx</mi></math>'
+    )
+    assert normalize_xml(convert("TTable")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>TTable</mi></math>'
+    )
+    assert normalize_xml(convert("o + b")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mrow><mi>o</mi><mo>+</mo><mi>b</mi></mrow></math>'
+    )
 
 
 def test_complex_expressions():
@@ -65,4 +107,3 @@ def test_complex_expressions():
     assert normalize_xml(convert("a ^^ b vv c")) == normalize_xml(
         '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>∧</mo><mi>b</mi><mo>∨</mo><mi>c</mi></mrow></math>'
     )
-

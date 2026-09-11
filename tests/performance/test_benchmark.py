@@ -3,22 +3,22 @@
 import cProfile
 import pstats
 import timeit
-from typing import Dict
 
 from asciimath2mathml import convert
-
 
 PROFILES = {
     "micro_inline": "x_1^2 + y_1^2 = z_1^2",
     "nested_fractional": "((a + b) / (c - d)) ^ (1 / 2)",
-    "matrix_stress": "[[a, b, c], [d, e, f], [g, h, i]] * [[x], [y], [z]]"
+    "matrix_stress": "[[a, b, c], [d, e, f], [g, h, i]] * [[x], [y], [z]]",
 }
 
 
-def run_performance_suite(iterations: int = 10000) -> Dict[str, float]:
+def run_performance_suite(iterations: int = 10000) -> dict[str, float]:
     """Run performance benchmarks for all profile types."""
     results = {}
-    print(f"Initializing Engine Performance Verification Loop ({iterations} iterations per string)...")
+    print(
+        f"Initializing Engine Performance Verification Loop ({iterations} iterations per string)..."
+    )
 
     for name, payload in PROFILES.items():
         # Bind payload using lambda wrappers to minimize lookup resolution variables
@@ -43,7 +43,7 @@ def profile_hot_paths():
         convert("sqrt((x_1 - x_2)^2 / (y_1 - y_2)^2) + alpha_beta")
 
     profiler.disable()
-    stats = pstats.Stats(profiler).sort_stats('cumulative')
+    stats = pstats.Stats(profiler).sort_stats("cumulative")
     stats.print_stats(15)  # Limit output to top 15 hot operations
 
 

@@ -38,7 +38,7 @@ The library public interface must reject stateful class-instantiation parameters
 
 def convert(asciimath_string: str, display_block: bool = False, **kwargs) -> str:
     """Compiles an AsciiMath string into valid presentational MathML markup.
-    
+
     :param asciimath_string: Raw text formula notation input string.
     :param display_block: True enables paragraph block centering via <mstyle displaystyle="true">.
     :return: Validated XML/XHTML string complete with proper MathML namespace declarations.
@@ -87,4 +87,3 @@ Instead, it must fallback cleanly by wrapping an escaped version of the raw math
 <math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>x^2 + [broken syntax</mtext></math>
 
 ------------------------------
-

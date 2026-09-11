@@ -12,11 +12,21 @@ def normalize_xml(xml_str: str) -> str:
 
 
 def test_blackboard_bold_number_sets():
-    assert normalize_xml(convert("CC")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ℂ</mi></math>')
-    assert normalize_xml(convert("NN")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ℕ</mi></math>')
-    assert normalize_xml(convert("QQ")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ℚ</mi></math>')
-    assert normalize_xml(convert("RR")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ℝ</mi></math>')
-    assert normalize_xml(convert("ZZ")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ℤ</mi></math>')
+    assert normalize_xml(convert("CC")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ℂ</mi></math>'
+    )
+    assert normalize_xml(convert("NN")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ℕ</mi></math>'
+    )
+    assert normalize_xml(convert("QQ")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ℚ</mi></math>'
+    )
+    assert normalize_xml(convert("RR")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ℝ</mi></math>'
+    )
+    assert normalize_xml(convert("ZZ")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ℤ</mi></math>'
+    )
 
 
 def test_blackboard_bold_in_expressions():
@@ -38,9 +48,15 @@ def test_blackboard_bold_in_expressions():
 
 
 def test_ellipses():
-    assert normalize_xml(convert("cdots")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>⋯</mo></math>')
-    assert normalize_xml(convert("vdots")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>⋮</mo></math>')
-    assert normalize_xml(convert("ddots")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>⋱</mo></math>')
+    assert normalize_xml(convert("cdots")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>⋯</mo></math>'
+    )
+    assert normalize_xml(convert("vdots")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>⋮</mo></math>'
+    )
+    assert normalize_xml(convert("ddots")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>⋱</mo></math>'
+    )
 
 
 def test_ellipses_in_expression():
@@ -50,10 +66,18 @@ def test_ellipses_in_expression():
 
 
 def test_constants_and_shapes():
-    assert normalize_xml(convert("aleph")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>ℵ</mo></math>')
-    assert normalize_xml(convert("diamond")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>◇</mo></math>')
-    assert normalize_xml(convert("square")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>□</mo></math>')
-    assert normalize_xml(convert("O/")) == normalize_xml('<math xmlns="http://www.w3.org"><mo>∅</mo></math>')
+    assert normalize_xml(convert("aleph")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>ℵ</mo></math>'
+    )
+    assert normalize_xml(convert("diamond")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>◇</mo></math>'
+    )
+    assert normalize_xml(convert("square")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>□</mo></math>'
+    )
+    assert normalize_xml(convert("O/")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mo>∅</mo></math>'
+    )
 
 
 def test_constants_in_expressions():
@@ -66,9 +90,15 @@ def test_constants_in_expressions():
 
 
 def test_greek_variants():
-    assert normalize_xml(convert("varepsilon")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ɛ</mi></math>')
-    assert normalize_xml(convert("vartheta")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ϑ</mi></math>')
-    assert normalize_xml(convert("varphi")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ϕ</mi></math>')
+    assert normalize_xml(convert("varepsilon")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ɛ</mi></math>'
+    )
+    assert normalize_xml(convert("vartheta")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ϑ</mi></math>'
+    )
+    assert normalize_xml(convert("varphi")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ϕ</mi></math>'
+    )
 
 
 def test_greek_variants_in_expressions():

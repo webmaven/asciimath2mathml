@@ -58,18 +58,25 @@ def test_higher_order_nesting():
     expected_nested = (
         '<math xmlns="http://www.w3.org">'
         '<menclose notation="updiagonalstrike">'
-        '<mrow><mo>(</mo>'
+        "<mrow><mo>(</mo>"
         '<mstyle mathcolor="green"><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mstyle>'
-        '<mo>)</mo></mrow>'
-        '</menclose>'
-        '</math>'
+        "<mo>)</mo></mrow>"
+        "</menclose>"
+        "</math>"
     )
     assert normalize_xml(res_nested) == normalize_xml(expected_nested)
 
 
 def test_identifier_preservation():
-    assert normalize_xml(convert("colored")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>colored</mi></math>')
-    assert normalize_xml(convert("cancellation")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>cancellation</mi></math>')
-    assert normalize_xml(convert("oversetting")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>oversetting</mi></math>')
-    assert normalize_xml(convert("ubraces")) == normalize_xml('<math xmlns="http://www.w3.org"><mi>ubraces</mi></math>')
-
+    assert normalize_xml(convert("colored")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>colored</mi></math>'
+    )
+    assert normalize_xml(convert("cancellation")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>cancellation</mi></math>'
+    )
+    assert normalize_xml(convert("oversetting")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>oversetting</mi></math>'
+    )
+    assert normalize_xml(convert("ubraces")) == normalize_xml(
+        '<math xmlns="http://www.w3.org"><mi>ubraces</mi></math>'
+    )

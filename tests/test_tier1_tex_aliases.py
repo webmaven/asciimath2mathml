@@ -321,4 +321,3 @@ def test_overparen_alias():
     assert normalize_xml(res_paren) == normalize_xml(expected_paren)
     # Must match overarc output identically
     assert normalize_xml(convert("overparen(x+y)")) == normalize_xml(convert("overarc(x+y)"))
-

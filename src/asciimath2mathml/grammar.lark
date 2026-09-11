@@ -151,6 +151,6 @@ SET_DIFF: /\\\\/
 TEXT: /"[^"\\]*(?:\\.[^"\\]*)*"/
 
 // Prime notation for derivatives (f', f'', f''')
-PRIME: "'"+ 
+PRIME: "'"+
 
 %ignore /[ \t\n\r]+/

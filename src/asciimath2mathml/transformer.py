@@ -2,7 +2,7 @@
 
 import xml.etree.ElementTree as ET
 
-from lark import Transformer, Token
+from lark import Token, Transformer
 
 
 class MathMLTransformer(Transformer):
@@ -11,7 +11,7 @@ class MathMLTransformer(Transformer):
     def start(self, children):
         """Pass the accumulated nodes upward natively."""
         # Filter out any non-Element children (shouldn't happen at top level)
-        elements = [c for c in children if hasattr(c, 'tag')]
+        elements = [c for c in children if hasattr(c, "tag")]
         if len(elements) == 1:
             return elements[0]
         row = ET.Element("mrow")
@@ -21,8 +21,8 @@ class MathMLTransformer(Transformer):
     def expr(self, children):
         """Handles horizontal sequencing and fraction boundaries."""
         # Filter to only Elements
-        elements = [c for c in children if hasattr(c, 'tag')]
-        
+        elements = [c for c in children if hasattr(c, "tag")]
+
         if len(elements) == 1:
             return elements[0]
 
@@ -42,7 +42,7 @@ class MathMLTransformer(Transformer):
 
     def inter_expr(self, children):
         """Pass through the single expression or handle subscript/superscript."""
-        elements = [c for c in children if hasattr(c, 'tag')]
+        elements = [c for c in children if hasattr(c, "tag")]
         if len(elements) == 1:
             return elements[0]
         # For sub/sup combinations that got flattened, wrap in mrow
@@ -52,7 +52,7 @@ class MathMLTransformer(Transformer):
 
     def simple_expr(self, children):
         """Pass through single expressions."""
-        elements = [c for c in children if hasattr(c, 'tag')]
+        elements = [c for c in children if hasattr(c, "tag")]
         if len(elements) == 1:
             return elements[0]
         # Multiple elements - wrap in mrow
@@ -63,15 +63,17 @@ class MathMLTransformer(Transformer):
     def sub(self, children):
         """Structural layout mapping for single subscripts."""
         # Filter out SUB token - children are [atom, SUB, atom]
-        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
-        
+        atoms = [
+            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
+        ]
+
         # Check if base is a large operator or lim (uses munder for subscript)
         base = atoms[0]
         is_large_op = False
-        if hasattr(base, 'tag') and base.tag == "mo":
+        if hasattr(base, "tag") and base.tag == "mo":
             op_text = base.text if base.text else ""
             is_large_op = op_text in ["lim", "⋂", "⋃", "⋀", "⋁"]
-        
+
         if is_large_op:
             # Use munder for large operators and lim
             sub_node = ET.Element("munder")
@@ -82,13 +84,15 @@ class MathMLTransformer(Transformer):
             sub_node = ET.Element("msub")
             sub_node.append(atoms[0])  # Base element
             sub_node.append(atoms[1])  # Subscript value
-        
+
         return sub_node
 
     def sup(self, children):
         """Structural layout mapping for single superscripts."""
         # Filter out SUP token - children are [atom, SUP, atom]
-        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
+        atoms = [
+            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
+        ]
         sup_node = ET.Element("msup")
         sup_node.append(atoms[0])  # Base element
         sup_node.append(atoms[1])  # Exponent value
@@ -97,15 +101,17 @@ class MathMLTransformer(Transformer):
     def sub_sup(self, children):
         """Structural layout mapping for combined dual scripts."""
         # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
-        atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
-        
+        atoms = [
+            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
+        ]
+
         # Check if base is a large operator (sum, prod, int, oint, lim, iint, iiint, big operators)
         base = atoms[0]
         is_large_op = False
-        if hasattr(base, 'tag') and base.tag == "mo":
+        if hasattr(base, "tag") and base.tag == "mo":
             op_text = base.text if base.text else ""
             is_large_op = op_text in ["∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"]
-        
+
         if is_large_op:
             # Use munderover for large operators
             subsup_node = ET.Element("munderover")
@@ -118,7 +124,7 @@ class MathMLTransformer(Transformer):
             subsup_node.append(atoms[0])  # Base element
             subsup_node.append(atoms[1])  # Subscript value
             subsup_node.append(atoms[2])  # Exponent value
-        
+
         return subsup_node
 
     def grouped(self, children):
@@ -142,13 +148,13 @@ class MathMLTransformer(Transformer):
             "(:": "⟨",
             "{:": "",
             "|__": "⌊",
-            "|~":  "⌈",
+            "|~": "⌈",
         }.get(left_b, left_b)
         right_display = {
             ":)": "⟩",
             ":}": "",
             "__|": "⌋",
-            "~|":  "⌉",
+            "~|": "⌉",
         }.get(right_b, right_b)
 
         if left_display:
@@ -307,13 +313,13 @@ class MathMLTransformer(Transformer):
 
         # matrix_rows_node contains list of row elements
         if matrix_rows_node is not None:
-            if hasattr(matrix_rows_node, 'tag') and matrix_rows_node.tag == "mtr":
+            if hasattr(matrix_rows_node, "tag") and matrix_rows_node.tag == "mtr":
                 # Single row
                 mtable.append(matrix_rows_node)
             elif isinstance(matrix_rows_node, list):
                 # Multiple rows
                 for row in matrix_rows_node:
-                    if hasattr(row, 'tag'):
+                    if hasattr(row, "tag"):
                         mtable.append(row)
 
         # Right bracket
@@ -325,7 +331,7 @@ class MathMLTransformer(Transformer):
     def matrix_rows(self, children):
         """Collects matrix rows."""
         # Filter to get only mtr elements
-        rows = [c for c in children if hasattr(c, 'tag') and c.tag == "mtr"]
+        rows = [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
         if len(rows) == 1:
             return rows[0]
         return rows
@@ -342,10 +348,10 @@ class MathMLTransformer(Transformer):
             return mtr
         if isinstance(elements_node, list):
             for elem in elements_node:
-                if hasattr(elem, 'tag'):
+                if hasattr(elem, "tag"):
                     mtd = ET.SubElement(mtr, "mtd")
                     mtd.append(elem)
-        elif hasattr(elements_node, 'tag'):
+        elif hasattr(elements_node, "tag"):
             # Single element
             mtd = ET.SubElement(mtr, "mtd")
             mtd.append(elements_node)
@@ -355,7 +361,7 @@ class MathMLTransformer(Transformer):
     def matrix_elements(self, children):
         """Collects elements within a matrix row."""
         # Filter to Elements only
-        elements = [c for c in children if hasattr(c, 'tag')]
+        elements = [c for c in children if hasattr(c, "tag")]
         if len(elements) == 1:
             return elements[0]
         return elements
@@ -488,14 +494,15 @@ class MathMLTransformer(Transformer):
         """Extract color value string from operand node."""
         if hasattr(node, "tag"):
             if node.tag in ("mi", "mtext") and node.text:
-                return node.text.strip("\"' ")
+                return str(node.text).strip("\"' ")
             for elem in node.iter():
                 if elem.tag in ("mi", "mtext") and elem.text:
-                    return elem.text.strip("\"' ")
+                    return str(elem.text).strip("\"' ")
             texts = [
                 elem.text
                 for elem in node.iter()
-                if elem.text and elem.text not in ("(", ")", "{", "}", "[", "]", "⟨", "⟩", "⌊", "⌋", "⌈", "⌉")
+                if elem.text
+                and elem.text not in ("(", ")", "{", "}", "[", "]", "⟨", "⟩", "⌊", "⌋", "⌈", "⌉")
             ]
             if texts:
                 return "".join(texts).strip("\"' ")
@@ -504,7 +511,7 @@ class MathMLTransformer(Transformer):
     def binary(self, children):
         """Handles binary operations like frac and root."""
         op = str(children[0])
-        
+
         if op == "frac":
             frac = ET.Element("mfrac")
             frac.append(children[1])
@@ -538,7 +545,7 @@ class MathMLTransformer(Transformer):
             mstyle = ET.Element("mstyle", mathcolor=color_val)
             mstyle.append(children[2])
             return mstyle
-        
+
         # Fallback
         row = ET.Element("mrow")
         op_node = ET.SubElement(row, "mo")
@@ -626,15 +633,15 @@ class MathMLTransformer(Transformer):
                 "!EE": "∄",
                 "\\\\": "∖",  # set difference (two backslashes in input)
                 # Double-arrow aliases (lArr / Leftarrow family)
-                "lArr":        "⇐",
-                "Leftarrow":   "⇐",
-                "rArr":        "⇒",
-                "Rightarrow":  "⇒",
-                "uArr":        "⇑",
-                "Uparrow":     "⇑",
-                "dArr":        "⇓",
-                "Downarrow":   "⇓",
-                "hArr":        "⇔",
+                "lArr": "⇐",
+                "Leftarrow": "⇐",
+                "rArr": "⇒",
+                "Rightarrow": "⇒",
+                "uArr": "⇑",
+                "Uparrow": "⇑",
+                "dArr": "⇓",
+                "Downarrow": "⇓",
+                "hArr": "⇔",
                 "Leftrightarrow": "⇔",
                 # Tier 1.1 relational & binary operators
                 "!=": "≠",
