@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from functools import lru_cache
+from functools import _CacheInfo, lru_cache
 from importlib.resources import files
-from typing import Literal
+from typing import Any, Literal, Protocol, cast
 
 from lark import Lark, ParseError
 
@@ -117,19 +117,68 @@ def convert_to_element(
     return math
 
 
-@lru_cache(maxsize=512)
-def convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
+def _convert_uncached(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
+    elem = convert_to_element(asciimath_string, display=display)
+    return ET.tostring(elem, encoding="unicode", method="xml")
+
+
+_cached_convert = lru_cache(maxsize=512)(_convert_uncached)
+
+
+def clear_cache() -> None:
+    """Clear the convert() LRU cache."""
+    _cached_convert.cache_clear()
+
+
+def get_cache_info() -> _CacheInfo:
+    """Return cache statistics (hits, misses, maxsize, currsize) for convert()."""
+    return _cached_convert.cache_info()
+
+
+def configure_cache(maxsize: int | None = 512) -> None:
+    """Reconfigure the conversion LRU cache capacity.
+
+    :param maxsize: Maximum cache size. Pass None for unlimited, or 0 to disable caching.
+    """
+    global _cached_convert
+    if maxsize is not None and maxsize < 0:
+        maxsize = 0
+    _cached_convert = lru_cache(maxsize=maxsize)(_convert_uncached)
+
+
+class ConvertCallable(Protocol):
+    """Protocol for convert() callable with cache management methods."""
+
+    def __call__(
+        self, asciimath_string: str, display: Literal["inline", "block"] = "inline"
+    ) -> str: ...
+
+    def cache_clear(self) -> None: ...
+
+    def cache_info(self) -> _CacheInfo: ...
+
+    @property
+    def __wrapped__(self) -> Any: ...
+
+
+def _convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
     """Compiles an AsciiMath string into valid presentational MathML markup.
 
     Results are memoized via an LRU cache (capacity: 512 unique
-    ``(asciimath_string, display)`` pairs).  Cache hits return in
-    sub-microsecond time.  Call ``convert.cache_clear()`` to flush the cache
-    if needed (e.g., in long-running processes with highly varied input).
+    ``(asciimath_string, display)`` pairs by default). Cache hits return in
+    sub-microsecond time. Call ``convert.cache_clear()`` or ``clear_cache()``
+    to flush the cache if needed, or ``configure_cache()`` to adjust cache capacity.
 
     :param asciimath_string: Raw text formula notation input string.
     :param display: Display mode, "inline" (default) or "block". If "block",
         enables paragraph block centering via ``<mstyle displaystyle="true">``.
     :return: Validated XML/XHTML string with proper MathML namespace declarations.
     """
-    elem = convert_to_element(asciimath_string, display=display)
-    return ET.tostring(elem, encoding="unicode", method="xml")
+    return _cached_convert(asciimath_string, display)
+
+
+_convert.cache_clear = clear_cache  # type: ignore[attr-defined]
+_convert.cache_info = get_cache_info  # type: ignore[attr-defined]
+_convert.__wrapped__ = _convert_uncached  # type: ignore[attr-defined]
+
+convert: ConvertCallable = cast(ConvertCallable, _convert)

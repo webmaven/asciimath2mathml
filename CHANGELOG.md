@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Dynamic Cache Control**: Added `configure_cache()`, `clear_cache()`, and `get_cache_info()` for dynamic cache control.
 - **`convert_to_element()` API**: Programmatic entrypoint returning an `xml.etree.ElementTree.Element` `<math>` node for direct XML/HTML DOM manipulation and tree attachment.
 - **Strict Parsing Mode & Custom Exceptions**:
   - Added `strict=True` option to `convert_to_element()` and CLI `-s`/`--strict`.

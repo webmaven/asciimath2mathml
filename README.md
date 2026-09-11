@@ -46,15 +46,25 @@ result = convert("sum_(i=1)^n i^2", display="block")
 # <math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup></mstyle></math>
 ```
 
-### Inspecting and Managing the LRU Cache
+### Cache Control
+
+By default, `convert()` memoizes conversions in an LRU cache with a capacity of 512 entries. You can inspect cache statistics, clear cached entries, or dynamically reconfigure cache capacity (including disabling caching or setting unbounded caching):
 
 ```python
+from asciimath2mathml import clear_cache, configure_cache, convert, get_cache_info
+
 # View cache statistics
-print(convert.cache_info())
+print(get_cache_info())  # or convert.cache_info()
 # CacheInfo(hits=..., misses=..., maxsize=512, currsize=...)
 
 # Clear cached entries
-convert.cache_clear()
+clear_cache()  # or convert.cache_clear()
+
+# Reconfigure cache capacity (e.g., 1024 entries, or None for unbounded)
+configure_cache(maxsize=1024)
+
+# Disable caching completely
+configure_cache(maxsize=0)
 ```
 
 ### ElementTree API (`convert_to_element`)

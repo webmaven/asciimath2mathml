@@ -9,8 +9,11 @@ import asciimath2mathml
 from asciimath2mathml import (
     AsciiMathError,
     AsciiMathSyntaxError,
+    clear_cache,
+    configure_cache,
     convert,
     convert_to_element,
+    get_cache_info,
 )
 
 
@@ -204,13 +207,146 @@ def test_top_level_exports():
     assert hasattr(asciimath2mathml, "convert_to_element")
     assert hasattr(asciimath2mathml, "AsciiMathError")
     assert hasattr(asciimath2mathml, "AsciiMathSyntaxError")
+    assert hasattr(asciimath2mathml, "clear_cache")
+    assert hasattr(asciimath2mathml, "configure_cache")
+    assert hasattr(asciimath2mathml, "get_cache_info")
     assert hasattr(asciimath2mathml, "__all__")
     assert "convert_to_element" in asciimath2mathml.__all__
     assert "AsciiMathError" in asciimath2mathml.__all__
     assert "AsciiMathSyntaxError" in asciimath2mathml.__all__
+    assert "clear_cache" in asciimath2mathml.__all__
+    assert "configure_cache" in asciimath2mathml.__all__
+    assert "get_cache_info" in asciimath2mathml.__all__
 
 
 def test_top_level_imports():
     assert callable(convert_to_element)
+    assert callable(clear_cache)
+    assert callable(configure_cache)
+    assert callable(get_cache_info)
     assert issubclass(AsciiMathSyntaxError, Exception)
     assert issubclass(AsciiMathError, Exception)
+
+
+@pytest.fixture(autouse=True)
+def _reset_cache():
+    """Ensure every test runs with a clean default cache and restores it afterward."""
+    yield
+    configure_cache(512)
+    clear_cache()
+
+
+def test_get_cache_info_initial_state():
+    clear_cache()
+    info = get_cache_info()
+    assert hasattr(info, "hits")
+    assert hasattr(info, "misses")
+    assert hasattr(info, "maxsize")
+    assert hasattr(info, "currsize")
+    assert info.hits == 0
+    assert info.misses == 0
+    assert info.maxsize == 512
+    assert info.currsize == 0
+
+
+def test_cache_hits_and_misses():
+    clear_cache()
+    res1 = convert("x")
+    info1 = get_cache_info()
+    assert info1.hits == 0
+    assert info1.misses == 1
+    assert info1.currsize == 1
+
+    res2 = convert("x")
+    assert res1 == res2
+    info2 = get_cache_info()
+    assert info2.hits == 1
+    assert info2.misses == 1
+    assert info2.currsize == 1
+
+    convert("y")
+    info3 = get_cache_info()
+    assert info3.hits == 1
+    assert info3.misses == 2
+    assert info3.currsize == 2
+
+
+def test_clear_cache():
+    convert("a + b")
+    assert get_cache_info().currsize > 0
+    clear_cache()
+    info = get_cache_info()
+    assert info.currsize == 0
+    assert info.hits == 0
+    assert info.misses == 0
+
+
+def test_configure_cache_maxsize():
+    configure_cache(maxsize=10)
+    info = get_cache_info()
+    assert info.maxsize == 10
+    assert info.currsize == 0
+
+    for i in range(15):
+        convert(f"var_{i}")
+
+    info = get_cache_info()
+    assert info.maxsize == 10
+    assert info.currsize == 10
+    assert info.misses == 15
+
+
+def test_configure_cache_zero_disables_caching():
+    configure_cache(maxsize=0)
+    info = get_cache_info()
+    assert info.maxsize == 0
+
+    convert("alpha")
+    info1 = get_cache_info()
+    assert info1.currsize == 0
+    assert info1.hits == 0
+    assert info1.misses == 1
+
+    convert("alpha")
+    info2 = get_cache_info()
+    assert info2.currsize == 0
+    assert info2.hits == 0
+    assert info2.misses == 2
+
+
+def test_configure_cache_unlimited():
+    configure_cache(maxsize=None)
+    info = get_cache_info()
+    assert info.maxsize is None
+
+    convert("beta")
+    assert get_cache_info().currsize == 1
+
+
+def test_configure_cache_default_reset():
+    configure_cache(maxsize=20)
+    assert get_cache_info().maxsize == 20
+    configure_cache()
+    assert get_cache_info().maxsize == 512
+
+
+def test_convert_cache_clear_and_cache_info_attributes():
+    convert.cache_clear()
+    info = convert.cache_info()
+    assert info.currsize == 0
+
+    convert("gamma")
+    assert convert.cache_info().currsize == 1
+
+    convert.cache_clear()
+    assert convert.cache_info().currsize == 0
+
+
+def test_convert_cache_methods_reflect_configure_cache():
+    configure_cache(maxsize=42)
+    info = convert.cache_info()
+    assert info.maxsize == 42
+    convert("delta")
+    assert convert.cache_info().currsize == 1
+    convert.cache_clear()
+    assert convert.cache_info().currsize == 0
