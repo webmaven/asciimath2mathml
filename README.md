@@ -311,6 +311,9 @@ pip install -e ".[dev]"
 # Run full test suite with coverage
 pytest tests/ -v --cov=asciimath2mathml
 
+# Run property-based tests with Hypothesis
+pytest tests/test_properties.py
+
 # Run linter checks
 ruff check .
 
@@ -323,6 +326,8 @@ mypy src/
 # Run pre-commit hooks across all files
 pre-commit run --all-files
 ```
+
+Property-based testing is implemented using [Hypothesis](https://hypothesis.readthedocs.io/) (`tests/test_properties.py`) to verify parser robustness across arbitrary Unicode strings, validate well-formed MathML element nesting invariants, and ensure caching idempotence.
 
 ## Performance
 

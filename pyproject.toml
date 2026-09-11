@@ -26,7 +26,12 @@ dev = [
     "ruff",
     "mypy",
     "pre-commit",
+    "hypothesis>=6.100",
 ]
+
+[tool.pytest.ini_options]
+addopts = "--tb=short --hypothesis-profile=ci"
+
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/asciimath2mathml"]

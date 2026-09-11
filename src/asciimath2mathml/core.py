@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from functools import _CacheInfo, lru_cache
 from importlib.resources import files
@@ -26,6 +27,14 @@ def _get_parser() -> Lark:
     return _parser
 
 
+_INVALID_XML_CHARS_RE = re.compile(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")
+
+
+def _sanitize_xml_chars(text: str) -> str:
+    """Replace characters invalid in XML 1.0 with the Unicode replacement character."""
+    return _INVALID_XML_CHARS_RE.sub("\ufffd", text)
+
+
 def convert_to_element(
     asciimath_string: str,
     *,
@@ -45,7 +54,9 @@ def convert_to_element(
     :param xmlns: XML namespace for the <math> element, or None/"" to omit.
     :return: The root <math> ET.Element.
     """
+    asciimath_string = _sanitize_xml_chars(asciimath_string)
     is_block = display == "block"
+
     attrib: dict[str, str] = {"xmlns": xmlns} if xmlns else {}
     try:
         parser = _get_parser()
