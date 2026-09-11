@@ -6,8 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Default MathML Namespace (`xmlns`)**: Changed default namespace on the root `<math>` element to the full W3C MathML namespace `http://www.w3.org/1998/Math/MathML` (previously `http://www.w3.org`).
+- **Build System**: Migrated packaging and build backend from legacy setuptools to Hatchling (`hatchling.build`).
+- **Development Tooling & CI Matrix**:
+  - Replaced legacy linters with Ruff (`ruff` linter and code formatter).
+  - Added static type checking with Mypy (`mypy`).
+  - Added `.pre-commit-config.yaml` git hook configuration.
+  - Expanded GitHub Actions CI test matrix across Python 3.10 through 3.14.
+
 ### Added
 
+- **`convert_to_element()` API**: Programmatic entrypoint returning an `xml.etree.ElementTree.Element` `<math>` node for direct XML/HTML DOM manipulation and tree attachment.
+- **Strict Parsing Mode & Custom Exceptions**:
+  - Added `strict=True` option to `convert_to_element()` and CLI `-s`/`--strict`.
+  - Added `AsciiMathError` base exception and `AsciiMathSyntaxError` raised upon encountering invalid AsciiMath notation when strict mode is active.
+- **Pretty-Printing (`indent`)**: Added `indent: int` parameter to `convert_to_element()` and `-p`/`--pretty` flag to the CLI for indented XML output.
+- **Command-Line Interface (CLI)**: Added `asciimath2mathml` and short alias `a2m` console scripts, as well as `python -m asciimath2mathml` entrypoint, supporting positional formula arguments, file input (`-f`), piped stdin, block display (`-b`), indentation (`-p`), strict checking (`-s`), `--no-xmlns`, and file output (`-o`).
+- **Type Checking Marker (PEP 561)**: Added `py.typed` marker file and comprehensive type hints for static analysis with Mypy and IDE autocompletion.
 - **Tier 1.1 Relational and Binary Operators**:
   - Approximation and order relations: `-<` (`≺`), `>-` (`≻`), `-<=` (`⪯`), `>-=` (`⪰`), `~=` (`≅`).
   - Double inequalities: `mlt` (`≪`), `mgt` (`≫`).
@@ -43,6 +60,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Fallback Double-Escaping Bug**: Eliminated double-escaping in defensive `<mtext>` fallback rendering where XML characters were encoded twice.
 - **`!=` operator** — correctly maps to `<mo>≠</mo>` rather than literal `!=`.
 - **Lexer identifier lookahead boundary** — synchronized negative lookahead `(?!(?:...)\b)` with all new operators and keywords to prevent greedy partial matches while preserving valid identifiers.
 

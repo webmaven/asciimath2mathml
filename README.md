@@ -4,14 +4,17 @@ Convert AsciiMath strings to Presentation MathML markup with 100% specification 
 
 ## Overview
 
-`asciimath2mathml` is a zero-dependency, high-performance Python library that compiles [AsciiMath](https://asciimath.org/) mathematical notation into semantically accurate Presentation MathML. It is designed as a direct peer to `latex2mathml`, providing fast, stateless in-memory conversion in standard Python (3.9+) and browser-based WebAssembly contexts via Pyodide.
+`asciimath2mathml` is a zero-dependency, high-performance Python library that compiles [AsciiMath](https://asciimath.org/) mathematical notation into semantically accurate Presentation MathML. It is designed as a direct peer to `latex2mathml`, providing fast, stateless in-memory conversion in standard Python (3.10+) and browser-based WebAssembly contexts via Pyodide.
 
 ## Features
 
 - **Full AsciiMath Coverage** — 100% coverage of official AsciiMath symbols, operators, Greek letters, variants, matrices, delimiters, and structural constructs.
 - **Zero Runtime Dependencies** — Pure Python standard library plus Lark parser.
 - **High Performance & Built-in LRU Cache** — Cold parsing executes in sub-millisecond time; cached conversions (`@lru_cache`) resolve in sub-microsecond time.
-- **Stateless Functional API** — Single `convert()` entrypoint, no stateful classes or setup required.
+- **Stateless Functional API** — String conversion (`convert()`) and direct ElementTree integration (`convert_to_element()`).
+- **Strict Syntax Validation Mode** — Opt-in `strict=True` raises `AsciiMathSyntaxError` for validation pipelines, alongside graceful `<mtext>` fallback by default.
+- **Command-Line Interface (CLI)** — Terminal commands `asciimath2mathml` and `a2m`, and `python -m asciimath2mathml` module execution.
+- **PEP 561 Typed** — Built-in `py.typed` marker with comprehensive type annotations for Mypy and IDE static analysis.
 - **WebAssembly & Pyodide Compatible** — Pure Python architecture runs natively in-browser without compiled extensions.
 - **Defensive Fallback Protocol** — Gracefully wraps unparseable expressions into `<mtext>` elements rather than crashing.
 - **Formal EBNF Grammar** — Lark-based Earley parser resolving operator precedence and structural ambiguities.
@@ -36,11 +39,11 @@ from asciimath2mathml import convert
 
 # Standard inline formula
 result = convert("x^2 + y^2 = z^2")
-# <math xmlns="http://www.w3.org"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math>
+# <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math>
 
 # Block display mode (centered, displaystyle)
 result = convert("sum_(i=1)^n i^2", display_block=True)
-# <math xmlns="http://www.w3.org"><mstyle displaystyle="true"><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup></mstyle></math>
+# <math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup></mstyle></math>
 ```
 
 ### Inspecting and Managing the LRU Cache
@@ -52,6 +55,100 @@ print(convert.cache_info())
 
 # Clear cached entries
 convert.cache_clear()
+```
+
+### ElementTree API (`convert_to_element`)
+
+To integrate directly with Python's standard `xml.etree.ElementTree` or manipulate the parsed DOM prior to serialization:
+
+```python
+import xml.etree.ElementTree as ET
+from asciimath2mathml import convert_to_element
+
+# Convert directly to an ElementTree Element
+element = convert_to_element("sqrt(x^2 + 1)")
+print(element.tag)  # math
+print(element.attrib["xmlns"])  # http://www.w3.org/1998/Math/MathML
+
+# Append to an existing XML/HTML document
+body = ET.Element("body")
+convert_to_element("sum_(i=1)^n i", parent=body, display="block")
+
+# Pretty-print indented XML
+indented = convert_to_element("x^2", indent=2)
+print(ET.tostring(indented, encoding="unicode"))
+```
+
+### Strict Mode and Error Handling
+
+By default, unparseable input is defensively wrapped in an `<mtext>` element rather than raising an exception. In validation workflows where syntax errors must be caught, pass `strict=True`:
+
+```python
+from asciimath2mathml import convert_to_element, AsciiMathSyntaxError
+
+# Default defensive fallback
+elem = convert_to_element("(")
+# <math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>(</mtext></math>
+
+# Strict mode raises AsciiMathSyntaxError
+try:
+    convert_to_element("(", strict=True)
+except AsciiMathSyntaxError as err:
+    print(f"Validation failed: {err}")
+```
+
+## Command-Line Interface (CLI)
+
+`asciimath2mathml` provides both `asciimath2mathml` and `a2m` terminal commands (as well as `python -m asciimath2mathml`):
+
+```bash
+# Convert a formula argument
+asciimath2mathml "x^2 + y^2 = z^2"
+
+# Block display mode
+asciimath2mathml -b "sum_(i=1)^n i^2"
+
+# Pretty-print output XML with indentation
+asciimath2mathml -p "x^2"
+
+# Read formula from an input file
+asciimath2mathml -f formula.txt
+
+# Read formula from stdin pipe
+echo "sqrt(a^2 + b^2)" | asciimath2mathml
+
+# Strict mode (fails with exit code 1 on syntax error)
+asciimath2mathml -s "x^"
+
+# Omit xmlns attribute from root <math> element
+asciimath2mathml --no-xmlns "x^2"
+
+# Write output to file
+asciimath2mathml -o output.xml "x^2"
+```
+
+### CLI Options
+
+```text
+usage: asciimath2mathml [-h] [-f FILE] [-b] [-p] [-s] [--no-xmlns] [-o OUTPUT]
+                        [-v]
+                        [formula]
+
+Convert AsciiMath strings to MathML markup.
+
+positional arguments:
+  formula              AsciiMath formula to convert.
+
+options:
+  -h, --help           show this help message and exit
+  -f, --file FILE      Path to input file containing AsciiMath formula(s).
+  -b, --block          Set display="block" (displaystyle="true").
+  -p, --pretty         Pretty-print output XML with indentation.
+  -s, --strict         Enable strict mode (fails on syntax errors).
+  --no-xmlns           Omit xmlns attribute from output <math> element.
+  -o, --output OUTPUT  Optional output file destination (writes to stdout if
+                       omitted).
+  -v, --version        show program's version number and exit
 ```
 
 ## Syntax & Feature Highlights
@@ -127,7 +224,31 @@ Compiles an AsciiMath string into a valid XHTML Presentation MathML string.
 - `display_block` (`bool`, default `False`): If `True`, wraps the output in `<mstyle displaystyle="true">` for centered, block-level presentation.
 
 **Returns:**
-- `str`: Serialized XML string with `xmlns="http://www.w3.org"` namespace declaration.
+- `str`: Serialized XML string with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
+
+### `convert_to_element(asciimath_string: str, *, display: str = "inline", display_block: bool = False, parent: ET.Element | None = None, strict: bool = False, indent: int | None = None) -> ET.Element`
+
+Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representing the root `<math>` node.
+
+**Parameters:**
+- `asciimath_string` (`str`): Raw text formula notation input string.
+- `display` (`str`, default `"inline"`): Display mode, `"inline"` or `"block"`.
+- `display_block` (`bool`, default `False`): Backward-compatible alias for `display="block"`.
+- `parent` (`ET.Element | None`, optional): Optional parent element to which the `<math>` element is appended.
+- `strict` (`bool`, default `False`): If `True`, raises `AsciiMathSyntaxError` when input cannot be parsed instead of falling back to `<mtext>`.
+- `indent` (`int | None`, optional): Optional indentation level in spaces for pretty-printing.
+
+**Returns:**
+- `ET.Element`: The root `<math>` element with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
+
+### Exceptions
+
+- `AsciiMathError`: Base exception class for all errors in the package.
+- `AsciiMathSyntaxError`: Subclass of `AsciiMathError` raised by `convert_to_element(..., strict=True)` and CLI `-s`/`--strict` when syntax parsing fails.
+
+### Type Hints & PEP 561
+
+`asciimath2mathml` includes the `py.typed` marker file specified by PEP 561 and provides comprehensive type hints. Type checkers such as Mypy and Pyright will validate usage automatically without additional stub packages.
 
 ## Development
 
@@ -140,14 +261,23 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-## Testing
+## Testing & Quality Assurance
 
 ```bash
-# Run full unit and regression test suite
-pytest -v
+# Run full test suite with coverage
+pytest tests/ -v --cov=asciimath2mathml
 
-# Run performance benchmarks
-pytest tests/performance/ -v
+# Run linter checks
+ruff check .
+
+# Check code formatting
+ruff format --check .
+
+# Run static type checker
+mypy src/
+
+# Run pre-commit hooks across all files
+pre-commit run --all-files
 ```
 
 ## Performance
