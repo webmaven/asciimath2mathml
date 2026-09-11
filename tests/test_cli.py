@@ -228,6 +228,13 @@ def test_cli_stdin_unsupported_operation(
 
     monkeypatch.setattr(sys, "stdin", DummyStdin())
     code = main([])
-    assert code == 0
-    out, _ = capsys.readouterr()
-    assert "<msup><mi>x</mi><mn>2</mn></msup>" in out
+    assert code != 0
+    _, err = capsys.readouterr()
+    assert "usage:" in err.lower()
+
+    # Also verify sys.stdin is None is safely handled
+    monkeypatch.setattr(sys, "stdin", None)
+    code_none = main([])
+    assert code_none != 0
+    _, err_none = capsys.readouterr()
+    assert "usage:" in err_none.lower()

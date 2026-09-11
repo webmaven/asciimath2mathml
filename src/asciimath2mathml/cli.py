@@ -91,11 +91,13 @@ def main(args: list[str] | None = None) -> int:
                 sys.exit(1)
             return 1
     else:
-        is_tty = True
-        try:
-            is_tty = sys.stdin.isatty()
-        except (AttributeError, io.UnsupportedOperation):
-            is_tty = False
+        if sys.stdin is not None:
+            try:
+                is_tty = sys.stdin.isatty()
+            except (AttributeError, io.UnsupportedOperation):
+                is_tty = True
+        else:
+            is_tty = True
 
         if not is_tty:
             content = sys.stdin.read()
