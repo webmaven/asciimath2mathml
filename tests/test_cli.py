@@ -170,7 +170,7 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
 def test_package_version_is_non_empty_string() -> None:
     assert isinstance(asciimath2mathml.__version__, str)
     assert len(asciimath2mathml.__version__) > 0
-    version_pattern = r"^(\d+(\.\d+)*(?:\.dev\d+)?|0\.2\.0\.dev0)$"
+    version_pattern = r"^\d+(\.\d+)*(\.?(a|b|rc)\d+)?(\.dev\d+)?$"
     assert re.match(version_pattern, asciimath2mathml.__version__) is not None
 
 
@@ -183,7 +183,7 @@ def test_cli_version_output_format(flag: str, capsys: pytest.CaptureFixture[str]
     assert out.startswith("asciimath2mathml ")
     version_part = out.strip().split(" ", 1)[1]
     assert len(version_part) > 0
-    version_pattern = r"^(\d+(\.\d+)*(?:\.dev\d+)?|0\.2\.0\.dev0)$"
+    version_pattern = r"^\d+(\.\d+)*(\.?(a|b|rc)\d+)?(\.dev\d+)?$"
     assert re.match(version_pattern, version_part) is not None
     assert version_part == asciimath2mathml.__version__
 
@@ -205,7 +205,7 @@ def test_package_version_fallback_on_package_not_found(monkeypatch: pytest.Monke
     monkeypatch.setattr(importlib.metadata, "version", mock_version)
     reloaded = importlib.reload(asciimath2mathml)
     try:
-        assert reloaded.__version__ == "0.2.0.dev0"
+        assert reloaded.__version__ == "0.3.0b1.dev0"
     finally:
         monkeypatch.undo()
         importlib.reload(asciimath2mathml)

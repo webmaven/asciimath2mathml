@@ -6,9 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.3.0b1] - 2026-09-11
+
 ### Changed
 
 - **Display Mode Parameter (`display`)**: Replaced legacy boolean `display_block` with `display: Literal["inline", "block"] = "inline"` across `convert()` and `convert_to_element()` for consistency and clarity.
+- **`COVERAGE_CHECKLIST.md` renamed to `SYMBOL_REFERENCE.md`**: Now a complete symbol reference mapping AsciiMath inputs to LaTeX aliases and Presentation MathML output; updated all cross-references in `README.md`, `ROADMAP.md`, and `CONTRIBUTING.md`.
 - **Default MathML Namespace (`xmlns`)**: Changed default namespace on the root `<math>` element to the full W3C MathML namespace `http://www.w3.org/1998/Math/MathML` (previously `http://www.w3.org`).
 - **Build System**: Migrated packaging and build backend from legacy setuptools to Hatchling (`hatchling.build`).
 - **Development Tooling & CI Matrix**:
@@ -16,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added static type checking with Mypy (`mypy`).
   - Added `.pre-commit-config.yaml` git hook configuration.
   - Expanded GitHub Actions CI test matrix across Python 3.10 through 3.14.
-- **Dynamic Package Version (`__version__`)**: `__version__` now resolved dynamically via `importlib.metadata` (with fallback to `"0.2.0.dev0"` when uninstalled).
+- **Dynamic Package Version (`__version__`)**: `__version__` now resolved dynamically via `importlib.metadata` (with fallback to `"0.3.0b1.dev0"` when uninstalled).
 
 ### Added
 

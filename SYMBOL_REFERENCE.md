@@ -1,6 +1,6 @@
-# AsciiMath Coverage Checklist - Full Specification & MathML Output
+# AsciiMath Symbol Reference
 
-This document provides a comprehensive audit of `asciimath2mathml` feature coverage against the official [AsciiMath specification](https://asciimath.org/) and LaTeX/MathML mappings. Every supported symbol and construct is documented alongside its corresponding Presentation MathML output.
+This document is the complete symbol reference for `asciimath2mathml`, mapping every supported AsciiMath input to its LaTeX equivalent and Presentation MathML output. Coverage is verified against the official [AsciiMath specification](https://asciimath.org/) and extended LaTeX aliases.
 
 ## Status Legend
 - ✅ Implemented and tested (100% strict normalized XML equality)

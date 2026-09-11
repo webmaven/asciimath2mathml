@@ -2,7 +2,7 @@
 
 This document outlines the prioritized implementation plan to achieve full coverage of the official [AsciiMath specification](https://asciimath.org/), expanding beyond the initial `latex2mathml` feature baseline.
 
-For the exhaustive item-by-item symbol inventory with target MathML elements, refer to [`uncovered_symbols_mapping.md`](./uncovered_symbols_mapping.md) and [`COVERAGE_CHECKLIST.md`](./COVERAGE_CHECKLIST.md).
+For the exhaustive item-by-item symbol inventory with target MathML elements, refer to [`uncovered_symbols_mapping.md`](./uncovered_symbols_mapping.md) and [`SYMBOL_REFERENCE.md`](./SYMBOL_REFERENCE.md).
 
 ---
 

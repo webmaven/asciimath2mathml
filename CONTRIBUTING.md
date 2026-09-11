@@ -26,8 +26,8 @@ pytest tests/performance/ -v
 
 ## Adding a new feature
 
-This project follows the red-green TDD cycle documented in
-[`COVERAGE_CHECKLIST.md`](./COVERAGE_CHECKLIST.md):
+This project follows the red-green TDD cycle. The complete symbol inventory is
+in [`SYMBOL_REFERENCE.md`](./SYMBOL_REFERENCE.md):
 
 1. Pick a feature marked `❌` in the checklist.
 2. Write a failing test asserting the expected MathML output.
@@ -36,7 +36,7 @@ This project follows the red-green TDD cycle documented in
 4. Update [`transformer.py`](./src/asciimath2mathml/transformer.py) to emit the
    correct `xml.etree.ElementTree` nodes.
 5. Confirm all tests pass: `pytest tests/ --ignore=tests/performance -v`
-6. Mark the feature `✅` in `COVERAGE_CHECKLIST.md`.
+6. Mark the feature `✅` in `SYMBOL_REFERENCE.md`.
 7. Commit with a descriptive message (e.g. `feat: add floor/ceiling bracket support`).
 
 ## Project layout
