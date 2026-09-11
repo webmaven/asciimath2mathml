@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added static type checking with Mypy (`mypy`).
   - Added `.pre-commit-config.yaml` git hook configuration.
   - Expanded GitHub Actions CI test matrix across Python 3.10 through 3.14.
+- **Dynamic Package Version (`__version__`)**: `__version__` now resolved dynamically via `importlib.metadata` (with fallback to `"0.2.0.dev0"` when uninstalled).
 
 ### Added
 

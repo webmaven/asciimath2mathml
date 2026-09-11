@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.metadata
 import io
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
+import asciimath2mathml
+import asciimath2mathml.cli
 from asciimath2mathml import __version__
 from asciimath2mathml.cli import main
 
@@ -160,6 +165,68 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert excinfo.value.code == 0
     out, _ = capsys.readouterr()
     assert __version__ in out
+
+
+def test_package_version_is_non_empty_string() -> None:
+    assert isinstance(asciimath2mathml.__version__, str)
+    assert len(asciimath2mathml.__version__) > 0
+    version_pattern = r"^(\d+(\.\d+)*(?:\.dev\d+)?|0\.2\.0\.dev0)$"
+    assert re.match(version_pattern, asciimath2mathml.__version__) is not None
+
+
+@pytest.mark.parametrize("flag", ["-v", "--version"])
+def test_cli_version_output_format(flag: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main([flag])
+    assert excinfo.value.code == 0
+    out, _ = capsys.readouterr()
+    assert out.startswith("asciimath2mathml ")
+    version_part = out.strip().split(" ", 1)[1]
+    assert len(version_part) > 0
+    version_pattern = r"^(\d+(\.\d+)*(?:\.dev\d+)?|0\.2\.0\.dev0)$"
+    assert re.match(version_pattern, version_part) is not None
+    assert version_part == asciimath2mathml.__version__
+
+
+def test_package_version_dynamic_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(importlib.metadata, "version", lambda pkg: "1.2.3")
+    reloaded = importlib.reload(asciimath2mathml)
+    try:
+        assert reloaded.__version__ == "1.2.3"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(asciimath2mathml)
+
+
+def test_package_version_fallback_on_package_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    def mock_version(pkg: str) -> str:
+        raise importlib.metadata.PackageNotFoundError(pkg)
+
+    monkeypatch.setattr(importlib.metadata, "version", mock_version)
+    reloaded = importlib.reload(asciimath2mathml)
+    try:
+        assert reloaded.__version__ == "0.2.0.dev0"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(asciimath2mathml)
+
+
+def test_cli_version_reflects_dynamic_package_version(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(importlib.metadata, "version", lambda pkg: "9.9.9")
+    importlib.reload(asciimath2mathml)
+    importlib.reload(asciimath2mathml.cli)
+    try:
+        with pytest.raises(SystemExit) as excinfo:
+            asciimath2mathml.cli.main(["--version"])
+        assert excinfo.value.code == 0
+        out, _ = capsys.readouterr()
+        assert out.strip() == "asciimath2mathml 9.9.9"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(asciimath2mathml)
+        importlib.reload(asciimath2mathml.cli)
 
 
 def test_main_module_invocation() -> None:

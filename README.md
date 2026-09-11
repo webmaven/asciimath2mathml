@@ -284,6 +284,16 @@ Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representin
 
 `asciimath2mathml` includes the `py.typed` marker file specified by PEP 561 and provides comprehensive type hints. Type checkers such as Mypy and Pyright will validate usage automatically without additional stub packages.
 
+### Package Version
+
+The package version is accessible programmatically via `asciimath2mathml.__version__`, dynamically resolved from package metadata:
+
+```python
+import asciimath2mathml
+
+print(asciimath2mathml.__version__)
+```
+
 ## Development
 
 ```bash
