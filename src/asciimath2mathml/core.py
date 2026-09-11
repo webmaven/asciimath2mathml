@@ -43,7 +43,7 @@ def convert(asciimath_string: str, display_block: bool = False) -> str:
         result = transformer.transform(tree)
 
         # Build the output MathML structure
-        math = ET.Element("math", xmlns="http://www.w3.org")
+        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
 
         if display_block:
             style = ET.SubElement(math, "mstyle", displaystyle="true")
@@ -55,14 +55,7 @@ def convert(asciimath_string: str, display_block: bool = False) -> str:
 
     except (ParseError, Exception):
         # Defensive fallback - wrap escaped raw input in mtext
-        math = ET.Element("math", xmlns="http://www.w3.org")
+        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
         mtext = ET.SubElement(math, "mtext")
-        # Escape special XML characters
-        escaped = (
-            asciimath_string.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace('"', "&quot;")
-        )
-        mtext.text = escaped
+        mtext.text = asciimath_string
         return ET.tostring(math, encoding="unicode", method="xml")

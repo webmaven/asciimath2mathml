@@ -13,12 +13,12 @@ def normalize_xml(xml_str: str) -> str:
 def test_partial():
     """Test partial derivative symbol."""
     result = convert("del")
-    expected = '<math xmlns="http://www.w3.org"><mo>∂</mo></math>'
+    expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∂</mo></math>'
     assert normalize_xml(result) == normalize_xml(expected)
 
 
 def test_nabla():
     """Test nabla/gradient symbol."""
     result = convert("grad")
-    expected = '<math xmlns="http://www.w3.org"><mo>∇</mo></math>'
+    expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∇</mo></math>'
     assert normalize_xml(result) == normalize_xml(expected)

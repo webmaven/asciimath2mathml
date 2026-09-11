@@ -35,7 +35,7 @@ class TestPmatrix:
     def test_basic_2x2(self):
         res = convert("((a,b),(c,d))")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>(</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -47,7 +47,7 @@ class TestPmatrix:
     def test_2x2_row_count(self):
         res = convert("((a,b),(c,d))")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>(</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -59,7 +59,7 @@ class TestPmatrix:
     def test_2x3_pmatrix(self):
         res = convert("((1,2,3),(4,5,6))")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>(</mo><mtable>"
             "<mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr>"
             "<mtr><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr>"
@@ -72,7 +72,7 @@ class TestPmatrix:
         """Parenthesis fences must be rendered as <mo> operator elements."""
         res = convert("((a,b),(c,d))")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>(</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -88,7 +88,7 @@ class TestBmatrix:
     def test_basic_2x2(self):
         res = convert("{{a,b},{c,d}}")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>{</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -100,7 +100,7 @@ class TestBmatrix:
     def test_fences_are_mo(self):
         res = convert("{{a,b},{c,d}}")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>{</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -113,7 +113,7 @@ class TestBmatrix:
         """Single-element rows should still produce valid mtd cells."""
         res = convert("{{a},{b}}")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>{</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd></mtr>"
             "<mtr><mtd><mi>b</mi></mtd></mtr>"
@@ -129,7 +129,7 @@ class TestVmatrix:
     def test_square_bracket_rows(self):
         res = convert("|[a,b],[c,d]|")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>|</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -141,7 +141,7 @@ class TestVmatrix:
     def test_paren_rows(self):
         res = convert("|(a,b),(c,d)|")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>|</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -153,7 +153,7 @@ class TestVmatrix:
     def test_fences_are_mo(self):
         res = convert("|[a,b],[c,d]|")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>|</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -171,21 +171,19 @@ class TestFloorBrackets:
 
     def test_simple_identifier(self):
         res = convert("|__ x __|")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>⌊</mo><mi>x</mi><mo>⌋</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⌊</mo><mi>x</mi><mo>⌋</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|__ a + b __|")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌊</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌋</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⌊</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌋</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_nested_in_fraction(self):
         """Floor bracket should survive being part of a larger expression."""
         res = convert("|__ n __|  / 2")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mfrac>"
             "<mrow><mo>⌊</mo><mi>n</mi><mo>⌋</mo></mrow>"
             "<mn>2</mn>"
@@ -200,14 +198,12 @@ class TestCeilingBrackets:
 
     def test_simple_identifier(self):
         res = convert("|~ x ~|")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>⌈</mo><mi>x</mi><mo>⌉</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⌈</mo><mi>x</mi><mo>⌉</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|~ a + b ~|")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌈</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌉</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⌈</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌉</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
@@ -219,31 +215,29 @@ class TestAbsVal:
 
     def test_single_identifier(self):
         res = convert("|x|")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|a + b|")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>|</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>|</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_abs(self):
         """abs(x) → |(x)| via UNARY_OP handler."""
         res = convert("abs(x)")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>|</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>|</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_abs_expression(self):
         res = convert("abs(a + b)")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>|</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>|</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_abs_in_larger_expression(self):
         """|x| should work inside a sum expression."""
         res = convert("|x| + 1")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
@@ -255,39 +249,35 @@ class TestNorm:
 
     def test_single_identifier(self):
         res = convert("||x||")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("||a + b||")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>∥</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∥</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>∥</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_norm(self):
         """norm(x) → ∥(x)∥ via UNARY_OP handler."""
         res = convert("norm(x)")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∥</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_norm_expression(self):
         res = convert("norm(a + b)")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∥</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_norm_in_larger_expression(self):
         """||x|| should work inside a sum expression."""
         res = convert("||x|| + 1")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_norm_distinct_from_abs(self):
         """||x|| must use ∥ (double bar), not | (single bar)."""
         res = convert("||x||")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
@@ -314,31 +304,27 @@ class TestArrowAliases:
     )
     def test_arrow_unicode(self, source, expected_char):
         res = convert(source)
-        expected = f'<math xmlns="http://www.w3.org"><mo>{expected_char}</mo></math>'
+        expected = (
+            f'<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>{expected_char}</mo></math>'
+        )
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_le_is_not_leftarrow(self):
         """<= must remain ≤ (less-than-or-equal), not ⇐."""
         res = convert("a <= b")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>&lt;=</mo><mi>b</mi></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>&lt;=</mo><mi>b</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_larr_in_expression(self):
         """Arrow alias should work mid-expression."""
         res = convert("a lArr b")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⇐</mo><mi>b</mi></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>⇐</mo><mi>b</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_implies_unchanged(self):
         """=> (existing) should still map to ⇒."""
         res = convert("a => b")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⇒</mo><mi>b</mi></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>⇒</mo><mi>b</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
@@ -350,44 +336,40 @@ class TestMultiIntegrals:
 
     def test_iint_basic(self):
         res = convert("iint")
-        expected = '<math xmlns="http://www.w3.org"><mo>∬</mo></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∬</mo></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_basic(self):
         res = convert("iiint")
-        expected = '<math xmlns="http://www.w3.org"><mo>∭</mo></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∭</mo></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_subscript(self):
         """iint_D should use msub (same as int)."""
         res = convert("iint_D")
-        expected = '<math xmlns="http://www.w3.org"><msub><mo>∬</mo><mi>D</mi></msub></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∬</mo><mi>D</mi></msub></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_sub_sup(self):
         """iint_a^b should use munderover (large operator)."""
         res = convert("iint_a^b")
-        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∬</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><munderover><mo>∬</mo><mi>a</mi><mi>b</mi></munderover></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_with_sub_sup(self):
         """iiint_a^b should use munderover (large operator)."""
         res = convert("iiint_a^b")
-        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∭</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><munderover><mo>∭</mo><mi>a</mi><mi>b</mi></munderover></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_in_expression(self):
         res = convert("iint x dx")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>∬</mo><mi>x</mi><mi>dx</mi></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∬</mo><mi>x</mi><mi>dx</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_in_expression(self):
         res = convert("iiint f dV")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>∭</mo><mi>f</mi><mi>dV</mi></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∭</mo><mi>f</mi><mi>dV</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
@@ -401,7 +383,7 @@ class TestRegressions:
         """[[a,b],[c,d]] (bmatrix) must still produce [ mtable ]."""
         res = convert("[[a,b],[c,d]]")
         expected = (
-            '<math xmlns="http://www.w3.org">'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML">'
             "<mrow><mo>[</mo><mtable>"
             "<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>"
             "<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>"
@@ -413,27 +395,23 @@ class TestRegressions:
     def test_grouped_paren_unchanged(self):
         """(a + b) must still be a simple grouped expression."""
         res = convert("(a + b)")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_grouped_brace_unchanged(self):
         """{a} must still be a grouped expression, not a b_matrix."""
         res = convert("{a}")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>{</mo><mi>a</mi><mo>}</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>{</mo><mi>a</mi><mo>}</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_angle_bracket_unchanged(self):
         res = convert("(:x:)")
-        expected = (
-            '<math xmlns="http://www.w3.org"><mrow><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow></math>'
-        )
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_invisible_fence_unchanged(self):
         res = convert("{:x:}")
-        expected = '<math xmlns="http://www.w3.org"><mrow><mi>x</mi></mrow></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_existing_operators_unchanged(self):
@@ -447,13 +425,13 @@ class TestRegressions:
         ]
         for source, char in pairs:
             res = convert(source)
-            expected = f'<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>{char}</mo><mi>b</mi></mrow></math>'
+            expected = f'<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>{char}</mo><mi>b</mi></mrow></math>'
             assert normalize_xml(res) == normalize_xml(expected)
 
     def test_int_sub_sup(self):
         """int_a^b should still use munderover."""
         res = convert("int_a^b")
-        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∫</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><munderover><mo>∫</mo><mi>a</mi><mi>b</mi></munderover></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
 
