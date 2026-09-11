@@ -1,337 +1,313 @@
-# AsciiMath Coverage Checklist - Matching latex2mathml Breadth
+# AsciiMath Coverage Checklist - Full Specification & MathML Output
 
-This document maps latex2mathml features to their AsciiMath equivalents to guide implementation.
+This document provides a comprehensive audit of `asciimath2mathml` feature coverage against the official [AsciiMath specification](https://asciimath.org/) and LaTeX/MathML mappings. Every supported symbol and construct is documented alongside its corresponding Presentation MathML output.
 
 ## Status Legend
-- ✅ Implemented and tested
+- ✅ Implemented and tested (100% strict normalized XML equality)
 - 🔄 In progress
 - ❌ Not yet implemented
 
-## Core Features
+---
+
+## 1. Core Elements
 
 ### Basic Elements
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Identifiers | `x`, `xyz` | `x`, `xyz` | ✅ |
-| Numbers | `3`, `12.34` | `3`, `12.34` | ✅ |
-| Operators | `+`, `-`, `*` | `+`, `-`, `*` | ✅ |
-| Groups | `{a}` | `(a)` or just `a` | ✅ |
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Identifiers | `x`, `xyz` | `x`, `xyz` | `<mi>x</mi>`, `<mi>xyz</mi>` | ✅ |
+| Numbers | `3`, `12.34`, `-5` | `3`, `12.34`, `-5` | `<mn>3</mn>`, `<mn>12.34</mn>`, `<mn>-5</mn>` | ✅ |
+| Standard Operators | `+`, `-`, `*`, `=` | `+`, `-`, `*`, `=` | `<mo>+</mo>`, `<mo>-</mo>`, `<mo>*</mo>`, `<mo>=</mo>` | ✅ |
+| Quoted Text | `"hello world"` | `\text{hello world}` | `<mtext>hello world</mtext>` | ✅ |
+| Grouping | `(a)`, `{a}` | `(a)`, `{a}` | `<mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow>` | ✅ |
 
-### Scripts
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Subscript | `a_b` | `a_b` | ✅ |
-| Superscript | `a^b` | `a^b` | ✅ |
-| Combined | `a_b^c` | `a_b^c` | ✅ |
+### Scripts & Hierarchies
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Subscript | `a_b` | `a_b` | `<msub><mi>a</mi><mi>b</mi></msub>` | ✅ |
+| Superscript | `a^b` | `a^b` | `<msup><mi>a</mi><mi>b</mi></msup>` | ✅ |
+| Sub-Superscript | `a_b^c` | `a_b^c` | `<msubsup><mi>a</mi><mi>b</mi><mi>c</mi></msubsup>` | ✅ |
+| Prime derivatives | `f'`, `f''`, `f'''` | `f'`, `f''`, `f'''` | `<msup><mi>f</mi><mo>′</mo></msup>`, `<msup><mi>f</mi><mo>″</mo></msup>`, `<msup><mi>f</mi><mo>‴</mo></msup>` | ✅ |
 
 ### Fractions and Roots
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Fraction | `\frac{1}{2}` | `1/2` or `frac{1}{2}` | ✅ |
-| Square root | `\sqrt{2}` | `sqrt(2)` | ✅ |
-| Nth root | `\sqrt[3]{2}` | `root(3)(2)` | ✅ |
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Slash Fraction | `a / b` | `\frac{a}{b}` | `<mfrac><mi>a</mi><mi>b</mi></mfrac>` | ✅ |
+| Functional Fraction | `frac(a)(b)` | `\frac{a}{b}` | `<mfrac><mi>a</mi><mi>b</mi></mfrac>` | ✅ |
+| Square Root | `sqrt(x)` | `\sqrt{x}` | `<msqrt><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msqrt>` | ✅ |
+| N-th Root | `root(n)(x)` | `\sqrt[n]{x}` | `<mroot><mi>x</mi><mi>n</mi></mroot>` | ✅ |
 
-### Large Operators
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Sum | `\sum` | `sum` | ✅ |
-| Product | `\prod` | `prod` | ✅ |
-| Integral | `\int` | `int` | ✅ |
-| Contour integral | `\oint` | `oint` | ✅ |
-| Limit | `\lim` | `lim` | ✅ |
-| Double integral | `\iint` | `iint` | ✅ |
-| Triple integral | `\iiint` | `iiint` | ✅ |
-| Big intersection | `\bigcap` | `nnn` or `bigcap` | ✅ |
-| Big union | `\bigcup` | `uuu` or `bigcup` | ✅ |
-| Big wedge | `\bigwedge` | `^^^` or `bigwedge` | ✅ |
-| Big vee | `\bigvee` | `vvv` or `bigvee` | ✅ |
+---
 
-### Trigonometric Functions
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Sine | `\sin` | `sin` | ✅ |
-| Cosine | `\cos` | `cos` | ✅ |
-| Tangent | `\tan` | `tan` | ✅ |
-| Cotangent | `\cot` | `cot` | ✅ |
-| Secant | `\sec` | `sec` | ✅ |
-| Cosecant | `\csc` | `csc` | ✅ |
-| Arcsine | `\arcsin` | `arcsin` | ✅ |
-| Arccosine | `\arccos` | `arccos` | ✅ |
-| Arctangent | `\arctan` | `arctan` | ✅ |
+## 2. Operators
 
-### Hyperbolic Functions
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| sinh | `\sinh` | `sinh` | ✅ |
-| cosh | `\cosh` | `cosh` | ✅ |
-| tanh | `\tanh` | `tanh` | ✅ |
-| coth | `\coth` | `coth` | ✅ |
+### Relational Operators
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Equality | `=` | `=` | `<mo>=</mo>` | ✅ |
+| Not Equal | `!=` or `ne` | `\ne`, `\neq` | `<mo>≠</mo>` | ✅ |
+| Less Than | `<` or `lt` | `<` | `<mo>&lt;</mo>` | ✅ |
+| Greater Than | `>` or `gt` | `>` | `<mo>&gt;</mo>` | ✅ |
+| Less Than or Equal | `<=` or `le` | `\le`, `\leq` | `<mo>≤</mo>` | ✅ |
+| Greater Than or Equal | `>=` or `ge` | `\ge`, `\geq` | `<mo>≥</mo>` | ✅ |
+| Much Less Than | `<<` or `mlt` | `\ll` | `<mo>≪</mo>` | ✅ |
+| Much Greater Than | `>>` or `mgt` | `\gg` | `<mo>≫</mo>` | ✅ |
+| Precedes | `-<` | `\prec` | `<mo>≺</mo>` | ✅ |
+| Succeeds | `>-` | `\succ` | `<mo>≻</mo>` | ✅ |
+| Precedes or Equal | `-<=` | `\preceq` | `<mo>⪯</mo>` | ✅ |
+| Succeeds or Equal | `>-=` | `\succeq` | `<mo>⪰</mo>` | ✅ |
+| Approximately | `~~` | `\approx` | `<mo>≈</mo>` | ✅ |
+| Congruent / Approx Equal | `~=` | `\cong` | `<mo>≅</mo>` | ✅ |
+| Equivalent | `-=` | `\equiv` | `<mo>≡</mo>` | ✅ |
+| Proportional | `prop` | `\propto` | `<mo>∝</mo>` | ✅ |
 
-### Logarithms
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Natural log | `\ln` | `ln` | ✅ |
-| Log | `\log` | `log` | ✅ |
-| Log with base | `\log_2` | `log_2` | ✅ |
-| Exponential | `\exp` | `exp` | ✅ |
+### Binary, Arithmetic & Circled Operators
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Plus | `+` | `+` | `<mo>+</mo>` | ✅ |
+| Minus | `-` | `-` | `<mo>-</mo>` | ✅ |
+| Times (cross) | `xx` or `times` | `\times` | `<mo>×</mo>` | ✅ |
+| Division | `-:` or `div` | `\div` | `<mo>÷</mo>` | ✅ |
+| Plus-Minus | `+-` or `pm` | `\pm` | `<mo>±</mo>` | ✅ |
+| Minus-Plus | `-+` | `\mp` | `<mo>∓</mo>` | ✅ |
+| Centered Dot | `cdot` | `\cdot` | `<mo>⋅</mo>` | ✅ |
+| Asterisk | `*` | `*` | `<mo>*</mo>` | ✅ |
+| Asterisk operator | `**` | `\ast` | `<mo>∗</mo>` | ✅ |
+| Star operator | `***` | `\star` | `<mo>⋆</mo>` | ✅ |
+| Function Composition | `@` | `\circ` | `<mo>∘</mo>` | ✅ |
+| Circled Plus | `o+` | `\oplus` | `<mo>⊕</mo>` | ✅ |
+| Circled Times | `ox` | `\otimes` | `<mo>⊗</mo>` | ✅ |
+| Circled Dot | `o.` | `\odot` | `<mo>⊙</mo>` | ✅ |
+| Diamond | `><` | `\diamond` | `<mo>⋄</mo>` | ✅ |
 
-### Matrices
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Basic matrix | `\begin{matrix}...\end{matrix}` | `[[a,b],[c,d]]` | ✅ |
-| Parentheses matrix | `\begin{pmatrix}...\end{pmatrix}` | `((a,b),(c,d))` | ✅ |
-| Brackets matrix | `\begin{bmatrix}...\end{bmatrix}` | `[[a,b],[c,d]]` (already brackets) | ✅ |
-| Braces matrix | `\begin{Bmatrix}...\end{Bmatrix}` | `{{a,b},{c,d}}` | ✅ |
-| Determinant | `\begin{vmatrix}...\end{vmatrix}` | `|(a,b),(c,d)|` or `|[a,b],[c,d]|` | ✅ |
+### N-ary Big Operators & Limits
+| Feature | AsciiMath | LaTeX | MathML Output | Limits Markup | Status |
+|---------|-----------|-------|---------------|---------------|:------:|
+| Summation | `sum` | `\sum` | `<mo>∑</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Product | `prod` | `\prod` | `<mo>∏</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Integral | `int` | `\int` | `<mo>∫</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Contour Integral | `oint` | `\oint` | `<mo>∮</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Double Integral | `iint` | `\iint` | `<mo>∬</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Triple Integral | `iiint` | `\iiint` | `<mo>∭</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Limit | `lim` | `\lim` | `<mo>lim</mo>` | `<munder>` | ✅ |
+| Big Intersection | `nnn` or `bigcap` | `\bigcap` | `<mo>⋂</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Big Union | `uuu` or `bigcup` | `\bigcup` | `<mo>⋃</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Big Wedge | `^^^` or `bigwedge` | `\bigwedge` | `<mo>⋀</mo>` | `<munderover>` / `<munder>` | ✅ |
+| Big Vee | `vvv` or `bigvee` | `\bigvee` | `<mo>⋁</mo>` | `<munderover>` / `<munder>` | ✅ |
 
-### Greek Letters (lowercase)
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| alpha | `\alpha` | `alpha` | ✅ (identifier) |
-| beta | `\beta` | `beta` | ✅ (identifier) |
-| gamma | `\gamma` | `gamma` | ✅ (identifier) |
-| delta | `\delta` | `delta` | ✅ (identifier) |
-| epsilon | `\epsilon` | `epsilon` | ✅ (identifier) |
-| pi | `\pi` | `pi` | ✅ (identifier) |
-| omega | `\omega` | `omega` | ✅ (identifier) |
-| (all lowercase) | various | various | ✅ (in grammar) |
+---
 
-### Greek Letters (uppercase)
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Gamma | `\Gamma` | `Gamma` | ✅ (identifier) |
-| Delta | `\Delta` | `Delta` | ✅ (identifier) |
-| Theta | `\Theta` | `Theta` | ✅ (identifier) |
-| Lambda | `\Lambda` | `Lambda` | ✅ (identifier) |
-| Pi | `\Pi` | `Pi` | ✅ (identifier) |
-| Sigma | `\Sigma` | `Sigma` | ✅ (identifier) |
-| Omega | `\Omega` | `Omega` | ✅ (identifier) |
-| (all uppercase) | various | various | ✅ (in grammar) |
-
-### Greek Letter Variants
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| varepsilon | `\varepsilon` | `varepsilon` | ✅ |
-| vartheta | `\vartheta` | `vartheta` | ✅ |
-| varphi | `\varphi` | `varphi` | ✅ |
-
-### Special Symbols
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Infinity | `\infty` | `oo` or `infty` | ✅ |
-| Partial | `\partial` | `del` or `partial` | ✅ |
-| Nabla | `\nabla` | `grad` or `nabla` | ✅ |
-| Plus-minus | `\pm` | `+-` or `pm` | ✅ |
-| Minus-plus | `\mp` | `-+` | ✅ |
-| Times | `\times` | `xx` or `times` | ✅ |
-| Divide | `\div` | `-:` or `div` | ✅ |
-| Centered dot | `\cdot` | `cdot` | ✅ |
-| Not equal | `\neq` or `\ne` | `!=` or `ne` | ✅ |
-| Less than equal | `\leq` or `\le` | `<=` or `le` | ✅ |
-| Greater than equal | `\geq` or `\ge` | `>=` or `ge` | ✅ |
-| Less than | `<` | `<` or `lt` | ✅ |
-| Greater than | `>` | `>` or `gt` | ✅ |
-| Much less | `\ll` | `<<` or `mlt` | ✅ |
-| Much greater | `\gg` | `>>` or `mgt` | ✅ |
-| Approximately | `\approx` | `~~` | ✅ |
-| Congruent / Approx eq | `\cong` | `~=` | ✅ |
-| Precedes | `\prec` | `-<` | ✅ |
-| Succeeds | `\succ` | `>-` | ✅ |
-| Precedes or equal | `\preceq` | `-<=` | ✅ |
-| Succeeds or equal | `\succeq` | `>-=` | ✅ |
-| Circled plus | `\oplus` | `o+` | ✅ |
-| Circled times | `\otimes` | `ox` | ✅ |
-| Circled dot | `\odot` | `o.` | ✅ |
-| Composition | `\circ` | `@` | ✅ |
-| Asterisk operator | `\ast` | `**` | ✅ |
-| Star operator | `\star` | `***` | ✅ |
-| Equivalent | `\equiv` | `-=` | ✅ |
-| Proportional | `\propto` | `prop` | ✅ |
-| Prime | `'` | `f'` (′, ″, ‴) | ✅ |
-| Left semidirect | `\ltimes` | `\|><` | ✅ |
-| Right semidirect | `\rtimes` | `><\|` | ✅ |
-| Bowtie | `\bowtie` | `\|><\|` | ✅ |
-
-### Ellipses
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Centered dots | `\cdots` | `cdots` | ✅ |
-| Vertical dots | `\vdots` | `vdots` | ✅ |
-| Diagonal dots | `\ddots` | `ddots` | ✅ |
-
-### Constants and Geometric Shapes
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Aleph | `\aleph` | `aleph` | ✅ |
-| Diamond | `\diamond` | `diamond` | ✅ |
-| Square | `\square` | `square` | ✅ |
-| Empty set (slash) | `\emptyset` | `O/` | ✅ |
-| Angle | `\angle` | `/_` | ✅ |
-| Triangle | `\triangle` | `/_\\` | ✅ |
-| Frown | `\frown` | `frown` | ✅ |
-
-### Arrows
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Right arrow | `\rightarrow` or `\to` | `->` or `rarr` | ✅ |
-| Left arrow | `\leftarrow` or `\gets` | `<-` or `larr` | ✅ |
-| Left-right arrow | `\leftrightarrow` | `<->` or `harr` | ✅ |
-| Tail right arrow | `\rightarrowtail` | `>->` | ✅ |
-| Two-headed right arrow | `\twoheadrightarrow` | `->>` | ✅ |
-| Two-headed right arrow with tail | `\twoheadrightarrowtail` | `>->>` | ✅ |
-| Double right (implies) | `\Rightarrow` or `\implies` | `=>` or `rArr` or `Rightarrow` or `implies` | ✅ |
-| Double left | `\Leftarrow` | `lArr` or `Leftarrow` | ✅ |
-| Double left-right | `\Leftrightarrow` or `\iff` | `<=>` or `hArr` or `Leftrightarrow` or `iff` | ✅ |
-| Double up | `\Uparrow` | `uArr` or `Uparrow` | ✅ |
-| Double down | `\Downarrow` | `dArr` or `Downarrow` | ✅ |
-| Up arrow | `\uparrow` | `uarr` | ✅ |
-| Down arrow | `\downarrow` | `darr` | ✅ |
-| Maps to | `\mapsto` | `|->` | ✅ |
-
-### Set Theory
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Empty set | `\emptyset` or `\varnothing` | `emptyset` or `O/` | ✅ |
-| Element of | `\in` | `in` | ✅ |
-| Not element of | `\notin` | `!in` or `notin` | ✅ |
-| Contains | `\ni` | `ni` | ✅ |
-| Subset | `\subset` | `sub` or `subset` | ✅ |
-| Superset | `\supset` | `sup` or `supset` | ✅ |
-| Subset or equal | `\subseteq` | `sube` or `subseteq` | ✅ |
-| Superset or equal | `\supseteq` | `supe` or `supseteq` | ✅ |
-| Intersection | `\cap` | `nn` or `cap` | ✅ |
-| Union | `\cup` | `uu` or `cup` | ✅ |
-| Set difference | `\setminus` | `\\` | ✅ |
-
-### Number Sets (Blackboard Bold)
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Complex numbers | `\mathbb{C}` | `CC` | ✅ |
-| Natural numbers | `\mathbb{N}` | `NN` | ✅ |
-| Rational numbers | `\mathbb{Q}` | `QQ` | ✅ |
-| Real numbers | `\mathbb{R}` | `RR` | ✅ |
-| Integers | `\mathbb{Z}` | `ZZ` | ✅ |
-
+## 3. Logic & Set Theory
 
 ### Logic
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| And | `\land` or `\wedge` | `and` or `^^` | ✅ |
-| Or | `\lor` or `\vee` | `or` or `vv` | ✅ |
-| Not | `\neg` or `\lnot` | `not` or `neg` | ✅ |
-| For all | `\forall` | `AA` or `forall` | ✅ |
-| Exists | `\exists` | `EE` or `exists` | ✅ |
-| Does not exist | `\nexists` | `!EE` | ✅ |
-| Top / True | `\top` | `TT` | ✅ |
-| Bottom / False | `\bot` | `_|_` | ✅ |
-| Therefore | `\therefore` | `:.` or `therefore` | ✅ |
-| Because | `\because` | `:'` or `because` | ✅ |
-| Proves / turnstile | `\vdash` | `\|--` | ✅ |
-| Models / double turnstile | `\vDash` | `\|==` | ✅ |
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Logical And | `and` or `^^` | `\land`, `\wedge` | `<mo>∧</mo>` | ✅ |
+| Logical Or | `or` or `vv` | `\lor`, `\vee` | `<mo>∨</mo>` | ✅ |
+| Logical Not | `not` or `neg` | `\neg`, `\lnot` | `<mo>¬</mo>` | ✅ |
+| For All | `AA` or `forall` | `\forall` | `<mo>∀</mo>` | ✅ |
+| Exists | `EE` or `exists` | `\exists` | `<mo>∃</mo>` | ✅ |
+| Does Not Exist | `!EE` | `\nexists` | `<mo>∄</mo>` | ✅ |
+| Top / True | `TT` | `\top` | `<mo>⊤</mo>` | ✅ |
+| Bottom / False | `_|_` | `\bot` | `<mo>⊥</mo>` | ✅ |
+| Therefore | `:.` or `therefore` | `\therefore` | `<mo>∴</mo>` | ✅ |
+| Because | `:'` or `because` | `\because` | `<mo>∵</mo>` | ✅ |
+| Proves / Turnstile | `\|--` | `\vdash` | `<mo>⊢</mo>` | ✅ |
+| Models / Double Turnstile | `\|==` | `\vDash` | `<mo>⊨</mo>` | ✅ |
+| Implies | `=>` or `implies` | `\Rightarrow`, `\implies` | `<mo>⇒</mo>` | ✅ |
+| If and only if | `<=>` or `iff` | `\Leftrightarrow`, `\iff` | `<mo>⇔</mo>` | ✅ |
 
-### Accents and Decorations
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Hat | `\hat{a}` | `hat a` | ✅ |
-| Bar | `\bar{a}` | `bar a` | ✅ |
-| Tilde | `\tilde{a}` | `tilde a` | ✅ |
-| Dot | `\dot{a}` | `dot a` | ✅ |
-| Double dot | `\ddot{a}` | `ddot a` | ✅ |
-| Vector arrow | `\vec{a}` | `vec a` | ✅ |
-| Underline | `\underline{a}` | `ul a` | ✅ |
-| Overline | `\overline{a}` | `bar a` | ✅ |
+### Set Theory
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Element Of | `in` | `\in` | `<mo>∈</mo>` | ✅ |
+| Not Element Of | `!in` or `notin` | `\notin` | `<mo>∉</mo>` | ✅ |
+| Contains | `ni` | `\ni` | `<mo>∋</mo>` | ✅ |
+| Subset | `sub` or `subset` | `\subset` | `<mo>⊂</mo>` | ✅ |
+| Superset | `sup` or `supset` | `\supset` | `<mo>⊃</mo>` | ✅ |
+| Subset or Equal | `sube` or `subseteq` | `\subseteq` | `<mo>⊆</mo>` | ✅ |
+| Superset or Equal | `supe` or `supseteq` | `\supseteq` | `<mo>⊇</mo>` | ✅ |
+| Intersection | `nn` or `cap` | `\cap` | `<mo>∩</mo>` | ✅ |
+| Union | `uu` or `cup` | `\cup` | `<mo>∪</mo>` | ✅ |
+| Set Difference | `\\` | `\setminus` | `<mo>∖</mo>` | ✅ |
+| Empty Set | `emptyset` or `O/` | `\emptyset`, `\varnothing` | `<mo>∅</mo>` | ✅ |
 
-### Text Styles
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Text mode | `\text{...}` | `text(...)` | ✅ |
-| Bold | `\mathbf{...}` | `bb(...)` | ✅ |
-| Italic | `\mathit{...}` | (default for identifiers) | ✅ |
-| Roman | `\mathrm{...}` | `rm(...)` | ✅ |
-| Calligraphic | `\mathcal{...}` | `cc(...)` | ✅ |
-| Fraktur | `\mathfrak{...}` | `fr(...)` | ✅ |
-| Typewriter | `\mathtt{...}` | `tt(...)` | ✅ |
-| Sans-serif | `\mathsf{...}` | `sf(...)` | ✅ |
-| Blackboard bold | `\mathbb{...}` | `bbb(...)` (double-struck) or `bb(...)` | ✅ |
+---
 
-### Brackets and Delimiters
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Parentheses | `(...)` | `(...)` | ✅ |
-| Brackets | `[...]` | `[...]` | ✅ |
-| Braces | `\{...\}` | `{...}` | ✅ |
-| Angle brackets | `\langle...\rangle` | `(:...:)` | ✅ |
-| Floor | `\lfloor...\rfloor` | `\|__...__\|` or `floor(...)` | ✅ |
-| Ceiling | `\lceil...\rceil` | `\|~...~\|` or `ceil(...)` | ✅ |
-| Absolute value | `\|...\|` | `\|...\|` or `abs(...)` | ✅ |
-| Norm | `\|\|...\|\|` | `\|\|...\|\|` or `norm(...)` | ✅ |
+## 4. Arrows & Relations
 
-### Spacing
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Thin space | `\,` | Use actual space | ✅ (automatic) |
-| Medium space | `\:` | Use actual space | ✅ (automatic) |
-| Thick space | `\;` | Use actual space | ✅ (automatic) |
-| Quad | `\quad` | Use actual space | ✅ (automatic) |
+### Arrows
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Right Arrow | `->` or `rarr` | `\rightarrow`, `\to` | `<mo>→</mo>` | ✅ |
+| Left Arrow | `<-` or `larr` | `\leftarrow`, `\gets` | `<mo>←</mo>` | ✅ |
+| Left-Right Arrow | `<->` or `harr` | `\leftrightarrow` | `<mo>↔</mo>` | ✅ |
+| Right Arrow Tail | `>->` | `\rightarrowtail` | `<mo>↣</mo>` | ✅ |
+| Two-Headed Right Arrow | `->>` | `\twoheadrightarrow` | `<mo>↠</mo>` | ✅ |
+| Two-Headed Arrow Tail | `>->>` | `\twoheadrightarrowtail` | `<mo>⤖</mo>` | ✅ |
+| Maps To | `\|->` | `\mapsto` | `<mo>↦</mo>` | ✅ |
+| Up Arrow | `uarr` | `\uparrow` | `<mo>↑</mo>` | ✅ |
+| Down Arrow | `darr` | `\downarrow` | `<mo>↓</mo>` | ✅ |
+| Double Right Arrow | `=>`, `rArr`, `Rightarrow`, `implies` | `\Rightarrow` | `<mo>⇒</mo>` | ✅ |
+| Double Left Arrow | `lArr` or `Leftarrow` | `\Leftarrow` | `<mo>⇐</mo>` | ✅ |
+| Double Left-Right | `<=>`, `hArr`, `Leftrightarrow`, `iff` | `\Leftrightarrow` | `<mo>⇔</mo>` | ✅ |
+| Double Up Arrow | `uArr` or `Uparrow` | `\Uparrow` | `<mo>⇑</mo>` | ✅ |
+| Double Down Arrow | `dArr` or `Downarrow` | `\Downarrow` | `<mo>⇓</mo>` | ✅ |
 
-### Higher-Order Structural Constructs
-| Feature | LaTeX | AsciiMath | Status |
-|---------|-------|-----------|--------|
-| Overset | `\overset{top}{base}` | `overset(top)(base)` | ✅ |
-| Underset | `\underset{bottom}{base}` | `underset(bottom)(base)` | ✅ |
-| Underbrace | `\underbrace{...}` | `ubrace(...)` or `underbrace(...)` | ✅ |
-| Overbrace | `\overbrace{...}` | `obrace(...)` or `overbrace(...)` | ✅ |
-| Overarc | `\overarc{...}` | `overarc(...)` | ✅ |
-| Strikeout / cancel | `\cancel{...}` | `cancel(...)` | ✅ |
-| Font color | `\textcolor{color}{...}` | `color(color)(...)` | ✅ |
+### Semidirect Products & Geometry
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Left Semidirect Product | `\|><` | `\ltimes` | `<mo>⋉</mo>` | ✅ |
+| Right Semidirect Product | `><\|` | `\rtimes` | `<mo>⋊</mo>` | ✅ |
+| Bowtie | `\|><\|` | `\bowtie` | `<mo>⋈</mo>` | ✅ |
+| Angle | `/_` | `\angle` | `<mo>∠</mo>` | ✅ |
+| Triangle | `/_\\` | `\triangle` | `<mo>△</mo>` | ✅ |
+| Frown | `frown` | `\frown` | `<mo>⌢</mo>` | ✅ |
 
-## Priority Implementation Order
+---
 
-### High Priority (Common Usage)
-1. ✅ Trigonometric functions (sin, cos, tan, cot, sec, csc, arcsin, arccos, arctan)
-2. ✅ Hyperbolic functions (sinh, cosh, tanh, coth)
-3. ✅ Special symbols (infinity `oo`, times `xx`, divide `-:`, approx `~~`, equiv `-=`)
-4. ✅ Arrows (left arrow, bidirectional arrows, maps-to)
-5. ✅ Partial (`del`), Nabla (`grad`)
-6. ✅ Accents (hat, bar, vec, dot, ddot, ul)
+## 5. Constants, Ellipses & Letters
 
-### Medium Priority (Mathematical Writing)
-7. ✅ Set theory symbols (in, subset, union, intersection, empty set)
-8. ✅ Logic symbols (does not exist `!EE`)
-9. ✅ Prime notation for derivatives (f', f'', f''')
-10. ✅ Comparison operators (much less `<<`, much greater `>>`)
+### Blackboard Bold Number Sets
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Complex Numbers | `CC` | `\mathbb{C}` | `<mi>ℂ</mi>` | ✅ |
+| Natural Numbers | `NN` | `\mathbb{N}` | `<mi>ℕ</mi>` | ✅ |
+| Rational Numbers | `QQ` | `\mathbb{Q}` | `<mi>ℚ</mi>` | ✅ |
+| Real Numbers | `RR` | `\mathbb{R}` | `<mi>ℝ</mi>` | ✅ |
+| Integers | `ZZ` | `\mathbb{Z}` | `<mi>ℤ</mi>` | ✅ |
 
-### Lower Priority (Advanced/Specialized)
-11. ✅ Matrix variants (pmatrix `((…))`, Bmatrix `{{…}}`, vmatrix `|rows|`)
-12. ✅ Floor/ceiling brackets (`|__…__|`, `|~…~|`)
-13. ✅ Angle bracket delimiters `(:...:)`, invisible fences `{:...:}`
-14. ✅ Additional text styles (sans-serif `sf`, roman `rm`)
-15. ✅ Up/down arrows (`uarr`, `darr`)
-16. ✅ Set difference (`\\`)
-17. ✅ Norm (`||...||` and `norm(...)`)
-18. ✅ Centered dot (`cdot`)
-19. ✅ Double-arrow aliases (`lArr`/`Leftarrow`, `rArr`/`Rightarrow`, `uArr`/`Uparrow`, `dArr`/`Downarrow`, `hArr`/`Leftrightarrow`)
-20. ✅ Multiple integrals (`iint` ∬, `iiint` ∭) with sub/sup limits
-21. ✅ Relational & binary operators (Tier 1.1: != ≠, ~= ≅, -< ≺, >- ≻, -<= ⪯, >-= ⪰, mlt ≪, mgt ≫, o+ ⊕, ox ⊗, o. ⊙, @ ∘, ^^ ∧, vv ∨, _|_ ⊥, TT ⊤, ** ∗, *** ⋆)
-22. ✅ Blackboard bold sets, constants, ellipses & Greek variants (Tier 1.2 & 1.3: CC ℂ, NN ℕ, QQ ℚ, RR ℝ, ZZ ℤ, cdots ⋯, vdots ⋮, ddots ⋱, aleph ℵ, diamond ◇, square □, O/ ∅, varepsilon ɛ, vartheta ϑ, varphi ϕ)
-23. ✅ Standard TeX command aliases (Tier 1.4: times ×, div ÷, pm ±, ne ≠, le ≤, ge ≥, lt <, gt >, infty ∞, partial ∂, nabla ∇, forall ∀, exists ∃, neg ¬, implies ⇒, iff ⇔, therefore ∴, because ∵, subset ⊂, supset ⊃, subseteq ⊆, supseteq ⊇)
-24. ✅ Arrow variants, turnstiles, semidirect products & geometry (Tier 2.1 & 2.2: rarr →, larr ←, harr ↔, >-> ↣, ->> ↠, >->> ⤖, |-- ⊢, |== ⊨, |>< ⋉, ><| ⋊, |><| ⋈, /_ ∠, /_\\ △, frown ⌢)
-25. ✅ Functional forms and N-ary big operators with limits (Tier 3.1 & 3.2: floor(...), ceil(...), bbb(...), nnn / bigcap ⋂, uuu / bigcup ⋃, ^^^ / bigwedge ⋀, vvv / bigbigvee ⋁)
-26. ✅ Higher-order structural constructs (Tier 4.1, 4.2 & 4.3: overset, underset, ubrace/underbrace, obrace/overbrace, overarc, cancel, color)
+### Constants & Ellipses
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Infinity | `oo` or `infty` | `\infty` | `<mo>∞</mo>` | ✅ |
+| Partial Derivative | `del` or `partial` | `\partial` | `<mo>∂</mo>` | ✅ |
+| Nabla / Gradient | `grad` or `nabla` | `\nabla` | `<mo>∇</mo>` | ✅ |
+| Aleph | `aleph` | `\aleph` | `<mo>ℵ</mo>` | ✅ |
+| Diamond Shape | `diamond` | `\diamond` | `<mo>◇</mo>` | ✅ |
+| Square Shape | `square` | `\square` | `<mo>□</mo>` | ✅ |
+| Centered Ellipsis | `cdots` | `\cdots` | `<mo>⋯</mo>` | ✅ |
+| Vertical Ellipsis | `vdots` | `\vdots` | `<mo>⋮</mo>` | ✅ |
+| Diagonal Ellipsis | `ddots` | `\ddots` | `<mo>⋱</mo>` | ✅ |
 
-## Testing Strategy
+### Greek Alphabet & Variants
+| Feature | AsciiMath | MathML Output | Status |
+|---------|-----------|---------------|:------:|
+| Lowercase (alpha .. omega) | `alpha`, `beta`, `gamma`, `delta`, `epsilon`, `zeta`, `eta`, `theta`, `iota`, `kappa`, `lambda`, `mu`, `nu`, `xi`, `pi`, `rho`, `sigma`, `tau`, `upsilon`, `phi`, `chi`, `psi`, `omega` | `<mi>alpha</mi>` .. `<mi>omega</mi>` | ✅ |
+| Uppercase Greek | `Gamma`, `Delta`, `Theta`, `Lambda`, `Xi`, `Pi`, `Sigma`, `Phi`, `Psi`, `Omega` | `<mi>Gamma</mi>` .. `<mi>Omega</mi>` | ✅ |
+| Greek variant: varepsilon | `varepsilon` | `<mi>ɛ</mi>` | ✅ |
+| Greek variant: vartheta | `vartheta` | `<mi>ϑ</mi>` | ✅ |
+| Greek variant: varphi | `varphi` | `<mi>ϕ</mi>` | ✅ |
 
-For each feature:
-1. Add RED test showing expected MathML output
-2. Extend grammar if new token needed
-3. Update transformer to generate correct MathML
-4. Verify GREEN - all tests pass
-5. Commit with descriptive message
+---
 
-## Notes
+## 6. Functions
 
-- AsciiMath syntax is generally simpler than LaTeX
-- Some LaTeX features may not have direct AsciiMath equivalents
-- Focus on most commonly used mathematical notation first
-- Grammar must handle operator precedence correctly
-- Some symbols require special Unicode characters in output
+### Trigonometric & Hyperbolic Functions
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Sine | `sin` | `\sin` | `<mi>sin</mi>` | ✅ |
+| Cosine | `cos` | `\cos` | `<mi>cos</mi>` | ✅ |
+| Tangent | `tan` | `\tan` | `<mi>tan</mi>` | ✅ |
+| Cotangent | `cot` | `\cot` | `<mi>cot</mi>` | ✅ |
+| Secant | `sec` | `\sec` | `<mi>sec</mi>` | ✅ |
+| Cosecant | `csc` | `\csc` | `<mi>csc</mi>` | ✅ |
+| Arcsine | `arcsin` | `\arcsin` | `<mi>arcsin</mi>` | ✅ |
+| Arccosine | `arccos` | `\arccos` | `<mi>arccos</mi>` | ✅ |
+| Arctangent | `arctan` | `\arctan` | `<mi>arctan</mi>` | ✅ |
+| Hyperbolic sine | `sinh` | `\sinh` | `<mi>sinh</mi>` | ✅ |
+| Hyperbolic cosine | `cosh` | `\cosh` | `<mi>cosh</mi>` | ✅ |
+| Hyperbolic tangent | `tanh` | `\tanh` | `<mi>tanh</mi>` | ✅ |
+| Hyperbolic cotangent | `coth` | `\coth` | `<mi>coth</mi>` | ✅ |
+
+### Logarithmic, Exponential & Standard Functions
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Natural log | `ln` | `\ln` | `<mi>ln</mi>` | ✅ |
+| Logarithm | `log` | `\log` | `<mi>log</mi>` | ✅ |
+| Exponential | `exp` | `\exp` | `<mi>exp</mi>` | ✅ |
+| Determinant | `det` | `\det` | `<mi>det</mi>` | ✅ |
+| Dimension | `dim` | `\dim` | `<mi>dim</mi>` | ✅ |
+| Modulo | `mod` | `\bmod` | `<mi>mod</mi>` | ✅ |
+| Greatest Common Divisor | `gcd` | `\gcd` | `<mi>gcd</mi>` | ✅ |
+| Least Common Multiple | `lcm` | `\operatorname{lcm}` | `<mi>lcm</mi>` | ✅ |
+| Minimum | `min` | `\min` | `<mi>min</mi>` | ✅ |
+| Maximum | `max` | `\max` | `<mi>max</mi>` | ✅ |
+
+---
+
+## 7. Matrices & Tables
+
+| Feature | AsciiMath | MathML Output | Status |
+|---------|-----------|---------------|:------:|
+| Bracketed Matrix | `[[a, b], [c, d]]` | `<mrow><mo>[</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>]</mo></mrow>` | ✅ |
+| Parenthesized Matrix | `((a, b), (c, d))` | `<mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow>` | ✅ |
+| Braced Matrix | `{{a, b}, {c, d}}` | `<mrow><mo>{</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>}</mo></mrow>` | ✅ |
+| Determinant / Vertical Bars | `\|(a, b), (c, d)\|` or `\|[a, b], [c, d]\|` | `<mrow><mo>\|</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>\|</mo></mrow>` | ✅ |
+
+---
+
+## 8. Delimiters, Fences & Accents
+
+### Brackets & Delimiters
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Parentheses | `(x)` | `(x)` | `<mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow>` | ✅ |
+| Square Brackets | `[x]` | `[x]` | `<mrow><mo>[</mo><mi>x</mi><mo>]</mo></mrow>` | ✅ |
+| Braces | `{x}` | `\{x\}` | `<mrow><mo>{</mo><mi>x</mi><mo>}</mo></mrow>` | ✅ |
+| Angle Brackets | `(:x:)` | `\langle x \rangle` | `<mrow><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow>` | ✅ |
+| Invisible Fence | `{:x:}` | - | `<mrow><mi>x</mi></mrow>` | ✅ |
+| Absolute Value | `\|x\|` or `abs(x)` | `\|x\|` | `<mrow><mo>\|</mo><mi>x</mi><mo>\|</mo></mrow>` | ✅ |
+| Norm | `\|\|x\|\|` or `norm(x)` | `\|\|x\|\|` | `<mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow>` | ✅ |
+| Floor | `\|__x__\|` or `floor(x)` | `\lfloor x \rfloor` | `<mrow><mo>⌊</mo><mi>x</mi><mo>⌋</mo></mrow>` | ✅ |
+| Ceiling | `\|~x~\|` or `ceil(x)` | `\lceil x \rceil` | `<mrow><mo>⌈</mo><mi>x</mi><mo>⌉</mo></mrow>` | ✅ |
+
+### Accents & Decorations
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Hat | `hat x` | `\hat{x}` | `<mover><mi>x</mi><mo>̂</mo></mover>` | ✅ |
+| Bar / Overline | `bar x` | `\bar{x}` | `<mover><mi>x</mi><mo>̄</mo></mover>` | ✅ |
+| Tilde | `tilde x` | `\tilde{x}` | `<mover><mi>x</mi><mo>̃</mo></mover>` | ✅ |
+| Dot | `dot x` | `\dot{x}` | `<mover><mi>x</mi><mo>̇</mo></mover>` | ✅ |
+| Double Dot | `ddot x` | `\ddot{x}` | `<mover><mi>x</mi><mo>̈</mo></mover>` | ✅ |
+| Vector Arrow | `vec x` | `\vec{x}` | `<mover><mi>x</mi><mo>⃗</mo></mover>` | ✅ |
+| Underline | `ul x` | `\underline{x}` | `<munder><mi>x</mi><mo>̱</mo></munder>` | ✅ |
+
+### Font Commands & Styles
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Text Mode | `text(hello)` or `"hello"` | `\text{hello}` | `<mtext>hello</mtext>` | ✅ |
+| Bold Font | `bb(x)` | `\mathbf{x}` | `<mstyle mathvariant="bold"><mi>x</mi></mstyle>` | ✅ |
+| Blackboard Bold | `bbb(x)` | `\mathbb{x}` | `<mstyle mathvariant="double-struck"><mi>x</mi></mstyle>` | ✅ |
+| Roman / Upright | `rm(x)` | `\mathrm{x}` | `<mstyle mathvariant="normal"><mi>x</mi></mstyle>` | ✅ |
+| Sans-Serif | `sf(x)` | `\mathsf{x}` | `<mstyle mathvariant="sans-serif"><mi>x</mi></mstyle>` | ✅ |
+| Calligraphic / Script | `cc(x)` | `\mathcal{x}` | `<mstyle mathvariant="script"><mi>x</mi></mstyle>` | ✅ |
+| Fraktur | `fr(x)` | `\mathfrak{x}` | `<mstyle mathvariant="fraktur"><mi>x</mi></mstyle>` | ✅ |
+| Typewriter / Monospace | `tt(x)` | `\mathtt{x}` | `<mstyle mathvariant="monospace"><mi>x</mi></mstyle>` | ✅ |
+
+---
+
+## 9. Higher-Order Structural Constructs
+
+| Feature | AsciiMath | LaTeX | MathML Output | Status |
+|---------|-----------|-------|---------------|:------:|
+| Overset | `overset(top)(base)` | `\overset{top}{base}` | `<mover><mi>base</mi><mi>top</mi></mover>` | ✅ |
+| Underset | `underset(bottom)(base)` | `\underset{bottom}{base}` | `<munder><mi>base</mi><mi>bottom</mi></munder>` | ✅ |
+| Underbrace | `ubrace(expr)` or `underbrace(expr)` | `\underbrace{expr}` | `<munder><mi>expr</mi><mo>⏟</mo></munder>` | ✅ |
+| Overbrace | `obrace(expr)` or `overbrace(expr)` | `\overbrace{expr}` | `<mover><mi>expr</mi><mo>⏞</mo></mover>` | ✅ |
+| Overarc | `overarc(expr)` | `\overarc{expr}` | `<mover><mi>expr</mi><mo>⌒</mo></mover>` | ✅ |
+| Strikeout / Cancel | `cancel(expr)` | `\cancel{expr}` | `<menclose notation="updiagonalstrike"><mi>expr</mi></menclose>` | ✅ |
+| Color Styling | `color(red)(expr)` | `\textcolor{red}{expr}` | `<mstyle mathcolor="red"><mi>expr</mi></mstyle>` | ✅ |
+| Stackrel | `stackrel(top)(base)` | `\stackrel{top}{base}` | `<mrow><mi>top</mi><mi>base</mi></mrow>` | ✅ |
+
+---
+
+## Summary of Priority Implementation Roadmap
+
+1. ✅ **Core and Arithmetic**: Baseline variables, numbers, operators, fractions, roots, matrices.
+2. ✅ **Functions & Accents**: Trigonometric, hyperbolic, logarithms, standard accents, derivatives.
+3. ✅ **Tier 1 - Relational & Binary Operators**: `!=` (≠), `~=` (≅), `-<` (≺), `>-` (≻), `-<=` (⪯), `>-=` (⪰), `mlt` (≪), `mgt` (≫), `o+` (⊕), `ox` (⊗), `o.` (⊙), `@` (∘), `^^` (∧), `vv` (∨), `_|_` (⊥), `TT` (⊤), `**` (∗), `***` (⋆).
+4. ✅ **Tier 1 - Sets, Constants & Greek**: `CC` (ℂ), `NN` (ℕ), `QQ` (ℚ), `RR` (ℝ), `ZZ` (ℤ), `cdots` (⋯), `vdots` (⋮), `ddots` (⋱), `aleph` (ℵ), `diamond` (◇), `square` (□), `O/` (∅), `varepsilon` (ɛ), `vartheta` (ϑ), `varphi` (ϕ).
+5. ✅ **Tier 1 - Standard TeX Aliases**: `times` (×), `div` (÷), `pm` (±), `ne` (≠), `le` (≤), `ge` (≥), `lt` (<), `gt` (>), `infty` (∞), `partial` (∂), `nabla` (∇), `forall` (∀), `exists` (∃), `neg` (¬), `implies` (⇒), `iff` (⇔), `therefore` (∴), `because` (∵), `subset` (⊂), `supset` (⊃), `subseteq` (⊆), `supseteq` (⊇).
+6. ✅ **Tier 2 - Arrows & Geometry**: `rarr` (→), `larr` (←), `harr` (↔), `>->` (↣), `->>` (↠), `>->>` (⤖), `|--` (⊢), `|==` (⊨), `|><` (⋉), `><|` (⋊), `|><|` (⋈), `/_` (∠), `/_\\` (△), `frown` (⌢).
+7. ✅ **Tier 3 - Functional Forms & Big Operators**: `floor(...)` (⌊...⌋), `ceil(...)` (⌈...⌉), `bbb(...)` (double-struck), `nnn`/`bigcap` (⋂), `uuu`/`bigcup` (⋃), `^^^`/`bigwedge` (⋀), `vvv`/`bigvee` (⋁) with limit placement under/over.
+8. ✅ **Tier 4 - Higher-Order Structural Constructs**: `overset`, `underset`, `ubrace`/`underbrace`, `obrace`/`overbrace`, `overarc`, `cancel`, `color`.

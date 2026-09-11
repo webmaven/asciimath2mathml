@@ -6,6 +6,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Tier 1.1 Relational and Binary Operators**:
+  - Approximation and order relations: `-<` (`≺`), `>-` (`≻`), `-<=` (`⪯`), `>-=` (`⪰`), `~=` (`≅`).
+  - Double inequalities: `mlt` (`≪`), `mgt` (`≫`).
+  - Circled operators: `o+` (`⊕`), `ox` (`⊗`), `o.` (`⊙`).
+  - Function composition: `@` (`∘`).
+  - Lattice and logic constants: `^^` (`∧`), `vv` (`∨`), `_|_` (`⊥`), `TT` (`⊤`).
+  - Star operator variants: `**` (`∗`), `***` (`⋆`).
+- **Tier 1.2 & 1.3 Sets, Constants, Ellipses & Greek Variants**:
+  - Blackboard bold number sets: `CC` (`ℂ`), `NN` (`ℕ`), `QQ` (`ℚ`), `RR` (`ℝ`), `ZZ` (`ℤ`).
+  - Ellipses: `cdots` (`⋯`), `vdots` (`⋮`), `ddots` (`⋱`).
+  - Mathematical constants and shapes: `aleph` (`ℵ`), `diamond` (`◇`), `square` (`□`), `O/` (`∅`).
+  - Greek letter variants: `varepsilon` (`ɛ`), `vartheta` (`ϑ`), `varphi` (`ϕ`).
+- **Tier 1.4 Standard TeX Command Aliases**:
+  - Unescaped TeX operator aliases: `times` (`×`), `div` (`÷`), `pm` (`±`), `ne` (`≠`), `le` (`≤`), `ge` (`≥`), `lt` (`<`), `gt` (`>`), `infty` (`∞`), `partial` (`∂`), `nabla` (`∇`), `forall` (`∀`), `exists` (`∃`), `neg` (`¬`), `implies` (`⇒`), `iff` (`⇔`), `therefore` (`∴`), `because` (`∵`), `subset` (`⊂`), `supset` (`⊃`), `subseteq` (`⊆`), `supseteq` (`⊇`).
+- **Tier 2 Arrows, Turnstiles, Semidirect Products & Geometry**:
+  - Lowercase arrow aliases: `rarr` (`→`), `larr` (`←`), `harr` (`↔`).
+  - Tail and double-headed arrows: `>->` (`↣`), `->>` (`↠`), `>->>` (`⤖`).
+  - Turnstiles: `|--` (`⊢`), `|==` (`⊨`).
+  - Semidirect products and bowtie: `|><` (`⋉`), `><|` (`⋊`), `|><|` (`⋈`).
+  - Geometry symbols: `/_` (`∠`), `/_\\` (`△`), `frown` (`⌢`).
+- **Tier 3 Functional Forms & N-ary Big Operators**:
+  - Functional brackets: `floor(...)` (`⌊...⌋`), `ceil(...)` (`⌈...⌉`).
+  - Blackboard bold font style: `bbb(...)` (`<mstyle mathvariant="double-struck">`).
+  - N-ary big operators: `nnn` / `bigcap` (`⋂`), `uuu` / `bigcup` (`⋃`), `^^^` / `bigwedge` (`⋀`), `vvv` / `bigvee` (`⋁`).
+  - Limit bound placement on big operators: automatically renders under/over via `<munder>` and `<munderover>`.
+- **Tier 4 Higher-Order Structural Constructs**:
+  - Vertical stacking: `overset(top)(base)` (`<mover><base><top></mover>`) and `underset(bottom)(base)` (`<munder><base><bottom></munder>`).
+  - Horizontal braces and arcs: `ubrace(...)` / `underbrace(...)` (`<munder><expr><mo>⏟</mo></munder>`), `obrace(...)` / `overbrace(...)` (`<mover><expr><mo>⏞</mo></mover>`), `overarc(...)` (`<mover><expr><mo>⌒</mo></mover>`).
+  - Strikeout / cancellation: `cancel(...)` (`<menclose notation="updiagonalstrike"><expr></menclose>`).
+  - Color styling: `color(name)(expr)` (`<mstyle mathcolor="name"><expr></mstyle>`).
+- **Test Suite Modernization**:
+  - Upgraded all test suites across the repository to assert strict normalized XML equality (`normalize_xml(result) == normalize_xml(expected)`).
+
+### Fixed
+
+- **`!=` operator** — correctly maps to `<mo>≠</mo>` rather than literal `!=`.
+- **Lexer identifier lookahead boundary** — synchronized negative lookahead `(?!(?:...)\b)` with all new operators and keywords to prevent greedy partial matches while preserving valid identifiers.
+
 ## [0.2.0] — 2026-09-03
 
 ### Fixed
