@@ -114,17 +114,19 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Special Symbols
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Infinity | `\infty` | `oo` | ✅ |
-| Partial | `\partial` | `del` | ✅ |
-| Nabla | `\nabla` | `grad` | ✅ |
-| Plus-minus | `\pm` | `+-` | ✅ |
+| Infinity | `\infty` | `oo` or `infty` | ✅ |
+| Partial | `\partial` | `del` or `partial` | ✅ |
+| Nabla | `\nabla` | `grad` or `nabla` | ✅ |
+| Plus-minus | `\pm` | `+-` or `pm` | ✅ |
 | Minus-plus | `\mp` | `-+` | ✅ |
-| Times | `\times` | `xx` | ✅ |
-| Divide | `\div` | `-:` | ✅ |
+| Times | `\times` | `xx` or `times` | ✅ |
+| Divide | `\div` | `-:` or `div` | ✅ |
 | Centered dot | `\cdot` | `cdot` | ✅ |
-| Not equal | `\neq` or `\ne` | `!=` | ✅ |
-| Less than equal | `\leq` or `\le` | `<=` | ✅ |
-| Greater than equal | `\geq` or `\ge` | `>=` | ✅ |
+| Not equal | `\neq` or `\ne` | `!=` or `ne` | ✅ |
+| Less than equal | `\leq` or `\le` | `<=` or `le` | ✅ |
+| Greater than equal | `\geq` or `\ge` | `>=` or `ge` | ✅ |
+| Less than | `<` | `<` or `lt` | ✅ |
+| Greater than | `>` | `>` or `gt` | ✅ |
 | Much less | `\ll` | `<<` or `mlt` | ✅ |
 | Much greater | `\gg` | `>>` or `mgt` | ✅ |
 | Approximately | `\approx` | `~~` | ✅ |
@@ -164,9 +166,9 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Right arrow | `\rightarrow` or `\to` | `->` | ✅ |
 | Left arrow | `\leftarrow` or `\gets` | `<-` | ✅ |
 | Left-right arrow | `\leftrightarrow` | `<->` | ✅ |
-| Double right (implies) | `\Rightarrow` or `\implies` | `=>` or `rArr` or `Rightarrow` | ✅ |
+| Double right (implies) | `\Rightarrow` or `\implies` | `=>` or `rArr` or `Rightarrow` or `implies` | ✅ |
 | Double left | `\Leftarrow` | `lArr` or `Leftarrow` | ✅ |
-| Double left-right | `\Leftrightarrow` or `\iff` | `<=>` or `hArr` or `Leftrightarrow` | ✅ |
+| Double left-right | `\Leftrightarrow` or `\iff` | `<=>` or `hArr` or `Leftrightarrow` or `iff` | ✅ |
 | Double up | `\Uparrow` | `uArr` or `Uparrow` | ✅ |
 | Double down | `\Downarrow` | `dArr` or `Downarrow` | ✅ |
 | Up arrow | `\uparrow` | `uarr` | ✅ |
@@ -180,10 +182,10 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Element of | `\in` | `in` | ✅ |
 | Not element of | `\notin` | `!in` or `notin` | ✅ |
 | Contains | `\ni` | `ni` | ✅ |
-| Subset | `\subset` | `sub` | ✅ |
-| Superset | `\supset` | `sup` | ✅ |
-| Subset or equal | `\subseteq` | `sube` | ✅ |
-| Superset or equal | `\supseteq` | `supe` | ✅ |
+| Subset | `\subset` | `sub` or `subset` | ✅ |
+| Superset | `\supset` | `sup` or `supset` | ✅ |
+| Subset or equal | `\subseteq` | `sube` or `subseteq` | ✅ |
+| Superset or equal | `\supseteq` | `supe` or `supseteq` | ✅ |
 | Intersection | `\cap` | `nn` or `cap` | ✅ |
 | Union | `\cup` | `uu` or `cup` | ✅ |
 | Set difference | `\setminus` | `\\` | ✅ |
@@ -203,14 +205,14 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 |---------|-------|-----------|--------|
 | And | `\land` or `\wedge` | `and` or `^^` | ✅ |
 | Or | `\lor` or `\vee` | `or` or `vv` | ✅ |
-| Not | `\neg` or `\lnot` | `not` | ✅ |
-| For all | `\forall` | `AA` | ✅ |
-| Exists | `\exists` | `EE` | ✅ |
+| Not | `\neg` or `\lnot` | `not` or `neg` | ✅ |
+| For all | `\forall` | `AA` or `forall` | ✅ |
+| Exists | `\exists` | `EE` or `exists` | ✅ |
 | Does not exist | `\nexists` | `!EE` | ✅ |
 | Top / True | `\top` | `TT` | ✅ |
 | Bottom / False | `\bot` | `_|_` | ✅ |
-| Therefore | `\therefore` | `:.` | ✅ |
-| Because | `\because` | `:'` | ✅ |
+| Therefore | `\therefore` | `:.` or `therefore` | ✅ |
+| Because | `\because` | `:'` or `because` | ✅ |
 
 ### Accents and Decorations
 | Feature | LaTeX | AsciiMath | Status |
@@ -286,6 +288,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 20. ✅ Multiple integrals (`iint` ∬, `iiint` ∭) with sub/sup limits
 21. ✅ Relational & binary operators (Tier 1.1: != ≠, ~= ≅, -< ≺, >- ≻, -<= ⪯, >-= ⪰, mlt ≪, mgt ≫, o+ ⊕, ox ⊗, o. ⊙, @ ∘, ^^ ∧, vv ∨, _|_ ⊥, TT ⊤, ** ∗, *** ⋆)
 22. ✅ Blackboard bold sets, constants, ellipses & Greek variants (Tier 1.2 & 1.3: CC ℂ, NN ℕ, QQ ℚ, RR ℝ, ZZ ℤ, cdots ⋯, vdots ⋮, ddots ⋱, aleph ℵ, diamond ◇, square □, O/ ∅, varepsilon ɛ, vartheta ϑ, varphi ϕ)
+23. ✅ Standard TeX command aliases (Tier 1.4: times ×, div ÷, pm ±, ne ≠, le ≤, ge ≥, lt <, gt >, infty ∞, partial ∂, nabla ∇, forall ∀, exists ∃, neg ¬, implies ⇒, iff ⇔, therefore ∴, because ∵, subset ⊂, supset ⊃, subseteq ⊆, supseteq ⊇)
 
 ## Testing Strategy
 
