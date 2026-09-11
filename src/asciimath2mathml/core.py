@@ -206,4 +206,5 @@ _convert.cache_clear = clear_cache  # type: ignore[attr-defined]
 _convert.cache_info = get_cache_info  # type: ignore[attr-defined]
 _convert.__wrapped__ = _convert_uncached  # type: ignore[attr-defined]
 
+_convert.__name__ = "convert"
 convert: ConvertCallable = cast(ConvertCallable, _convert)
