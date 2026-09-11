@@ -19,6 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Automated PyPI Release Workflow**: Automated PyPI release workflow using Trusted Publishing (OIDC) on tag pushes (`v*`).
+- **Dependabot Configuration**: Dependabot configuration for automated dependency and GitHub Actions updates.
 - **Property-Based Testing**: Property-based testing with Hypothesis (`tests/test_properties.py`).
 - **`MathMLResult` Rich Display Hook**: Added `MathMLResult` `str` subclass with `_repr_html_()` and `_repr_mimebundle_()` for Jupyter/IPython rich rendering, returned directly by `convert()`.
 - **Dynamic Cache Control**: Added `configure_cache()`, `clear_cache()`, and `get_cache_info()` for dynamic cache control.

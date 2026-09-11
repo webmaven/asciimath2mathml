@@ -329,6 +329,10 @@ pre-commit run --all-files
 
 Property-based testing is implemented using [Hypothesis](https://hypothesis.readthedocs.io/) (`tests/test_properties.py`) to verify parser robustness across arbitrary Unicode strings, validate well-formed MathML element nesting invariants, and ensure caching idempotence.
 
+## Release Workflow
+
+Releases are published to PyPI automatically via GitHub Actions upon pushing a version tag (e.g., `git tag v0.2.0 && git push origin v0.2.0`) using PyPI's Trusted Publishing (OIDC). Dependencies and GitHub Actions are kept up to date automatically via weekly Dependabot updates.
+
 ## Performance
 
 `asciimath2mathml` guarantees linear $O(N)$ execution scaling and sub-2.5ms compilation time for complex formulas on standard hardware. With the built-in LRU cache, repeated queries execute in sub-microsecond time.
