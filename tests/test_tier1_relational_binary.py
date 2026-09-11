@@ -1,7 +1,7 @@
 """Tests for Tier 1.1 relational and binary operators."""
 
 import xml.etree.ElementTree as ET
-import pytest
+
 from asciimath2mathml import convert
 
 

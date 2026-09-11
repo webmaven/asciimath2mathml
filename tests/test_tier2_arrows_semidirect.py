@@ -1,7 +1,7 @@
 """Tests for Tier 2.1 & 2.2 — Arrow Variants, Turnstiles & Semidirect Products."""
 
 import xml.etree.ElementTree as ET
-import pytest
+
 from asciimath2mathml import convert
 
 

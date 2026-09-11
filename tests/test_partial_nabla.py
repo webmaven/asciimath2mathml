@@ -1,7 +1,7 @@
 """Test partial derivative and nabla symbols."""
 
 import xml.etree.ElementTree as ET
-import pytest
+
 from asciimath2mathml import convert
 
 

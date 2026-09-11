@@ -1,7 +1,7 @@
 """Tests for Tier 1.2 & 1.3 blackboard bold sets, constants, ellipses and Greek letter variants."""
 
 import xml.etree.ElementTree as ET
-import pytest
+
 from asciimath2mathml import convert
 
 

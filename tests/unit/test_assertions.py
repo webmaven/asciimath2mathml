@@ -68,20 +68,22 @@ def test_display_block_wrapping():
 def test_defensive_fallback_protocol():
     """Fallback output for malformed strings."""
     res = convert("x + [broken syntax")
-    assert '<mtext>' in res
-    assert 'xmlns="http://www.w3.org"' in res
+    expected = '<math xmlns="http://www.w3.org"><mtext>x + [broken syntax</mtext></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
 
 
 def test_simple_identifier():
     """Simple variable conversion."""
     res = convert("x")
-    assert "<mi>x</mi>" in res
+    expected = '<math xmlns="http://www.w3.org"><mi>x</mi></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
 
 
 def test_number():
     """Number conversion."""
     res = convert("42")
-    assert "<mn>42</mn>" in res
+    expected = '<math xmlns="http://www.w3.org"><mn>42</mn></math>'
+    assert normalize_xml(res) == normalize_xml(expected)
 
 
 def test_simple_superscript():

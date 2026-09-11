@@ -1,7 +1,7 @@
 """Tests for Tier 1.4 Standard TeX Command Aliases."""
 
 import xml.etree.ElementTree as ET
-import pytest
+
 from asciimath2mathml import convert
 
 
