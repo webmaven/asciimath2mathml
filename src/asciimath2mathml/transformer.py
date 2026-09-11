@@ -65,15 +65,15 @@ class MathMLTransformer(Transformer):
         # Filter out SUB token - children are [atom, SUB, atom]
         atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
         
-        # Check if base is lim operator (uses munder for subscript)
+        # Check if base is a large operator or lim (uses munder for subscript)
         base = atoms[0]
-        is_lim = False
+        is_large_op = False
         if hasattr(base, 'tag') and base.tag == "mo":
             op_text = base.text if base.text else ""
-            is_lim = op_text == "lim"
+            is_large_op = op_text in ["lim", "⋂", "⋃", "⋀", "⋁"]
         
-        if is_lim:
-            # Use munder for lim operator
+        if is_large_op:
+            # Use munder for large operators and lim
             sub_node = ET.Element("munder")
             sub_node.append(atoms[0])  # Operator
             sub_node.append(atoms[1])  # Limit (under)
@@ -99,12 +99,12 @@ class MathMLTransformer(Transformer):
         # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
         atoms = [c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")]
         
-        # Check if base is a large operator (sum, prod, int, oint, lim, iint, iiint)
+        # Check if base is a large operator (sum, prod, int, oint, lim, iint, iiint, big operators)
         base = atoms[0]
         is_large_op = False
         if hasattr(base, 'tag') and base.tag == "mo":
             op_text = base.text if base.text else ""
-            is_large_op = op_text in ["∑", "∏", "∫", "∮", "lim", "∬", "∭"]
+            is_large_op = op_text in ["∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"]
         
         if is_large_op:
             # Use munderover for large operators
@@ -372,7 +372,7 @@ class MathMLTransformer(Transformer):
             operand.tag = "mtext"
             return operand
 
-        # Absolute value and norm functional forms: abs(x), norm(x)
+        # Absolute value, norm, floor, and ceil functional forms
         op_str = str(op)
         if op_str == "abs":
             mrow = ET.Element("mrow")
@@ -389,6 +389,22 @@ class MathMLTransformer(Transformer):
             mrow.append(operand)
             norm_r = ET.SubElement(mrow, "mo")
             norm_r.text = "∥"
+            return mrow
+        elif op_str == "floor":
+            mrow = ET.Element("mrow")
+            floor_l = ET.SubElement(mrow, "mo")
+            floor_l.text = "⌊"
+            mrow.append(operand)
+            floor_r = ET.SubElement(mrow, "mo")
+            floor_r.text = "⌋"
+            return mrow
+        elif op_str == "ceil":
+            mrow = ET.Element("mrow")
+            ceil_l = ET.SubElement(mrow, "mo")
+            ceil_l.text = "⌈"
+            mrow.append(operand)
+            ceil_r = ET.SubElement(mrow, "mo")
+            ceil_r.text = "⌉"
             return mrow
 
         # Accent operators: use mover (over) or munder (under)
@@ -417,6 +433,7 @@ class MathMLTransformer(Transformer):
         # Font style operators → <mstyle mathvariant="...">
         style_map = {
             "bb": "bold",
+            "bbb": "double-struck",
             "cc": "script",
             "tt": "monospace",
             "fr": "fraktur",
@@ -618,6 +635,15 @@ class MathMLTransformer(Transformer):
                 "/_": "∠",
                 "/_\\": "△",
                 "frown": "⌢",
+                # Tier 3.2 N-ary Big Operators
+                "nnn": "⋂",
+                "bigcap": "⋂",
+                "uuu": "⋃",
+                "bigcup": "⋃",
+                "^^^": "⋀",
+                "bigwedge": "⋀",
+                "vvv": "⋁",
+                "bigvee": "⋁",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "EMPTYSET_SLASH":

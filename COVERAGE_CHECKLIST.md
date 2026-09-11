@@ -41,6 +41,10 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Limit | `\lim` | `lim` | ✅ |
 | Double integral | `\iint` | `iint` | ✅ |
 | Triple integral | `\iiint` | `iiint` | ✅ |
+| Big intersection | `\bigcap` | `nnn` or `bigcap` | ✅ |
+| Big union | `\bigcup` | `uuu` or `bigcup` | ✅ |
+| Big wedge | `\bigwedge` | `^^^` or `bigwedge` | ✅ |
+| Big vee | `\bigvee` | `vvv` or `bigvee` | ✅ |
 
 ### Trigonometric Functions
 | Feature | LaTeX | AsciiMath | Status |
@@ -248,7 +252,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Fraktur | `\mathfrak{...}` | `fr(...)` | ✅ |
 | Typewriter | `\mathtt{...}` | `tt(...)` | ✅ |
 | Sans-serif | `\mathsf{...}` | `sf(...)` | ✅ |
-| Blackboard bold | `\mathbb{...}` | `bb(...)` (same as bold) | ✅ |
+| Blackboard bold | `\mathbb{...}` | `bbb(...)` (double-struck) or `bb(...)` | ✅ |
 
 ### Brackets and Delimiters
 | Feature | LaTeX | AsciiMath | Status |
@@ -257,8 +261,8 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Brackets | `[...]` | `[...]` | ✅ |
 | Braces | `\{...\}` | `{...}` | ✅ |
 | Angle brackets | `\langle...\rangle` | `(:...:)` | ✅ |
-| Floor | `\lfloor...\rfloor` | `\|__...__\|` | ✅ |
-| Ceiling | `\lceil...\rceil` | `\|~...~\|` | ✅ |
+| Floor | `\lfloor...\rfloor` | `\|__...__\|` or `floor(...)` | ✅ |
+| Ceiling | `\lceil...\rceil` | `\|~...~\|` or `ceil(...)` | ✅ |
 | Absolute value | `\|...\|` | `\|...\|` or `abs(...)` | ✅ |
 | Norm | `\|\|...\|\|` | `\|\|...\|\|` or `norm(...)` | ✅ |
 
@@ -301,6 +305,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 22. ✅ Blackboard bold sets, constants, ellipses & Greek variants (Tier 1.2 & 1.3: CC ℂ, NN ℕ, QQ ℚ, RR ℝ, ZZ ℤ, cdots ⋯, vdots ⋮, ddots ⋱, aleph ℵ, diamond ◇, square □, O/ ∅, varepsilon ɛ, vartheta ϑ, varphi ϕ)
 23. ✅ Standard TeX command aliases (Tier 1.4: times ×, div ÷, pm ±, ne ≠, le ≤, ge ≥, lt <, gt >, infty ∞, partial ∂, nabla ∇, forall ∀, exists ∃, neg ¬, implies ⇒, iff ⇔, therefore ∴, because ∵, subset ⊂, supset ⊃, subseteq ⊆, supseteq ⊇)
 24. ✅ Arrow variants, turnstiles, semidirect products & geometry (Tier 2.1 & 2.2: rarr →, larr ←, harr ↔, >-> ↣, ->> ↠, >->> ⤖, |-- ⊢, |== ⊨, |>< ⋉, ><| ⋊, |><| ⋈, /_ ∠, /_\\ △, frown ⌢)
+25. ✅ Functional forms and N-ary big operators with limits (Tier 3.1 & 3.2: floor(...), ceil(...), bbb(...), nnn / bigcap ⋂, uuu / bigcup ⋃, ^^^ / bigwedge ⋀, vvv / bigbigvee ⋁)
 
 ## Testing Strategy
 
