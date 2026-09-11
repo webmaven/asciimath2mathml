@@ -91,7 +91,82 @@ def test_convert_to_element_strict_valid():
 def test_convert_to_element_strict_invalid_raises():
     with pytest.raises(AsciiMathSyntaxError) as excinfo:
         convert_to_element("(", strict=True)
-    assert str(excinfo.value) == "Invalid AsciiMath syntax: '('"
+    assert "Invalid AsciiMath syntax" in str(excinfo.value)
+    assert "'('" in str(excinfo.value)
+
+
+def test_asciimath_syntax_error_attributes():
+    err_default = AsciiMathSyntaxError("test message")
+    assert str(err_default) == "test message"
+    assert err_default.line is None
+    assert err_default.column is None
+    assert err_default.details is None
+    assert err_default.token is None
+
+    err_custom = AsciiMathSyntaxError(
+        "rich message",
+        line=2,
+        column=5,
+        details="syntax error near token",
+        token="*",
+    )
+    assert str(err_custom) == "rich message"
+    assert err_custom.line == 2
+    assert err_custom.column == 5
+    assert err_custom.details == "syntax error near token"
+    assert err_custom.token == "*"
+
+
+def test_convert_to_element_strict_invalid_rich_diagnostics():
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+        convert_to_element("(", strict=True)
+    err = excinfo.value
+    assert isinstance(err.line, int)
+    assert err.line == 1
+    assert isinstance(err.column, int)
+    assert err.column == 2
+    assert err.details is not None
+    assert isinstance(err.details, str)
+    assert "line" in str(err).lower()
+    assert "col" in str(err).lower()
+    assert "'('" in str(err)
+
+
+def test_convert_to_element_strict_unexpected_character_diagnostics():
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+        convert_to_element(")", strict=True)
+    err = excinfo.value
+    assert err.line == 1
+    assert err.column == 1
+    assert err.token == ")"
+    assert "line 1, col 1" in str(err)
+    assert "')'" in str(err)
+
+
+def test_convert_to_element_strict_multiline_diagnostics():
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+        convert_to_element("x +\n)", strict=True)
+    err = excinfo.value
+    assert err.line == 2
+    assert err.column == 1
+    assert "line 2, col 1" in str(err)
+
+
+def test_convert_to_element_strict_generic_exception_diagnostics(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    def mock_parse(self: object, text: str) -> object:
+        raise RuntimeError("generic parser failure")
+
+    monkeypatch.setattr("lark.Lark.parse", mock_parse)
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+        convert_to_element("x", strict=True)
+    err = excinfo.value
+    assert err.line is None
+    assert err.column is None
+    assert err.token is None
+    assert err.details == "generic parser failure"
+    assert str(err) == "Invalid AsciiMath syntax: 'x'"
 
 
 def test_convert_to_element_non_strict_invalid_fallback():

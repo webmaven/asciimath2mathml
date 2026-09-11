@@ -61,7 +61,49 @@ def convert_to_element(
             math.append(result)
     except (ParseError, Exception) as err:
         if strict:
-            raise AsciiMathSyntaxError(f"Invalid AsciiMath syntax: {asciimath_string!r}") from err
+            line: int | None = getattr(err, "line", None)
+            column: int | None = getattr(err, "column", None)
+
+            if isinstance(err, ParseError) and (
+                line is None or line < 1 or column is None or column < 1
+            ):
+                raw_lines = asciimath_string.split("\n") if asciimath_string else [""]
+                line = max(1, len(raw_lines))
+                column = max(1, len(raw_lines[-1]) + 1)
+            elif line is not None and line < 1:
+                line = None
+                column = None
+
+            token_str: str | None = None
+            raw_token = getattr(err, "token", None)
+            if raw_token is not None:
+                token_val = getattr(raw_token, "value", None)
+                if token_val:
+                    token_str = str(token_val)
+                elif getattr(raw_token, "type", None):
+                    token_str = str(raw_token.type)
+                else:
+                    token_str = str(raw_token) if str(raw_token) else None
+            elif (char := getattr(err, "char", None)) is not None:
+                token_str = str(char)
+
+            details: str | None = None
+            err_str = str(err).strip()
+            if err_str:
+                details = err_str.splitlines()[0].strip()
+
+            if line is not None and column is not None:
+                msg = f"Invalid AsciiMath syntax at line {line}, col {column}: {asciimath_string!r}"
+            else:
+                msg = f"Invalid AsciiMath syntax: {asciimath_string!r}"
+
+            raise AsciiMathSyntaxError(
+                msg,
+                line=line,
+                column=column,
+                details=details,
+                token=token_str,
+            ) from err
         math = ET.Element("math", attrib=attrib)
         mtext = ET.SubElement(math, "mtext")
         mtext.text = asciimath_string
