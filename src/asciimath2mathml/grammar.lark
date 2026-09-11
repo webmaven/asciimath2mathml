@@ -87,19 +87,20 @@ SUB: "_"
 SUP: "^"
 
 UNARY_OP: "sqrt" | "text" | "bb" | "bbb" | "cc" | "tt" | "fr" | "rm" | "sf"
+         | "mathbf" | "mathbb" | "mathcal" | "mathtt" | "mathfrak" | "mathsf"
          | "abs" | "norm" | "floor" | "ceil"
          | "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
          | "arcsin" | "arccos" | "arctan"
          | "sinh" | "cosh" | "tanh" | "coth"
          | "log" | "ln" | "exp"
          | "hat" | "bar" | "vec" | "tilde" | "dot" | "ddot" | "ul"
-         | "ubrace" | "underbrace" | "obrace" | "overbrace" | "overarc" | "cancel"
+         | "ubrace" | "underbrace" | "obrace" | "overbrace" | "overarc" | "overparen" | "cancel"
 BINARY_OP: "frac" | "root" | "stackrel" | "overset" | "underset" | "color"
 
 // IDENTIFIER must NOT match UNARY_OP terms, new OPERATOR aliases, or reserved
 // keywords. The negative lookahead list is kept in sync with UNARY_OP, OPERATOR,
 // and the multi-char IDENTIFIER literals listed below.
-IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bbb|bb|cc|tt|fr|rm|sf|abs|norm|floor|ceil|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nnn|nn|uuu|uu|bigcap|bigcup|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vvv|vv|bigwedge|bigvee|TT|rarr|larr|harr|frown|ubrace|underbrace|obrace|overbrace|overarc|cancel|overset|underset|color|frac|root|stackrel)\b))[A-Za-z][A-Za-z0-9]*/
+IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bbb|bb|cc|tt|fr|rm|sf|abs|norm|floor|ceil|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nnn|nn|uuu|uu|bigcap|bigcup|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|propto|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vvv|vv|bigwedge|bigvee|TT|rarr|larr|harr|frown|ubrace|underbrace|obrace|overbrace|overarc|overparen|cancel|overset|underset|color|frac|root|stackrel|twoheadrightarrowtail|twoheadrightarrow|rightarrowtail|leftrightarrow|rightarrow|leftarrow|uparrow|downarrow|gets|mathbf|mathbb|mathcal|mathtt|mathfrak|mathsf|bot|top|vdash|models|wedge|vee|circ|oplus|otimes|odot|ltimes|rtimes|bowtie|approx|cong|equiv|preceq|prec|succeq|succ|ast|star|triangle)\b))[A-Za-z][A-Za-z0-9]*/
            | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
            | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
            | /varepsilon|vartheta|varphi/
@@ -121,13 +122,20 @@ OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "-" | "="
         | "subseteq" | "subset" | "sube" | "sub"
         | "supseteq" | "supset" | "supe" | "sup"
         | "nnn" | "nn" | "uuu" | "uu" | "bigcap" | "bigcup" | "cap" | "cup"
-        | "emptyset" | "prop"
+        | "emptyset" | "propto" | "prop"
         | "times" | "div" | "pm" | "ne" | "le" | "ge" | "lt" | "gt"
         | "uarr" | "darr" | "rarr" | "larr" | "harr" | "cdots" | "cdot"
         | "vdots" | "ddots"
         | "aleph" | "diamond" | "square"
         | "lArr" | "rArr" | "uArr" | "dArr" | "hArr"
         | "Leftarrow" | "Rightarrow" | "Uparrow" | "Downarrow" | "Leftrightarrow"
+        | "twoheadrightarrowtail" | "twoheadrightarrow" | "rightarrowtail"
+        | "leftrightarrow" | "rightarrow" | "leftarrow"
+        | "uparrow" | "downarrow" | "gets"
+        | "bot" | "top" | "vdash" | "models" | "wedge" | "vee"
+        | "circ" | "oplus" | "otimes" | "odot" | "ltimes" | "rtimes" | "bowtie"
+        | "approx" | "cong" | "equiv" | "ast" | "star" | "triangle"
+        | "preceq" | "prec" | "succeq" | "succ"
         | "mlt" | "mgt" | "o+" | "ox" | "o." | "@"
         | "^^^" | "^^" | "vvv" | "vv" | "bigwedge" | "bigvee" | "_|_" | "TT"
         | /\/_\\/ | "/_" | "frown"

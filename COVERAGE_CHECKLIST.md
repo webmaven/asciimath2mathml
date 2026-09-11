@@ -51,14 +51,14 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 | Greater Than or Equal | `>=` or `ge` | `\ge`, `\geq` | `<mo>≥</mo>` | ✅ |
 | Much Less Than | `<<` or `mlt` | `\ll` | `<mo>≪</mo>` | ✅ |
 | Much Greater Than | `>>` or `mgt` | `\gg` | `<mo>≫</mo>` | ✅ |
-| Precedes | `-<` | `\prec` | `<mo>≺</mo>` | ✅ |
-| Succeeds | `>-` | `\succ` | `<mo>≻</mo>` | ✅ |
-| Precedes or Equal | `-<=` | `\preceq` | `<mo>⪯</mo>` | ✅ |
-| Succeeds or Equal | `>-=` | `\succeq` | `<mo>⪰</mo>` | ✅ |
-| Approximately | `~~` | `\approx` | `<mo>≈</mo>` | ✅ |
-| Congruent / Approx Equal | `~=` | `\cong` | `<mo>≅</mo>` | ✅ |
-| Equivalent | `-=` | `\equiv` | `<mo>≡</mo>` | ✅ |
-| Proportional | `prop` | `\propto` | `<mo>∝</mo>` | ✅ |
+| Precedes | `-<` or `prec` | `\prec` | `<mo>≺</mo>` | ✅ |
+| Succeeds | `>-` or `succ` | `\succ` | `<mo>≻</mo>` | ✅ |
+| Precedes or Equal | `-<=` or `preceq` | `\preceq` | `<mo>⪯</mo>` | ✅ |
+| Succeeds or Equal | `>-=` or `succeq` | `\succeq` | `<mo>⪰</mo>` | ✅ |
+| Approximately | `~~` or `approx` | `\approx` | `<mo>≈</mo>` | ✅ |
+| Congruent / Approx Equal | `~=` or `cong` | `\cong` | `<mo>≅</mo>` | ✅ |
+| Equivalent | `-=` or `equiv` | `\equiv` | `<mo>≡</mo>` | ✅ |
+| Proportional | `prop` or `propto` | `\propto` | `<mo>∝</mo>` | ✅ |
 
 ### Binary, Arithmetic & Circled Operators
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
@@ -71,12 +71,12 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 | Minus-Plus | `-+` | `\mp` | `<mo>∓</mo>` | ✅ |
 | Centered Dot | `cdot` | `\cdot` | `<mo>⋅</mo>` | ✅ |
 | Asterisk | `*` | `*` | `<mo>*</mo>` | ✅ |
-| Asterisk operator | `**` | `\ast` | `<mo>∗</mo>` | ✅ |
-| Star operator | `***` | `\star` | `<mo>⋆</mo>` | ✅ |
-| Function Composition | `@` | `\circ` | `<mo>∘</mo>` | ✅ |
-| Circled Plus | `o+` | `\oplus` | `<mo>⊕</mo>` | ✅ |
-| Circled Times | `ox` | `\otimes` | `<mo>⊗</mo>` | ✅ |
-| Circled Dot | `o.` | `\odot` | `<mo>⊙</mo>` | ✅ |
+| Asterisk operator | `**` or `ast` | `\ast` | `<mo>∗</mo>` | ✅ |
+| Star operator | `***` or `star` | `\star` | `<mo>⋆</mo>` | ✅ |
+| Function Composition | `@` or `circ` | `\circ` | `<mo>∘</mo>` | ✅ |
+| Circled Plus | `o+` or `oplus` | `\oplus` | `<mo>⊕</mo>` | ✅ |
+| Circled Times | `ox` or `otimes` | `\otimes` | `<mo>⊗</mo>` | ✅ |
+| Circled Dot | `o.` or `odot` | `\odot` | `<mo>⊙</mo>` | ✅ |
 | Diamond | `><` | `\diamond` | `<mo>⋄</mo>` | ✅ |
 
 ### N-ary Big Operators & Limits
@@ -101,18 +101,18 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 ### Logic
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
-| Logical And | `and` or `^^` | `\land`, `\wedge` | `<mo>∧</mo>` | ✅ |
-| Logical Or | `or` or `vv` | `\lor`, `\vee` | `<mo>∨</mo>` | ✅ |
+| Logical And | `and`, `^^` or `wedge` | `\land`, `\wedge` | `<mo>∧</mo>` | ✅ |
+| Logical Or | `or`, `vv` or `vee` | `\lor`, `\vee` | `<mo>∨</mo>` | ✅ |
 | Logical Not | `not` or `neg` | `\neg`, `\lnot` | `<mo>¬</mo>` | ✅ |
 | For All | `AA` or `forall` | `\forall` | `<mo>∀</mo>` | ✅ |
 | Exists | `EE` or `exists` | `\exists` | `<mo>∃</mo>` | ✅ |
 | Does Not Exist | `!EE` | `\nexists` | `<mo>∄</mo>` | ✅ |
-| Top / True | `TT` | `\top` | `<mo>⊤</mo>` | ✅ |
-| Bottom / False | `_|_` | `\bot` | `<mo>⊥</mo>` | ✅ |
+| Top / True | `TT` or `top` | `\top` | `<mo>⊤</mo>` | ✅ |
+| Bottom / False | `_|_` or `bot` | `\bot` | `<mo>⊥</mo>` | ✅ |
 | Therefore | `:.` or `therefore` | `\therefore` | `<mo>∴</mo>` | ✅ |
 | Because | `:'` or `because` | `\because` | `<mo>∵</mo>` | ✅ |
-| Proves / Turnstile | `\|--` | `\vdash` | `<mo>⊢</mo>` | ✅ |
-| Models / Double Turnstile | `\|==` | `\vDash` | `<mo>⊨</mo>` | ✅ |
+| Proves / Turnstile | `\|--` or `vdash` | `\vdash` | `<mo>⊢</mo>` | ✅ |
+| Models / Double Turnstile | `\|==` or `models` | `\vDash`, `\models` | `<mo>⊨</mo>` | ✅ |
 | Implies | `=>` or `implies` | `\Rightarrow`, `\implies` | `<mo>⇒</mo>` | ✅ |
 | If and only if | `<=>` or `iff` | `\Leftrightarrow`, `\iff` | `<mo>⇔</mo>` | ✅ |
 
@@ -138,15 +138,15 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 ### Arrows
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
-| Right Arrow | `->` or `rarr` | `\rightarrow`, `\to` | `<mo>→</mo>` | ✅ |
-| Left Arrow | `<-` or `larr` | `\leftarrow`, `\gets` | `<mo>←</mo>` | ✅ |
-| Left-Right Arrow | `<->` or `harr` | `\leftrightarrow` | `<mo>↔</mo>` | ✅ |
-| Right Arrow Tail | `>->` | `\rightarrowtail` | `<mo>↣</mo>` | ✅ |
-| Two-Headed Right Arrow | `->>` | `\twoheadrightarrow` | `<mo>↠</mo>` | ✅ |
-| Two-Headed Arrow Tail | `>->>` | `\twoheadrightarrowtail` | `<mo>⤖</mo>` | ✅ |
+| Right Arrow | `->`, `rarr` or `rightarrow` | `\rightarrow`, `\to` | `<mo>→</mo>` | ✅ |
+| Left Arrow | `<-`, `larr`, `leftarrow` or `gets` | `\leftarrow`, `\gets` | `<mo>←</mo>` | ✅ |
+| Left-Right Arrow | `<->`, `harr` or `leftrightarrow` | `\leftrightarrow` | `<mo>↔</mo>` | ✅ |
+| Right Arrow Tail | `>->` or `rightarrowtail` | `\rightarrowtail` | `<mo>↣</mo>` | ✅ |
+| Two-Headed Right Arrow | `->>` or `twoheadrightarrow` | `\twoheadrightarrow` | `<mo>↠</mo>` | ✅ |
+| Two-Headed Arrow Tail | `>->>` or `twoheadrightarrowtail` | `\twoheadrightarrowtail` | `<mo>⤖</mo>` | ✅ |
 | Maps To | `\|->` | `\mapsto` | `<mo>↦</mo>` | ✅ |
-| Up Arrow | `uarr` | `\uparrow` | `<mo>↑</mo>` | ✅ |
-| Down Arrow | `darr` | `\downarrow` | `<mo>↓</mo>` | ✅ |
+| Up Arrow | `uarr` or `uparrow` | `\uparrow` | `<mo>↑</mo>` | ✅ |
+| Down Arrow | `darr` or `downarrow` | `\downarrow` | `<mo>↓</mo>` | ✅ |
 | Double Right Arrow | `=>`, `rArr`, `Rightarrow`, `implies` | `\Rightarrow` | `<mo>⇒</mo>` | ✅ |
 | Double Left Arrow | `lArr` or `Leftarrow` | `\Leftarrow` | `<mo>⇐</mo>` | ✅ |
 | Double Left-Right | `<=>`, `hArr`, `Leftrightarrow`, `iff` | `\Leftrightarrow` | `<mo>⇔</mo>` | ✅ |
@@ -156,11 +156,11 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 ### Semidirect Products & Geometry
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
-| Left Semidirect Product | `\|><` | `\ltimes` | `<mo>⋉</mo>` | ✅ |
-| Right Semidirect Product | `><\|` | `\rtimes` | `<mo>⋊</mo>` | ✅ |
-| Bowtie | `\|><\|` | `\bowtie` | `<mo>⋈</mo>` | ✅ |
+| Left Semidirect Product | `\|><` or `ltimes` | `\ltimes` | `<mo>⋉</mo>` | ✅ |
+| Right Semidirect Product | `><\|` or `rtimes` | `\rtimes` | `<mo>⋊</mo>` | ✅ |
+| Bowtie | `\|><\|` or `bowtie` | `\bowtie` | `<mo>⋈</mo>` | ✅ |
 | Angle | `/_` | `\angle` | `<mo>∠</mo>` | ✅ |
-| Triangle | `/_\\` | `\triangle` | `<mo>△</mo>` | ✅ |
+| Triangle | `/_\\` or `triangle` | `\triangle` | `<mo>△</mo>` | ✅ |
 | Frown | `frown` | `\frown` | `<mo>⌢</mo>` | ✅ |
 
 ---
@@ -276,13 +276,13 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
 | Text Mode | `text(hello)` or `"hello"` | `\text{hello}` | `<mtext>hello</mtext>` | ✅ |
-| Bold Font | `bb(x)` | `\mathbf{x}` | `<mstyle mathvariant="bold"><mi>x</mi></mstyle>` | ✅ |
-| Blackboard Bold | `bbb(x)` | `\mathbb{x}` | `<mstyle mathvariant="double-struck"><mi>x</mi></mstyle>` | ✅ |
+| Bold Font | `bb(x)` or `mathbf(x)` | `\mathbf{x}` | `<mstyle mathvariant="bold"><mi>x</mi></mstyle>` | ✅ |
+| Blackboard Bold | `bbb(x)` or `mathbb(x)` | `\mathbb{x}` | `<mstyle mathvariant="double-struck"><mi>x</mi></mstyle>` | ✅ |
 | Roman / Upright | `rm(x)` | `\mathrm{x}` | `<mstyle mathvariant="normal"><mi>x</mi></mstyle>` | ✅ |
-| Sans-Serif | `sf(x)` | `\mathsf{x}` | `<mstyle mathvariant="sans-serif"><mi>x</mi></mstyle>` | ✅ |
-| Calligraphic / Script | `cc(x)` | `\mathcal{x}` | `<mstyle mathvariant="script"><mi>x</mi></mstyle>` | ✅ |
-| Fraktur | `fr(x)` | `\mathfrak{x}` | `<mstyle mathvariant="fraktur"><mi>x</mi></mstyle>` | ✅ |
-| Typewriter / Monospace | `tt(x)` | `\mathtt{x}` | `<mstyle mathvariant="monospace"><mi>x</mi></mstyle>` | ✅ |
+| Sans-Serif | `sf(x)` or `mathsf(x)` | `\mathsf{x}` | `<mstyle mathvariant="sans-serif"><mi>x</mi></mstyle>` | ✅ |
+| Calligraphic / Script | `cc(x)` or `mathcal(x)` | `\mathcal{x}` | `<mstyle mathvariant="script"><mi>x</mi></mstyle>` | ✅ |
+| Fraktur | `fr(x)` or `mathfrak(x)` | `\mathfrak{x}` | `<mstyle mathvariant="fraktur"><mi>x</mi></mstyle>` | ✅ |
+| Typewriter / Monospace | `tt(x)` or `mathtt(x)` | `\mathtt{x}` | `<mstyle mathvariant="monospace"><mi>x</mi></mstyle>` | ✅ |
 
 ---
 
@@ -294,7 +294,7 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 | Underset | `underset(bottom)(base)` | `\underset{bottom}{base}` | `<munder><mi>base</mi><mi>bottom</mi></munder>` | ✅ |
 | Underbrace | `ubrace(expr)` or `underbrace(expr)` | `\underbrace{expr}` | `<munder><mi>expr</mi><mo>⏟</mo></munder>` | ✅ |
 | Overbrace | `obrace(expr)` or `overbrace(expr)` | `\overbrace{expr}` | `<mover><mi>expr</mi><mo>⏞</mo></mover>` | ✅ |
-| Overarc | `overarc(expr)` | `\overarc{expr}` | `<mover><mi>expr</mi><mo>⌒</mo></mover>` | ✅ |
+| Overarc | `overarc(expr)` or `overparen(expr)` | `\overarc{expr}`, `\overparen{expr}` | `<mover><mi>expr</mi><mo>⌒</mo></mover>` | ✅ |
 | Strikeout / Cancel | `cancel(expr)` | `\cancel{expr}` | `<menclose notation="updiagonalstrike"><mi>expr</mi></menclose>` | ✅ |
 | Color Styling | `color(red)(expr)` | `\textcolor{red}{expr}` | `<mstyle mathcolor="red"><mi>expr</mi></mstyle>` | ✅ |
 | Stackrel | `stackrel(top)(base)` | `\stackrel{top}{base}` | `<mrow><mi>top</mi><mi>base</mi></mrow>` | ✅ |
@@ -311,3 +311,9 @@ This document provides a comprehensive audit of `asciimath2mathml` feature cover
 6. ✅ **Tier 2 - Arrows & Geometry**: `rarr` (→), `larr` (←), `harr` (↔), `>->` (↣), `->>` (↠), `>->>` (⤖), `|--` (⊢), `|==` (⊨), `|><` (⋉), `><|` (⋊), `|><|` (⋈), `/_` (∠), `/_\\` (△), `frown` (⌢).
 7. ✅ **Tier 3 - Functional Forms & Big Operators**: `floor(...)` (⌊...⌋), `ceil(...)` (⌈...⌉), `bbb(...)` (double-struck), `nnn`/`bigcap` (⋂), `uuu`/`bigcup` (⋃), `^^^`/`bigwedge` (⋀), `vvv`/`bigvee` (⋁) with limit placement under/over.
 8. ✅ **Tier 4 - Higher-Order Structural Constructs**: `overset`, `underset`, `ubrace`/`underbrace`, `obrace`/`overbrace`, `overarc`, `cancel`, `color`.
+9. ✅ **Full AsciiMath.org TeX Alternative Aliases & LaTeX Font Commands**:
+   - Logic/Lattice: `bot` (⊥), `top` (⊤), `vdash` (⊢), `models` (⊨), `wedge` (∧), `vee` (∨).
+   - Binary/Relational: `circ` (∘), `oplus` (⊕), `otimes` (⊗), `odot` (⊙), `ltimes` (⋉), `rtimes` (⋊), `bowtie` (⋈), `approx` (≈), `cong` (≅), `equiv` (≡), `propto` (∝), `prec` (≺), `succ` (≻), `preceq` (⪯), `succeq` (⪰), `ast` (∗), `star` (⋆), `triangle` (△).
+   - Arrows: `rightarrow` (→), `leftarrow` (←), `leftrightarrow` (↔), `uparrow` (↑), `downarrow` (↓), `gets` (←), `rightarrowtail` (↣), `twoheadrightarrow` (↠), `twoheadrightarrowtail` (⤖).
+   - Font style aliases: `mathbf`, `mathbb`, `mathcal`, `mathtt`, `mathfrak`, `mathsf`.
+   - Overarc alias: `overparen`.

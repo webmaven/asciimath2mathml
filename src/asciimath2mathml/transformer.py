@@ -443,7 +443,7 @@ class MathMLTransformer(Transformer):
             bracket = ET.SubElement(mover, "mo")
             bracket.text = "⏞"
             return mover
-        elif op_str == "overarc":
+        elif op_str in ("overarc", "overparen"):
             mover = ET.Element("mover")
             mover.append(operand)
             arc = ET.SubElement(mover, "mo")
@@ -465,6 +465,12 @@ class MathMLTransformer(Transformer):
             "fr": "fraktur",
             "rm": "normal",
             "sf": "sans-serif",
+            "mathbf": "bold",
+            "mathbb": "double-struck",
+            "mathcal": "script",
+            "mathtt": "monospace",
+            "mathfrak": "fraktur",
+            "mathsf": "sans-serif",
         }
         if op_str in style_map:
             mstyle = ET.Element("mstyle", mathvariant=style_map[op_str])
@@ -704,6 +710,43 @@ class MathMLTransformer(Transformer):
                 "bigwedge": "⋀",
                 "vvv": "⋁",
                 "bigvee": "⋁",
+                # AsciiMath.org TeX alternative aliases
+                # Logic/Lattice
+                "bot": "⊥",
+                "top": "⊤",
+                "vdash": "⊢",
+                "models": "⊨",
+                "wedge": "∧",
+                "vee": "∨",
+                # Binary & Relational
+                "circ": "∘",
+                "oplus": "⊕",
+                "otimes": "⊗",
+                "odot": "⊙",
+                "ltimes": "⋉",
+                "rtimes": "⋊",
+                "bowtie": "⋈",
+                "approx": "≈",
+                "cong": "≅",
+                "equiv": "≡",
+                "propto": "∝",
+                "prec": "≺",
+                "succ": "≻",
+                "preceq": "⪯",
+                "succeq": "⪰",
+                "ast": "∗",
+                "star": "⋆",
+                "triangle": "△",
+                # Arrows
+                "rightarrow": "→",
+                "leftarrow": "←",
+                "leftrightarrow": "↔",
+                "uparrow": "↑",
+                "downarrow": "↓",
+                "gets": "←",
+                "rightarrowtail": "↣",
+                "twoheadrightarrow": "↠",
+                "twoheadrightarrowtail": "⤖",
             }
             el.text = symbol_map.get(op_text, op_text)
         elif token.type == "EMPTYSET_SLASH":
