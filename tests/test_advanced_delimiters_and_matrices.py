@@ -465,8 +465,8 @@ class TestConvertCache:
 
     def test_display_block_keyed_separately(self):
         convert.cache_clear()
-        r_inline = convert("x", display_block=False)
-        r_block = convert("x", display_block=True)
+        r_inline = convert("x", display="inline")
+        r_block = convert("x", display="block")
         # Both should be cached but differ in content
         assert r_inline != r_block
         assert convert.cache_info().currsize == 2

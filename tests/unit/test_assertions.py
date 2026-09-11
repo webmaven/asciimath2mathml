@@ -52,7 +52,7 @@ def test_unary_radical_roots():
 
 def test_display_block_wrapping():
     """Style flags for independent blocks."""
-    res = convert("x", display_block=True)
+    res = convert("x", display="block")
     expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mi>x</mi></mstyle></math>'
     assert normalize_xml(res) == normalize_xml(expected)
 

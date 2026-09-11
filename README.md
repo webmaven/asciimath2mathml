@@ -42,7 +42,7 @@ result = convert("x^2 + y^2 = z^2")
 # <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math>
 
 # Block display mode (centered, displaystyle)
-result = convert("sum_(i=1)^n i^2", display_block=True)
+result = convert("sum_(i=1)^n i^2", display="block")
 # <math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup></mstyle></math>
 ```
 
@@ -215,25 +215,24 @@ For complete mappings and comparative LaTeX tables, see [`COVERAGE_CHECKLIST.md`
 
 ## API Reference
 
-### `convert(asciimath_string: str, display_block: bool = False) -> str`
+### `convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str`
 
 Compiles an AsciiMath string into a valid XHTML Presentation MathML string.
 
 **Parameters:**
 - `asciimath_string` (`str`): Raw AsciiMath formula notation.
-- `display_block` (`bool`, default `False`): If `True`, wraps the output in `<mstyle displaystyle="true">` for centered, block-level presentation.
+- `display` (`Literal["inline", "block"]`, default `"inline"`): Display mode, `"inline"` or `"block"`. If `"block"`, wraps the output in `<mstyle displaystyle="true">` for centered, block-level presentation.
 
 **Returns:**
 - `str`: Serialized XML string with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
 
-### `convert_to_element(asciimath_string: str, *, display: str = "inline", display_block: bool = False, parent: ET.Element | None = None, strict: bool = False, indent: int | None = None, xmlns: str | None = "http://www.w3.org/1998/Math/MathML") -> ET.Element`
+### `convert_to_element(asciimath_string: str, *, display: Literal["inline", "block"] = "inline", parent: ET.Element | None = None, strict: bool = False, indent: int | None = None, xmlns: str | None = "http://www.w3.org/1998/Math/MathML") -> ET.Element`
 
 Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representing the root `<math>` node.
 
 **Parameters:**
 - `asciimath_string` (`str`): Raw text formula notation input string.
-- `display` (`str`, default `"inline"`): Display mode, `"inline"` or `"block"`.
-- `display_block` (`bool`, default `False`): Backward-compatible alias for `display="block"`.
+- `display` (`Literal["inline", "block"]`, default `"inline"`): Display mode, `"inline"` or `"block"`.
 - `parent` (`ET.Element | None`, optional): Optional parent element to which the `<math>` element is appended.
 - `strict` (`bool`, default `False`): If `True`, raises `AsciiMathSyntaxError` when input cannot be parsed instead of falling back to `<mtext>`.
 - `indent` (`int | None`, optional): Optional indentation level in spaces for pretty-printing.

@@ -9,6 +9,7 @@ import asciimath2mathml
 from asciimath2mathml import (
     AsciiMathError,
     AsciiMathSyntaxError,
+    convert,
     convert_to_element,
 )
 
@@ -51,16 +52,26 @@ def test_convert_to_element_display_block():
     assert mstyle.attrib.get("displaystyle") == "true"
 
 
-def test_convert_to_element_display_block_backward_compat():
-    elem = convert_to_element("x", display_block=True)
-    mstyle = elem.find("mstyle")
-    assert mstyle is not None
-    assert mstyle.attrib.get("displaystyle") == "true"
-
-
 def test_convert_to_element_display_inline():
     elem = convert_to_element("x", display="inline")
     assert elem.find("mstyle") is None
+
+
+def test_convert_to_element_display_block_rejected():
+    with pytest.raises(TypeError):
+        convert_to_element("x", display_block=True)  # type: ignore[call-arg]
+
+
+def test_convert_display_block():
+    res_block = convert("x", display="block")
+    assert '<mstyle displaystyle="true">' in res_block
+    res_inline = convert("x", display="inline")
+    assert '<mstyle displaystyle="true">' not in res_inline
+
+
+def test_convert_display_block_rejected():
+    with pytest.raises(TypeError):
+        convert("x", display_block=True)  # type: ignore[call-arg]
 
 
 def test_convert_to_element_parent_attachment():

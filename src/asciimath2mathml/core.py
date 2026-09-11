@@ -30,7 +30,6 @@ def convert_to_element(
     asciimath_string: str,
     *,
     display: Literal["inline", "block"] = "inline",
-    display_block: bool = False,
     parent: ET.Element | None = None,
     strict: bool = False,
     indent: int | None = None,
@@ -40,14 +39,13 @@ def convert_to_element(
 
     :param asciimath_string: Raw text formula notation input string.
     :param display: Display mode, "inline" (default) or "block".
-    :param display_block: Backward-compatible alias for display="block".
     :param parent: Optional parent element to which the <math> element is appended.
     :param strict: If True, raise AsciiMathSyntaxError when input cannot be parsed.
     :param indent: Optional indentation level in spaces for pretty-printing.
     :param xmlns: XML namespace for the <math> element, or None/"" to omit.
     :return: The root <math> ET.Element.
     """
-    is_block = (display == "block") or display_block
+    is_block = display == "block"
     attrib: dict[str, str] = {"xmlns": xmlns} if xmlns else {}
     try:
         parser = _get_parser()
@@ -78,18 +76,18 @@ def convert_to_element(
 
 
 @lru_cache(maxsize=512)
-def convert(asciimath_string: str, display_block: bool = False) -> str:
+def convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
     """Compiles an AsciiMath string into valid presentational MathML markup.
 
     Results are memoized via an LRU cache (capacity: 512 unique
-    ``(asciimath_string, display_block)`` pairs).  Cache hits return in
+    ``(asciimath_string, display)`` pairs).  Cache hits return in
     sub-microsecond time.  Call ``convert.cache_clear()`` to flush the cache
     if needed (e.g., in long-running processes with highly varied input).
 
     :param asciimath_string: Raw text formula notation input string.
-    :param display_block: True enables paragraph block centering via
-        ``<mstyle displaystyle="true">``.
+    :param display: Display mode, "inline" (default) or "block". If "block",
+        enables paragraph block centering via ``<mstyle displaystyle="true">``.
     :return: Validated XML/XHTML string with proper MathML namespace declarations.
     """
-    elem = convert_to_element(asciimath_string, display_block=display_block)
+    elem = convert_to_element(asciimath_string, display=display)
     return ET.tostring(elem, encoding="unicode", method="xml")
