@@ -6,6 +6,7 @@ from importlib.resources import files
 
 from lark import Lark, ParseError
 
+from asciimath2mathml.exceptions import AsciiMathSyntaxError
 from asciimath2mathml.transformer import MathMLTransformer
 
 # Module-level parser instance (lazy-loaded)
@@ -59,3 +60,51 @@ def convert(asciimath_string: str, display_block: bool = False) -> str:
         mtext = ET.SubElement(math, "mtext")
         mtext.text = asciimath_string
         return ET.tostring(math, encoding="unicode", method="xml")
+
+
+def convert_to_element(
+    asciimath_string: str,
+    *,
+    display: str = "inline",
+    display_block: bool = False,
+    parent: ET.Element | None = None,
+    strict: bool = False,
+    indent: int | None = None,
+) -> ET.Element:
+    """Compile an AsciiMath string into an XML ElementTree Element.
+
+    :param asciimath_string: Raw text formula notation input string.
+    :param display: Display mode, "inline" (default) or "block".
+    :param display_block: Backward-compatible alias for display="block".
+    :param parent: Optional parent element to which the <math> element is appended.
+    :param strict: If True, raise AsciiMathSyntaxError when input cannot be parsed.
+    :param indent: Optional indentation level in spaces for pretty-printing.
+    :return: The root <math> ET.Element.
+    """
+    is_block = (display == "block") or display_block
+    try:
+        parser = _get_parser()
+        tree = parser.parse(asciimath_string)
+        transformer = MathMLTransformer()
+        result = transformer.transform(tree)
+
+        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
+        if is_block:
+            style = ET.SubElement(math, "mstyle", displaystyle="true")
+            style.append(result)
+        else:
+            math.append(result)
+    except (ParseError, Exception) as err:
+        if strict:
+            raise AsciiMathSyntaxError(asciimath_string) from err
+        math = ET.Element("math", xmlns="http://www.w3.org/1998/Math/MathML")
+        mtext = ET.SubElement(math, "mtext")
+        mtext.text = asciimath_string
+
+    if indent is not None:
+        ET.indent(math, space=" " * indent)
+
+    if parent is not None:
+        parent.append(math)
+
+    return math
