@@ -274,6 +274,17 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Thick space | `\;` | Use actual space | ✅ (automatic) |
 | Quad | `\quad` | Use actual space | ✅ (automatic) |
 
+### Higher-Order Structural Constructs
+| Feature | LaTeX | AsciiMath | Status |
+|---------|-------|-----------|--------|
+| Overset | `\overset{top}{base}` | `overset(top)(base)` | ✅ |
+| Underset | `\underset{bottom}{base}` | `underset(bottom)(base)` | ✅ |
+| Underbrace | `\underbrace{...}` | `ubrace(...)` or `underbrace(...)` | ✅ |
+| Overbrace | `\overbrace{...}` | `obrace(...)` or `overbrace(...)` | ✅ |
+| Overarc | `\overarc{...}` | `overarc(...)` | ✅ |
+| Strikeout / cancel | `\cancel{...}` | `cancel(...)` | ✅ |
+| Font color | `\textcolor{color}{...}` | `color(color)(...)` | ✅ |
+
 ## Priority Implementation Order
 
 ### High Priority (Common Usage)
@@ -306,6 +317,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 23. ✅ Standard TeX command aliases (Tier 1.4: times ×, div ÷, pm ±, ne ≠, le ≤, ge ≥, lt <, gt >, infty ∞, partial ∂, nabla ∇, forall ∀, exists ∃, neg ¬, implies ⇒, iff ⇔, therefore ∴, because ∵, subset ⊂, supset ⊃, subseteq ⊆, supseteq ⊇)
 24. ✅ Arrow variants, turnstiles, semidirect products & geometry (Tier 2.1 & 2.2: rarr →, larr ←, harr ↔, >-> ↣, ->> ↠, >->> ⤖, |-- ⊢, |== ⊨, |>< ⋉, ><| ⋊, |><| ⋈, /_ ∠, /_\\ △, frown ⌢)
 25. ✅ Functional forms and N-ary big operators with limits (Tier 3.1 & 3.2: floor(...), ceil(...), bbb(...), nnn / bigcap ⋂, uuu / bigcup ⋃, ^^^ / bigwedge ⋀, vvv / bigbigvee ⋁)
+26. ✅ Higher-order structural constructs (Tier 4.1, 4.2 & 4.3: overset, underset, ubrace/underbrace, obrace/overbrace, overarc, cancel, color)
 
 ## Testing Strategy
 

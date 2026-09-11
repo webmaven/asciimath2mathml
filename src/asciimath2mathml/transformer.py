@@ -430,6 +430,32 @@ class MathMLTransformer(Transformer):
             accent.text = "̱"
             return munder
 
+        # Tier 4.2 Braces and arcs
+        if op_str in ("ubrace", "underbrace"):
+            munder = ET.Element("munder")
+            munder.append(operand)
+            bracket = ET.SubElement(munder, "mo")
+            bracket.text = "⏟"
+            return munder
+        elif op_str in ("obrace", "overbrace"):
+            mover = ET.Element("mover")
+            mover.append(operand)
+            bracket = ET.SubElement(mover, "mo")
+            bracket.text = "⏞"
+            return mover
+        elif op_str == "overarc":
+            mover = ET.Element("mover")
+            mover.append(operand)
+            arc = ET.SubElement(mover, "mo")
+            arc.text = "⌒"
+            return mover
+
+        # Tier 4.3 Enclosures
+        if op_str == "cancel":
+            menclose = ET.Element("menclose", notation="updiagonalstrike")
+            menclose.append(operand)
+            return menclose
+
         # Font style operators → <mstyle mathvariant="...">
         style_map = {
             "bb": "bold",
@@ -452,6 +478,23 @@ class MathMLTransformer(Transformer):
         row.append(operand)
         return row
 
+    def _extract_color(self, node) -> str:
+        """Extract color value string from operand node."""
+        if hasattr(node, "tag"):
+            if node.tag in ("mi", "mtext") and node.text:
+                return node.text.strip("\"' ")
+            for elem in node.iter():
+                if elem.tag in ("mi", "mtext") and elem.text:
+                    return elem.text.strip("\"' ")
+            texts = [
+                elem.text
+                for elem in node.iter()
+                if elem.text and elem.text not in ("(", ")", "{", "}", "[", "]", "⟨", "⟩", "⌊", "⌋", "⌈", "⌉")
+            ]
+            if texts:
+                return "".join(texts).strip("\"' ")
+        return str(node).strip("\"' ")
+
     def binary(self, children):
         """Handles binary operations like frac and root."""
         op = str(children[0])
@@ -471,6 +514,24 @@ class MathMLTransformer(Transformer):
             mrow.append(children[1])
             mrow.append(children[2])
             return mrow
+        elif op == "overset":
+            # overset(top)(base) -> <mover><base><top></mover>
+            mover = ET.Element("mover")
+            mover.append(children[2])  # base
+            mover.append(children[1])  # top
+            return mover
+        elif op == "underset":
+            # underset(bottom)(base) -> <munder><base><bottom></munder>
+            munder = ET.Element("munder")
+            munder.append(children[2])  # base
+            munder.append(children[1])  # bottom
+            return munder
+        elif op == "color":
+            # color(color_name)(expr) -> <mstyle mathcolor="color_name"><expr></mstyle>
+            color_val = self._extract_color(children[1])
+            mstyle = ET.Element("mstyle", mathcolor=color_val)
+            mstyle.append(children[2])
+            return mstyle
         
         # Fallback
         row = ET.Element("mrow")
