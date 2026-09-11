@@ -7,11 +7,8 @@ from asciimath2mathml import convert
 
 def normalize_xml(xml_str: str) -> str:
     """Removes semantic whitespace spacing to ensure stable string comparisons."""
-    try:
-        root = ET.fromstring(xml_str)
-        return ET.tostring(root, encoding="unicode", method="xml")
-    except Exception:
-        return xml_str
+    root = ET.fromstring(xml_str)
+    return ET.tostring(root, encoding="unicode", method="xml")
 
 
 def test_inline_basic_tokens():

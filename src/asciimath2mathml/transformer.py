@@ -656,7 +656,6 @@ class MathMLTransformer(Transformer):
                 "aleph": "ℵ",
                 "diamond": "◇",
                 "square": "□",
-                "O/": "∅",
                 # Tier 1.4 Standard TeX command aliases
                 "times": "×",
                 "div": "÷",

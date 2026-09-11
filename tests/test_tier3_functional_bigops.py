@@ -1,5 +1,4 @@
 import xml.etree.ElementTree as ET
-import pytest
 from asciimath2mathml import convert
 
 
