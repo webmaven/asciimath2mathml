@@ -117,9 +117,23 @@ def convert_to_element(
     return math
 
 
-def _convert_uncached(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
+class MathMLResult(str):
+    """A string subclass that renders as MathML in Jupyter/IPython notebooks."""
+
+    def _repr_html_(self) -> str:
+        """Return the MathML string for rich HTML rendering in Jupyter."""
+        return self
+
+    def _repr_mimebundle_(self, **kwargs: object) -> dict[str, str]:
+        """Return a MIME bundle for IPython display system."""
+        return {"text/html": self, "text/plain": str(self)}
+
+
+def _convert_uncached(
+    asciimath_string: str, display: Literal["inline", "block"] = "inline"
+) -> MathMLResult:
     elem = convert_to_element(asciimath_string, display=display)
-    return ET.tostring(elem, encoding="unicode", method="xml")
+    return MathMLResult(ET.tostring(elem, encoding="unicode", method="xml"))
 
 
 _cached_convert = lru_cache(maxsize=512)(_convert_uncached)
@@ -151,7 +165,7 @@ class ConvertCallable(Protocol):
 
     def __call__(
         self, asciimath_string: str, display: Literal["inline", "block"] = "inline"
-    ) -> str: ...
+    ) -> MathMLResult: ...
 
     def cache_clear(self) -> None: ...
 
@@ -161,7 +175,7 @@ class ConvertCallable(Protocol):
     def __wrapped__(self) -> Any: ...
 
 
-def _convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str:
+def _convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> MathMLResult:
     """Compiles an AsciiMath string into valid presentational MathML markup.
 
     Results are memoized via an LRU cache (capacity: 512 unique
@@ -172,7 +186,7 @@ def _convert(asciimath_string: str, display: Literal["inline", "block"] = "inlin
     :param asciimath_string: Raw text formula notation input string.
     :param display: Display mode, "inline" (default) or "block". If "block",
         enables paragraph block centering via ``<mstyle displaystyle="true">``.
-    :return: Validated XML/XHTML string with proper MathML namespace declarations.
+    :return: Validated XML/XHTML string (as MathMLResult) with proper MathML namespace declarations.
     """
     return _cached_convert(asciimath_string, display)
 

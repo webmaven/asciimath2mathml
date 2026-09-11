@@ -19,6 +19,7 @@ Convert AsciiMath strings to Presentation MathML markup with 100% specification 
 - **Defensive Fallback Protocol** — Gracefully wraps unparseable expressions into `<mtext>` elements rather than crashing.
 - **Formal EBNF Grammar** — Lark-based Earley parser resolving operator precedence and structural ambiguities.
 - **Full TeX Alias Support** — Standard unescaped TeX command names (`times`, `div`, `infty`, `partial`, `implies`, `iff`, `subset`, etc.) work natively.
+- **Jupyter & IPython Rich Display** — `convert()` returns a `MathMLResult` string subclass with `_repr_html_()` for zero-configuration automatic notebook rendering.
 
 ## Installation
 
@@ -105,6 +106,25 @@ try:
     convert_to_element("(", strict=True)
 except AsciiMathSyntaxError as err:
     print(f"Validation failed: {err}")
+```
+
+### Jupyter / IPython Integration
+
+`convert()` returns a `MathMLResult` instance, a `str` subclass that implements `_repr_html_()` and `_repr_mimebundle_()`. In Jupyter and IPython notebooks, expressions returning `MathMLResult` render automatically as visual mathematics without extra display helpers:
+
+```python
+from asciimath2mathml import convert
+
+# Directly renders formatted MathML in notebook cells:
+convert("sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6")
+```
+
+Because `MathMLResult` inherits from `str`, standard string operations and assertions continue to work identically:
+
+```python
+res = convert("x^2")
+assert isinstance(res, str)  # True
+assert res.startswith("<math")  # True
 ```
 
 ## Command-Line Interface (CLI)
@@ -225,16 +245,20 @@ For complete mappings and comparative LaTeX tables, see [`COVERAGE_CHECKLIST.md`
 
 ## API Reference
 
-### `convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> str`
+### `convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> MathMLResult`
 
-Compiles an AsciiMath string into a valid XHTML Presentation MathML string.
+Compiles an AsciiMath string into valid XHTML Presentation MathML markup wrapped in a `MathMLResult`.
 
 **Parameters:**
 - `asciimath_string` (`str`): Raw AsciiMath formula notation.
 - `display` (`Literal["inline", "block"]`, default `"inline"`): Display mode, `"inline"` or `"block"`. If `"block"`, wraps the output in `<mstyle displaystyle="true">` for centered, block-level presentation.
 
 **Returns:**
-- `str`: Serialized XML string with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration.
+- `MathMLResult`: String subclass (`str`) containing the serialized XML string with `xmlns="http://www.w3.org/1998/Math/MathML"` namespace declaration and rich Jupyter/IPython display hooks.
+
+### `MathMLResult(str)`
+
+A `str` subclass representing serialized MathML markup. Implements `_repr_html_()` and `_repr_mimebundle_()` for zero-configuration rich rendering in Jupyter and IPython notebook environments while retaining full string compatibility (`isinstance(result, str)` is `True`).
 
 ### `convert_to_element(asciimath_string: str, *, display: Literal["inline", "block"] = "inline", parent: ET.Element | None = None, strict: bool = False, indent: int | None = None, xmlns: str | None = "http://www.w3.org/1998/Math/MathML") -> ET.Element`
 

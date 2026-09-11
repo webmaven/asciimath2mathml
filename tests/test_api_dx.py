@@ -9,6 +9,7 @@ import asciimath2mathml
 from asciimath2mathml import (
     AsciiMathError,
     AsciiMathSyntaxError,
+    MathMLResult,
     clear_cache,
     configure_cache,
     convert,
@@ -207,6 +208,7 @@ def test_top_level_exports():
     assert hasattr(asciimath2mathml, "convert_to_element")
     assert hasattr(asciimath2mathml, "AsciiMathError")
     assert hasattr(asciimath2mathml, "AsciiMathSyntaxError")
+    assert hasattr(asciimath2mathml, "MathMLResult")
     assert hasattr(asciimath2mathml, "clear_cache")
     assert hasattr(asciimath2mathml, "configure_cache")
     assert hasattr(asciimath2mathml, "get_cache_info")
@@ -214,6 +216,7 @@ def test_top_level_exports():
     assert "convert_to_element" in asciimath2mathml.__all__
     assert "AsciiMathError" in asciimath2mathml.__all__
     assert "AsciiMathSyntaxError" in asciimath2mathml.__all__
+    assert "MathMLResult" in asciimath2mathml.__all__
     assert "clear_cache" in asciimath2mathml.__all__
     assert "configure_cache" in asciimath2mathml.__all__
     assert "get_cache_info" in asciimath2mathml.__all__
@@ -226,6 +229,7 @@ def test_top_level_imports():
     assert callable(get_cache_info)
     assert issubclass(AsciiMathSyntaxError, Exception)
     assert issubclass(AsciiMathError, Exception)
+    assert issubclass(MathMLResult, str)
 
 
 @pytest.fixture(autouse=True)
@@ -350,3 +354,57 @@ def test_convert_cache_methods_reflect_configure_cache():
     assert convert.cache_info().currsize == 1
     convert.cache_clear()
     assert convert.cache_info().currsize == 0
+
+
+def test_convert_returns_mathml_result():
+    res = convert("x")
+    assert isinstance(res, str)
+    assert isinstance(res, MathMLResult)
+
+
+def test_mathml_result_equality_with_element_tostring():
+    res = convert("x")
+    elem = convert_to_element("x")
+    elem_str = ET.tostring(elem, encoding="unicode", method="xml")
+    assert res == elem_str
+    assert res == '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
+
+
+def test_mathml_result_repr_html():
+    res = convert("x^2")
+    html_repr = res._repr_html_()
+    assert html_repr == res
+    assert isinstance(html_repr, str)
+    assert "<msup><mi>x</mi><mn>2</mn></msup>" in html_repr
+
+
+def test_mathml_result_repr_mimebundle():
+    res = convert("x^2")
+    bundle = res._repr_mimebundle_()
+    assert isinstance(bundle, dict)
+    assert "text/html" in bundle
+    assert "text/plain" in bundle
+    assert bundle["text/html"] == res
+    assert bundle["text/plain"] == str(res)
+    bundle_filtered = res._repr_mimebundle_(include={"text/html"}, exclude={})
+    assert bundle_filtered["text/html"] == res
+    assert bundle_filtered["text/plain"] == str(res)
+
+
+def test_convert_block_returns_mathml_result():
+    res = convert("x", display="block")
+    assert isinstance(res, MathMLResult)
+    assert isinstance(res, str)
+    assert '<mstyle displaystyle="true">' in res
+    assert res._repr_html_() == res
+    assert res._repr_mimebundle_()["text/html"] == res
+
+
+def test_mathml_result_direct_instantiation():
+    raw_xml = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>'
+    result = MathMLResult(raw_xml)
+    assert isinstance(result, str)
+    assert isinstance(result, MathMLResult)
+    assert result == raw_xml
+    assert result._repr_html_() == raw_xml
+    assert result._repr_mimebundle_() == {"text/html": raw_xml, "text/plain": raw_xml}
