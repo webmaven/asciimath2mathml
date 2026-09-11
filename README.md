@@ -12,14 +12,16 @@ Convert AsciiMath strings to Presentation MathML markup with 100% specification 
 - **Zero Runtime Dependencies** — Pure Python standard library plus Lark parser.
 - **High Performance & Built-in LRU Cache** — Cold parsing executes in sub-millisecond time; cached conversions (`@lru_cache`) resolve in sub-microsecond time.
 - **Stateless Functional API** — String conversion (`convert()`) and direct ElementTree integration (`convert_to_element()`).
-- **Strict Syntax Validation Mode** — Opt-in `strict=True` raises `AsciiMathSyntaxError` for validation pipelines, alongside graceful `<mtext>` fallback by default.
+- **Strict Syntax Validation Mode** — Opt-in `strict=True` raises `AsciiMathSyntaxError` with line, column, token, and parser error diagnostics, alongside graceful `<mtext>` fallback by default.
 - **Command-Line Interface (CLI)** — Terminal commands `asciimath2mathml` and `a2m`, and `python -m asciimath2mathml` module execution.
 - **PEP 561 Typed** — Built-in `py.typed` marker with comprehensive type annotations for Mypy and IDE static analysis.
 - **WebAssembly & Pyodide Compatible** — Pure Python architecture runs natively in-browser without compiled extensions.
 - **Defensive Fallback Protocol** — Gracefully wraps unparseable expressions into `<mtext>` elements rather than crashing.
 - **Formal EBNF Grammar** — Lark-based Earley parser resolving operator precedence and structural ambiguities.
 - **Full TeX Alias Support** — Standard unescaped TeX command names (`times`, `div`, `infty`, `partial`, `implies`, `iff`, `subset`, etc.) work natively.
-- **Jupyter & IPython Rich Display** — `convert()` returns a `MathMLResult` string subclass with `_repr_html_()` for zero-configuration automatic notebook rendering.
+- **Jupyter & IPython Rich Display** — `convert()` returns a `MathMLResult` string subclass with `_repr_html_()` and `_repr_mimebundle_()` for zero-configuration automatic notebook rendering.
+- **Property-Based Testing** — Hypothesis-powered property tests verifying parser robustness invariants across arbitrary Unicode strings.
+- **Continuous Integration & Automated Releases** — Multi-Python CI matrix (Python 3.10–3.14), automated PyPI releases via Trusted Publishing (OIDC), and weekly Dependabot updates.
 
 ## Installation
 
@@ -92,20 +94,25 @@ print(ET.tostring(indented, encoding="unicode"))
 
 ### Strict Mode and Error Handling
 
-By default, unparseable input is defensively wrapped in an `<mtext>` element rather than raising an exception. In validation workflows where syntax errors must be caught, pass `strict=True`:
+By default, unparseable input is defensively wrapped in an `<mtext>` element rather than raising an exception. In validation workflows where syntax errors must be caught, pass `strict=True`. `AsciiMathSyntaxError` provides rich diagnostic attributes including `.line`, `.column`, `.token`, and `.details`:
 
 ```python
-from asciimath2mathml import convert_to_element, AsciiMathSyntaxError
+from asciimath2mathml import AsciiMathSyntaxError, convert_to_element
 
 # Default defensive fallback
 elem = convert_to_element("(")
 # <math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>(</mtext></math>
 
-# Strict mode raises AsciiMathSyntaxError
+# Strict mode raises AsciiMathSyntaxError with position and token diagnostics
 try:
-    convert_to_element("(", strict=True)
+    convert_to_element("x +\n)", strict=True)
 except AsciiMathSyntaxError as err:
     print(f"Validation failed: {err}")
+    # Output: Validation failed: Invalid AsciiMath syntax at line 2, col 1: 'x +\n)'
+    print(f"Line: {err.line}")  # 2
+    print(f"Column: {err.column}")  # 1
+    print(f"Token: {err.token}")  # ')'
+    print(f"Details: {err.details}")  # Parser error details
 ```
 
 ### Jupyter / IPython Integration
@@ -116,7 +123,14 @@ except AsciiMathSyntaxError as err:
 from asciimath2mathml import convert
 
 # Directly renders formatted MathML in notebook cells:
-convert("sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6")
+result = convert("sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6")
+
+# Inspect rich display representations:
+result._repr_html_()
+# '<math xmlns="http://www.w3.org/1998/Math/MathML">...'
+
+result._repr_mimebundle_()
+# {'text/html': '<math ...>...', 'text/plain': '<math ...>...'}
 ```
 
 Because `MathMLResult` inherits from `str`, standard string operations and assertions continue to work identically:
@@ -275,10 +289,26 @@ Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representin
 **Returns:**
 - `ET.Element`: The root `<math>` element with XML namespace declaration (if provided).
 
+### `configure_cache(maxsize: int | None = 512) -> None`
+
+Reconfigures the conversion LRU cache capacity. Pass an integer (e.g. `1024`) to set a new maximum size, `None` for unbounded caching, or `0` to disable caching completely.
+
+### `clear_cache() -> None`
+
+Flushes all cached formula entries from the conversion LRU cache. Also available as `convert.cache_clear()`.
+
+### `get_cache_info() -> CacheInfo`
+
+Returns a named tuple `CacheInfo(hits, misses, maxsize, currsize)` detailing conversion cache performance. Also available as `convert.cache_info()`.
+
 ### Exceptions
 
 - `AsciiMathError`: Base exception class for all errors in the package.
-- `AsciiMathSyntaxError`: Subclass of `AsciiMathError` raised by `convert_to_element(..., strict=True)` and CLI `-s`/`--strict` when syntax parsing fails.
+- `AsciiMathSyntaxError`: Subclass of `AsciiMathError` raised by `convert_to_element(..., strict=True)` and CLI `-s`/`--strict` when syntax parsing fails. Exposes rich diagnostic attributes:
+  - `line` (`int | None`): 1-indexed line number where the syntax failure occurred.
+  - `column` (`int | None`): 1-indexed column position within the line where the failure occurred.
+  - `details` (`str | None`): First line of the underlying parser error detail message.
+  - `token` (`str | None`): Errant token string or character value, if identified.
 
 ### Type Hints & PEP 561
 
@@ -286,13 +316,15 @@ Compiles an AsciiMath string into an `xml.etree.ElementTree.Element` representin
 
 ### Package Version
 
-The package version is accessible programmatically via `asciimath2mathml.__version__`, dynamically resolved from package metadata:
+The package version is accessible programmatically via `asciimath2mathml.__version__`, dynamically resolved from installed package metadata via `importlib.metadata`:
 
 ```python
 import asciimath2mathml
 
 print(asciimath2mathml.__version__)
 ```
+
+When running uninstalled from a source checkout without package metadata, it falls back to a development version identifier (such as `"0.2.0.dev0"`).
 
 ## Development
 
@@ -327,11 +359,18 @@ mypy src/
 pre-commit run --all-files
 ```
 
-Property-based testing is implemented using [Hypothesis](https://hypothesis.readthedocs.io/) (`tests/test_properties.py`) to verify parser robustness across arbitrary Unicode strings, validate well-formed MathML element nesting invariants, and ensure caching idempotence.
+Property-based testing is implemented using [Hypothesis](https://hypothesis.readthedocs.io/) (`tests/test_properties.py`) to verify parser robustness invariants:
+- **Crash-free Unicode Parsing**: `convert()` with `strict=False` never raises exceptions on arbitrary Unicode strings.
+- **XML Well-Formedness**: Output always parses as valid XML with `<math>` root.
+- **Element Nesting Invariants**: Validates child count requirements for structural elements (e.g. `<mfrac>`, `<msub>`, `<msup>`, `<msubsup>`, `<mroot>`, `<mtable>`).
+- **Strict Error Handling**: Unbalanced delimiters raise `AsciiMathSyntaxError` under `strict=True`.
+- **Cache Idempotence & Consistency**: Cold parsing and cached hits produce identical outputs.
 
-## Release Workflow
+## CI/CD & Automated Releases
 
-Releases are published to PyPI automatically via GitHub Actions upon pushing a version tag (e.g., `git tag v0.2.0 && git push origin v0.2.0`) using PyPI's Trusted Publishing (OIDC). Dependencies and GitHub Actions are kept up to date automatically via weekly Dependabot updates.
+- **Multi-Python CI**: GitHub Actions test matrix runs unit tests, property tests, benchmarks, linting (`ruff`), and type checking (`mypy`) across Python 3.10 through 3.14 on every push and pull request.
+- **Trusted Publishing (OIDC)**: Automated releases are published to PyPI via GitHub Actions upon pushing a version tag (`v*`) using PyPI's OpenID Connect Trusted Publishing (eliminating long-lived API tokens).
+- **Dependabot**: Automated weekly updates monitor and create pull requests for both Python package dependencies (`pyproject.toml`) and GitHub Actions workflows (`.github/workflows/`).
 
 ## Performance
 

@@ -94,9 +94,9 @@ def test_convert_to_element_always_returns_element(formula):
     assert elem.tag == "math"
 
 
-# Property 4: display="block" always produces mstyle wrapper
+# Property 4: display="block" on arbitrary input always produces valid XML
 @given(st.text())
-def test_display_block_always_contains_mstyle(formula):
+def test_display_block_arbitrary_input_valid_xml(formula):
     result = convert(formula, display="block")
     root = ET.fromstring(result)
     assert root.tag == "math" or root.tag.endswith("}math")
@@ -127,12 +127,6 @@ def test_convert_to_element_no_xmlns(formula):
 
 
 # Property 8: AsciiMathSyntaxError raised for strict=True (on formulas that would fail)
-@given(st.just("("))
-def test_strict_raises_syntax_error(formula):
-    with pytest.raises(AsciiMathSyntaxError):
-        convert_to_element(formula, strict=True)
-
-
 @given(st.sampled_from(["(", ")", "[", "{", "(:", "{:", "|__", "|~"]))
 def test_strict_raises_syntax_error_unbalanced(formula):
     with pytest.raises(AsciiMathSyntaxError):

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Display Mode Parameter (`display`)**: Replaced legacy boolean `display_block` with `display: Literal["inline", "block"] = "inline"` across `convert()` and `convert_to_element()` for consistency and clarity.
 - **Default MathML Namespace (`xmlns`)**: Changed default namespace on the root `<math>` element to the full W3C MathML namespace `http://www.w3.org/1998/Math/MathML` (previously `http://www.w3.org`).
 - **Build System**: Migrated packaging and build backend from legacy setuptools to Hatchling (`hatchling.build`).
 - **Development Tooling & CI Matrix**:
@@ -21,13 +22,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Automated PyPI Release Workflow**: Automated PyPI release workflow using Trusted Publishing (OIDC) on tag pushes (`v*`).
 - **Dependabot Configuration**: Dependabot configuration for automated dependency and GitHub Actions updates.
-- **Property-Based Testing**: Property-based testing with Hypothesis (`tests/test_properties.py`).
+- **Property-Based Testing**: Property-based testing with Hypothesis (`tests/test_properties.py`) verifying parser robustness across arbitrary Unicode strings, valid XML serialization, and MathML element nesting invariants.
 - **`MathMLResult` Rich Display Hook**: Added `MathMLResult` `str` subclass with `_repr_html_()` and `_repr_mimebundle_()` for Jupyter/IPython rich rendering, returned directly by `convert()`.
-- **Dynamic Cache Control**: Added `configure_cache()`, `clear_cache()`, and `get_cache_info()` for dynamic cache control.
+- **Dynamic Cache Control**: Added `configure_cache()`, `clear_cache()`, and `get_cache_info()` (alongside `convert.cache_clear()` and `convert.cache_info()`) for dynamic cache capacity configuration, flushing, and statistics inspection.
 - **`convert_to_element()` API**: Programmatic entrypoint returning an `xml.etree.ElementTree.Element` `<math>` node for direct XML/HTML DOM manipulation and tree attachment.
-- **Strict Parsing Mode & Custom Exceptions**:
+- **Strict Parsing Mode & Rich Error Diagnostics**:
   - Added `strict=True` option to `convert_to_element()` and CLI `-s`/`--strict`.
-  - Added `AsciiMathError` base exception and `AsciiMathSyntaxError` raised upon encountering invalid AsciiMath notation when strict mode is active.
+  - Added `AsciiMathError` base exception and `AsciiMathSyntaxError` with `.line`, `.column`, `.details`, and `.token` attributes raised upon encountering invalid AsciiMath notation when strict mode is active.
 - **Pretty-Printing (`indent`)**: Added `indent: int` parameter to `convert_to_element()` and `-p`/`--pretty` flag to the CLI for indented XML output.
 - **Command-Line Interface (CLI)**: Added `asciimath2mathml` and short alias `a2m` console scripts, as well as `python -m asciimath2mathml` entrypoint, supporting positional formula arguments, file input (`-f`), piped stdin, block display (`-b`), indentation (`-p`), strict checking (`-s`), `--no-xmlns`, and file output (`-o`).
 - **Type Checking Marker (PEP 561)**: Added `py.typed` marker file and comprehensive type hints for static analysis with Mypy and IDE autocompletion.
