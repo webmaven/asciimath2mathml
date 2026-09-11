@@ -22,15 +22,8 @@ from asciimath2mathml import convert
 
 def normalize_xml(xml_str: str) -> str:
     """Round-trip through ElementTree to strip insignificant whitespace."""
-    try:
-        root = ET.fromstring(xml_str)
-        return ET.tostring(root, encoding="unicode", method="xml")
-    except Exception:
-        return xml_str
-
-
-def _xml(s: str) -> str:
-    return normalize_xml(convert(s))
+    root = ET.fromstring(xml_str)
+    return ET.tostring(root, encoding="unicode", method="xml")
 
 
 # ── Matrix variants ───────────────────────────────────────────────────────────
@@ -40,39 +33,52 @@ class TestPmatrix:
 
     def test_basic_2x2(self):
         res = convert("((a,b),(c,d))")
-        assert "<mo>(</mo>" in res
-        assert "<mo>)</mo>" in res
-        assert "<mtable>" in res
-        assert "<mtr>" in res
-        assert "<mtd>" in res
-        assert "<mi>a</mi>" in res
-        assert "<mi>b</mi>" in res
-        assert "<mi>c</mi>" in res
-        assert "<mi>d</mi>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>(</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>)</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_2x2_row_count(self):
         res = convert("((a,b),(c,d))")
-        root = ET.fromstring(res)
-        rows = root.findall(".//{http://www.w3.org}mtr") or root.findall(".//mtr")
-        # ElementTree without namespace – works because xmlns is on root attr only
-        raw = ET.fromstring(res)
-        # Find all mtr elements regardless of namespace handling
-        assert res.count("<mtr>") == 2, "Expected 2 rows in pmatrix"
-        assert res.count("<mtd>") == 4, "Expected 4 cells in 2×2 pmatrix"
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>(</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>)</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_2x3_pmatrix(self):
         res = convert("((1,2,3),(4,5,6))")
-        assert "<mo>(</mo>" in res
-        assert "<mo>)</mo>" in res
-        assert res.count("<mtr>") == 2
-        assert res.count("<mtd>") == 6
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>(</mo><mtable>'
+            '<mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr>'
+            '<mtr><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr>'
+            '</mtable><mo>)</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_fences_are_mo(self):
         """Parenthesis fences must be rendered as <mo> operator elements."""
         res = convert("((a,b),(c,d))")
-        # Opening and closing must both be <mo>(</mo> and <mo>)</mo>
-        assert "<mo>(</mo>" in res
-        assert "<mo>)</mo>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>(</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>)</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 class TestBmatrix:
@@ -80,24 +86,40 @@ class TestBmatrix:
 
     def test_basic_2x2(self):
         res = convert("{{a,b},{c,d}}")
-        assert "<mo>{</mo>" in res
-        assert "<mo>}</mo>" in res
-        assert "<mtable>" in res
-        assert res.count("<mtr>") == 2
-        assert res.count("<mtd>") == 4
-        assert "<mi>a</mi>" in res
-        assert "<mi>d</mi>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>{</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>}</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_fences_are_mo(self):
         res = convert("{{a,b},{c,d}}")
-        assert "<mo>{</mo>" in res
-        assert "<mo>}</mo>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>{</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>}</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_2x1_bmatrix(self):
         """Single-element rows should still produce valid mtd cells."""
         res = convert("{{a},{b}}")
-        assert res.count("<mtr>") == 2
-        assert res.count("<mtd>") == 2
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>{</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd></mtr>'
+            '<mtr><mtd><mi>b</mi></mtd></mtr>'
+            '</mtable><mo>}</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 class TestVmatrix:
@@ -105,24 +127,39 @@ class TestVmatrix:
 
     def test_square_bracket_rows(self):
         res = convert("|[a,b],[c,d]|")
-        assert "<mo>|</mo>" in res
-        assert "<mtable>" in res
-        assert res.count("<mtr>") == 2
-        assert res.count("<mtd>") == 4
-        assert "<mi>a</mi>" in res
-        assert "<mi>d</mi>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>|</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>|</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_paren_rows(self):
         res = convert("|(a,b),(c,d)|")
-        assert "<mo>|</mo>" in res
-        assert "<mtable>" in res
-        assert res.count("<mtr>") == 2
-        assert res.count("<mtd>") == 4
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>|</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>|</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_fences_are_mo(self):
         res = convert("|[a,b],[c,d]|")
-        # Verify bar fences appear as <mo> elements
-        assert "<mo>|</mo>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>|</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>|</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Compound asymmetric delimiters ────────────────────────────────────────────
@@ -132,23 +169,26 @@ class TestFloorBrackets:
 
     def test_simple_identifier(self):
         res = convert("|__ x __|")
-        assert "<mo>⌊</mo>" in res
-        assert "<mo>⌋</mo>" in res
-        assert "<mi>x</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌊</mo><mi>x</mi><mo>⌋</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|__ a + b __|")
-        assert "<mo>⌊</mo>" in res
-        assert "<mo>⌋</mo>" in res
-        assert "<mi>a</mi>" in res
-        assert "<mi>b</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌊</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌋</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_nested_in_fraction(self):
         """Floor bracket should survive being part of a larger expression."""
         res = convert("|__ n __|  / 2")
-        assert "<mo>⌊</mo>" in res
-        assert "<mo>⌋</mo>" in res
-        assert "<mfrac>" in res
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mfrac>'
+            '<mrow><mo>⌊</mo><mi>n</mi><mo>⌋</mo></mrow>'
+            '<mn>2</mn>'
+            '</mfrac>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 class TestCeilingBrackets:
@@ -156,15 +196,13 @@ class TestCeilingBrackets:
 
     def test_simple_identifier(self):
         res = convert("|~ x ~|")
-        assert "<mo>⌈</mo>" in res
-        assert "<mo>⌉</mo>" in res
-        assert "<mi>x</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌈</mo><mi>x</mi><mo>⌉</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|~ a + b ~|")
-        assert "<mo>⌈</mo>" in res
-        assert "<mo>⌉</mo>" in res
-        assert "<mi>a</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⌈</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⌉</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Symmetric fences: absolute value ─────────────────────────────────────────
@@ -174,35 +212,30 @@ class TestAbsVal:
 
     def test_single_identifier(self):
         res = convert("|x|")
-        assert "<mo>|</mo>" in res
-        assert "<mi>x</mi>" in res
-        # Exactly two bar operators
-        assert res.count("<mo>|</mo>") == 2
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("|a + b|")
-        assert res.count("<mo>|</mo>") == 2
-        assert "<mi>a</mi>" in res
-        assert "<mi>b</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>|</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_abs(self):
-        """abs(x) → |x| via UNARY_OP handler."""
+        """abs(x) → |(x)| via UNARY_OP handler."""
         res = convert("abs(x)")
-        assert "<mo>|</mo>" in res
-        assert "<mi>x</mi>" in res
-        assert res.count("<mo>|</mo>") == 2
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>|</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_abs_expression(self):
         res = convert("abs(a + b)")
-        assert res.count("<mo>|</mo>") == 2
-        assert "<mi>a</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>|</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>|</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_abs_in_larger_expression(self):
         """|x| should work inside a sum expression."""
         res = convert("|x| + 1")
-        assert "<mo>|</mo>" in res
-        assert "<mi>x</mi>" in res
-        assert "<mn>1</mn>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Symmetric fences: norm ────────────────────────────────────────────────────
@@ -212,40 +245,36 @@ class TestNorm:
 
     def test_single_identifier(self):
         res = convert("||x||")
-        assert "<mo>∥</mo>" in res
-        assert "<mi>x</mi>" in res
-        assert res.count("<mo>∥</mo>") == 2
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_expression_inside(self):
         res = convert("||a + b||")
-        assert res.count("<mo>∥</mo>") == 2
-        assert "<mi>a</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>∥</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_norm(self):
-        """norm(x) → ∥x∥ via UNARY_OP handler."""
+        """norm(x) → ∥(x)∥ via UNARY_OP handler."""
         res = convert("norm(x)")
-        assert "<mo>∥</mo>" in res
-        assert "<mi>x</mi>" in res
-        assert res.count("<mo>∥</mo>") == 2
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_functional_norm_expression(self):
         res = convert("norm(a + b)")
-        assert res.count("<mo>∥</mo>") == 2
-        assert "<mi>a</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow><mo>∥</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_norm_in_larger_expression(self):
         """||x|| should work inside a sum expression."""
         res = convert("||x|| + 1")
-        assert "<mo>∥</mo>" in res
-        assert "<mi>x</mi>" in res
-        assert "<mn>1</mn>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_norm_distinct_from_abs(self):
         """||x|| must use ∥ (double bar), not | (single bar)."""
         res = convert("||x||")
-        assert "<mo>∥</mo>" in res
-        # Should NOT use single bars
-        assert res.count("<mo>|</mo>") == 0
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Arrow aliases ─────────────────────────────────────────────────────────────
@@ -267,28 +296,26 @@ class TestArrowAliases:
     ])
     def test_arrow_unicode(self, source, expected_char):
         res = convert(source)
-        assert f"<mo>{expected_char}</mo>" in res, (
-            f"Expected <mo>{expected_char}</mo> for '{source}', got: {res}"
-        )
+        expected = f'<math xmlns="http://www.w3.org"><mo>{expected_char}</mo></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_le_is_not_leftarrow(self):
         """<= must remain ≤ (less-than-or-equal), not ⇐."""
         res = convert("a <= b")
-        assert "<mo>≤</mo>" not in res or "<mo><=</mo>" in res or "<mo>&lt;=</mo>" in res or "<=" in res
-        # Critically, it must NOT produce ⇐
-        assert "⇐" not in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>&lt;=</mo><mi>b</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_larr_in_expression(self):
         """Arrow alias should work mid-expression."""
         res = convert("a lArr b")
-        assert "<mo>⇐</mo>" in res
-        assert "<mi>a</mi>" in res
-        assert "<mi>b</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⇐</mo><mi>b</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_implies_unchanged(self):
         """=> (existing) should still map to ⇒."""
         res = convert("a => b")
-        assert "<mo>⇒</mo>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>⇒</mo><mi>b</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Multiple integrals ────────────────────────────────────────────────────────
@@ -298,43 +325,41 @@ class TestMultiIntegrals:
 
     def test_iint_basic(self):
         res = convert("iint")
-        assert "<mo>∬</mo>" in res
+        expected = '<math xmlns="http://www.w3.org"><mo>∬</mo></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_basic(self):
         res = convert("iiint")
-        assert "<mo>∭</mo>" in res
+        expected = '<math xmlns="http://www.w3.org"><mo>∭</mo></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_subscript(self):
         """iint_D should use msub (same as int)."""
         res = convert("iint_D")
-        assert "<mo>∬</mo>" in res
-        assert "<mi>D</mi>" in res
-        # Should produce msub
-        assert "<msub>" in res
+        expected = '<math xmlns="http://www.w3.org"><msub><mo>∬</mo><mi>D</mi></msub></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_sub_sup(self):
         """iint_a^b should use munderover (large operator)."""
         res = convert("iint_a^b")
-        assert "<mo>∬</mo>" in res
-        assert "<mi>a</mi>" in res
-        assert "<mi>b</mi>" in res
-        assert "<munderover>" in res
+        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∬</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_with_sub_sup(self):
         """iiint_a^b should use munderover (large operator)."""
         res = convert("iiint_a^b")
-        assert "<mo>∭</mo>" in res
-        assert "<munderover>" in res
+        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∭</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_in_expression(self):
         res = convert("iint x dx")
-        assert "<mo>∬</mo>" in res
-        assert "<mi>x</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∬</mo><mi>x</mi><mi>dx</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iiint_in_expression(self):
         res = convert("iiint f dV")
-        assert "<mo>∭</mo>" in res
-        assert "<mi>f</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>∭</mo><mi>f</mi><mi>dV</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── Regression guard ──────────────────────────────────────────────────────────
@@ -345,33 +370,37 @@ class TestRegressions:
     def test_bmatrix_unchanged(self):
         """[[a,b],[c,d]] (bmatrix) must still produce [ mtable ]."""
         res = convert("[[a,b],[c,d]]")
-        assert "<mo>[</mo>" in res
-        assert "<mo>]</mo>" in res
-        assert "<mtable>" in res
-        assert res.count("<mtr>") == 2
+        expected = (
+            '<math xmlns="http://www.w3.org">'
+            '<mrow><mo>[</mo><mtable>'
+            '<mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>'
+            '<mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>'
+            '</mtable><mo>]</mo></mrow>'
+            '</math>'
+        )
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_grouped_paren_unchanged(self):
         """(a + b) must still be a simple grouped expression."""
         res = convert("(a + b)")
-        assert "<mo>(</mo>" in res
-        assert "<mo>)</mo>" in res
-        assert "<mtable>" not in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_grouped_brace_unchanged(self):
         """{a} must still be a grouped expression, not a b_matrix."""
         res = convert("{a}")
-        assert "<mtable>" not in res
-        assert "<mi>a</mi>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>{</mo><mi>a</mi><mo>}</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_angle_bracket_unchanged(self):
         res = convert("(:x:)")
-        assert "<mo>⟨</mo>" in res
-        assert "<mo>⟩</mo>" in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_invisible_fence_unchanged(self):
         res = convert("{:x:}")
-        assert "<mi>x</mi>" in res
-        assert "<mo>{</mo>" not in res
+        expected = '<math xmlns="http://www.w3.org"><mrow><mi>x</mi></mrow></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
     def test_existing_operators_unchanged(self):
         """All previously tested operators must continue to work."""
@@ -384,13 +413,14 @@ class TestRegressions:
         ]
         for source, char in pairs:
             res = convert(source)
-            assert f"<mo>{char}</mo>" in res, f"Broken: '{source}'"
+            expected = f'<math xmlns="http://www.w3.org"><mrow><mi>a</mi><mo>{char}</mo><mi>b</mi></mrow></math>'
+            assert normalize_xml(res) == normalize_xml(expected)
 
     def test_int_sub_sup(self):
         """int_a^b should still use munderover."""
         res = convert("int_a^b")
-        assert "<munderover>" in res
-        assert "<mo>∫</mo>" in res
+        expected = '<math xmlns="http://www.w3.org"><munderover><mo>∫</mo><mi>a</mi><mi>b</mi></munderover></math>'
+        assert normalize_xml(res) == normalize_xml(expected)
 
 
 # ── LRU cache contract ────────────────────────────────────────────────────────
