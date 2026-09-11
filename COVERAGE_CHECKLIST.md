@@ -104,6 +104,13 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Omega | `\Omega` | `Omega` | ✅ (identifier) |
 | (all uppercase) | various | various | ✅ (in grammar) |
 
+### Greek Letter Variants
+| Feature | LaTeX | AsciiMath | Status |
+|---------|-------|-----------|--------|
+| varepsilon | `\varepsilon` | `varepsilon` | ✅ |
+| vartheta | `\vartheta` | `vartheta` | ✅ |
+| varphi | `\varphi` | `varphi` | ✅ |
+
 ### Special Symbols
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
@@ -136,6 +143,21 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Proportional | `\propto` | `prop` | ✅ |
 | Prime | `'` | `f'` (′, ″, ‴) | ✅ |
 
+### Ellipses
+| Feature | LaTeX | AsciiMath | Status |
+|---------|-------|-----------|--------|
+| Centered dots | `\cdots` | `cdots` | ✅ |
+| Vertical dots | `\vdots` | `vdots` | ✅ |
+| Diagonal dots | `\ddots` | `ddots` | ✅ |
+
+### Constants and Geometric Shapes
+| Feature | LaTeX | AsciiMath | Status |
+|---------|-------|-----------|--------|
+| Aleph | `\aleph` | `aleph` | ✅ |
+| Diamond | `\diamond` | `diamond` | ✅ |
+| Square | `\square` | `square` | ✅ |
+| Empty set (slash) | `\emptyset` | `O/` | ✅ |
+
 ### Arrows
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
@@ -154,7 +176,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 ### Set Theory
 | Feature | LaTeX | AsciiMath | Status |
 |---------|-------|-----------|--------|
-| Empty set | `\emptyset` or `\varnothing` | `emptyset` | ✅ |
+| Empty set | `\emptyset` or `\varnothing` | `emptyset` or `O/` | ✅ |
 | Element of | `\in` | `in` | ✅ |
 | Not element of | `\notin` | `!in` or `notin` | ✅ |
 | Contains | `\ni` | `ni` | ✅ |
@@ -165,6 +187,16 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 | Intersection | `\cap` | `nn` or `cap` | ✅ |
 | Union | `\cup` | `uu` or `cup` | ✅ |
 | Set difference | `\setminus` | `\\` | ✅ |
+
+### Number Sets (Blackboard Bold)
+| Feature | LaTeX | AsciiMath | Status |
+|---------|-------|-----------|--------|
+| Complex numbers | `\mathbb{C}` | `CC` | ✅ |
+| Natural numbers | `\mathbb{N}` | `NN` | ✅ |
+| Rational numbers | `\mathbb{Q}` | `QQ` | ✅ |
+| Real numbers | `\mathbb{R}` | `RR` | ✅ |
+| Integers | `\mathbb{Z}` | `ZZ` | ✅ |
+
 
 ### Logic
 | Feature | LaTeX | AsciiMath | Status |
@@ -253,6 +285,7 @@ This document maps latex2mathml features to their AsciiMath equivalents to guide
 19. ✅ Double-arrow aliases (`lArr`/`Leftarrow`, `rArr`/`Rightarrow`, `uArr`/`Uparrow`, `dArr`/`Downarrow`, `hArr`/`Leftrightarrow`)
 20. ✅ Multiple integrals (`iint` ∬, `iiint` ∭) with sub/sup limits
 21. ✅ Relational & binary operators (Tier 1.1: != ≠, ~= ≅, -< ≺, >- ≻, -<= ⪯, >-= ⪰, mlt ≪, mgt ≫, o+ ⊕, ox ⊗, o. ⊙, @ ∘, ^^ ∧, vv ∨, _|_ ⊥, TT ⊤, ** ∗, *** ⋆)
+22. ✅ Blackboard bold sets, constants, ellipses & Greek variants (Tier 1.2 & 1.3: CC ℂ, NN ℕ, QQ ℚ, RR ℝ, ZZ ℤ, cdots ⋯, vdots ⋮, ddots ⋱, aleph ℵ, diamond ◇, square □, O/ ∅, varepsilon ɛ, vartheta ϑ, varphi ϕ)
 
 ## Testing Strategy
 

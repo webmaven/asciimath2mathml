@@ -50,6 +50,7 @@ abs_val: BAR expr BAR
 atom: IDENTIFIER PRIME
      | NUMBER
      | OPERATOR
+     | EMPTYSET_SLASH
      | SET_DIFF
      | TEXT
      | IDENTIFIER
@@ -97,9 +98,11 @@ BINARY_OP: "frac" | "root" | "stackrel"
 // IDENTIFIER must NOT match UNARY_OP terms, new OPERATOR aliases, or reserved
 // keywords. The negative lookahead list is kept in sync with UNARY_OP, OPERATOR,
 // and the multi-char IDENTIFIER literals listed below.
-IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bb|cc|tt|fr|rm|sf|abs|norm|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|AA|EE|del|grad|in|notin|ni|sub|sup|sube|supe|nn|uu|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|prop|uarr|darr|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vv|TT)\b))[A-Za-z][A-Za-z0-9]*/
+IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bb|cc|tt|fr|rm|sf|abs|norm|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|xx|and|or|not|AA|EE|del|grad|in|notin|ni|sub|sup|sube|supe|nn|uu|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|prop|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vv|TT)\b))[A-Za-z][A-Za-z0-9]*/
            | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
            | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
+           | /varepsilon|vartheta|varphi/
+           | "CC" | "NN" | "QQ" | "RR" | "ZZ"
            | "sum" | "prod" | "int" | "oint" | "lim"
            | "iint" | "iiint"
            | "oo"
@@ -116,11 +119,16 @@ OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "-" | "="
         | "sub" | "sup" | "sube" | "supe"
         | "nn" | "uu" | "cap" | "cup"
         | "emptyset" | "prop"
-        | "uarr" | "darr" | "cdot"
+        | "uarr" | "darr" | "cdots" | "cdot"
+        | "vdots" | "ddots"
+        | "aleph" | "diamond" | "square"
         | "lArr" | "rArr" | "uArr" | "dArr" | "hArr"
         | "Leftarrow" | "Rightarrow" | "Uparrow" | "Downarrow" | "Leftrightarrow"
         | "mlt" | "mgt" | "o+" | "ox" | "o." | "@"
         | "^^" | "vv" | "_|_" | "TT"
+
+// Empty set slash: isolated named terminal with priority .2 to beat DIV "/" and IDENTIFIER "O"
+EMPTYSET_SLASH.2: "O/"
 
 // Set difference: isolated named terminal — embedding in OPERATOR corrupts
 // the combined regex. Handled separately in transformer atom().

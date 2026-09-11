@@ -571,8 +571,19 @@ class MathMLTransformer(Transformer):
                 "TT": "⊤",
                 "**": "∗",
                 "***": "⋆",
+                # Tier 1.2 ellipses, constants & geometric shapes
+                "cdots": "⋯",
+                "vdots": "⋮",
+                "ddots": "⋱",
+                "aleph": "ℵ",
+                "diamond": "◇",
+                "square": "□",
+                "O/": "∅",
             }
             el.text = symbol_map.get(op_text, op_text)
+        elif token.type == "EMPTYSET_SLASH":
+            el = ET.Element("mo")
+            el.text = "∅"
         elif token.type == "SET_DIFF":
             # Set difference operator (two backslashes): standalone named terminal
             el = ET.Element("mo")
@@ -607,7 +618,19 @@ class MathMLTransformer(Transformer):
                 el.text = "∭"
             else:
                 el = ET.Element("mi")
-                el.text = token_str
+                special_ident_map = {
+                    # Tier 1.2 Blackboard bold number sets
+                    "CC": "ℂ",
+                    "NN": "ℕ",
+                    "QQ": "ℚ",
+                    "RR": "ℝ",
+                    "ZZ": "ℤ",
+                    # Tier 1.3 Greek symbol variants
+                    "varepsilon": "ɛ",
+                    "vartheta": "ϑ",
+                    "varphi": "ϕ",
+                }
+                el.text = special_ident_map.get(token_str, token_str)
             # Map special identifier symbols to Unicode
             if el.text == "oo":
                 el.tag = "mo"
