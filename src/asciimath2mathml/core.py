@@ -1,5 +1,7 @@
 """Core compiler execution loop and Lark interface."""
 
+from __future__ import annotations
+
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from importlib.resources import files
