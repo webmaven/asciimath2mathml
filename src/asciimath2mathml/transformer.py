@@ -60,6 +60,10 @@ class MathMLTransformer(Transformer):
         row.extend(elements)
         return row
 
+    _UNDER_OPS: frozenset[str] = frozenset(
+        {"∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"}
+    )
+
     def sub(self, children):
         """Structural layout mapping for single subscripts."""
         # Filter out SUB token - children are [atom, SUB, atom]
@@ -72,7 +76,7 @@ class MathMLTransformer(Transformer):
         is_large_op = False
         if hasattr(base, "tag") and base.tag == "mo":
             op_text = base.text if base.text else ""
-            is_large_op = op_text in ["lim", "⋂", "⋃", "⋀", "⋁"]
+            is_large_op = op_text in self._UNDER_OPS
 
         if is_large_op:
             # Use munder for large operators and lim
@@ -110,7 +114,7 @@ class MathMLTransformer(Transformer):
         is_large_op = False
         if hasattr(base, "tag") and base.tag == "mo":
             op_text = base.text if base.text else ""
-            is_large_op = op_text in ["∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"]
+            is_large_op = op_text in self._UNDER_OPS
 
         if is_large_op:
             # Use munderover for large operators
@@ -296,67 +300,15 @@ class MathMLTransformer(Transformer):
 
     def matrix(self, children):
         """Transforms matrix notation into MathML mtable."""
-        # With keep_all_tokens=True the "[" and "]" bracket tokens are included;
-        # filter them out and take the first non-Token child (the matrix_rows result).
-        non_tokens = [c for c in children if not isinstance(c, Token)]
-        matrix_rows_node = non_tokens[0] if non_tokens else None
-
-        # Create wrapper mrow with brackets
-        wrapper = ET.Element("mrow")
-
-        # Left bracket
-        left_bracket = ET.SubElement(wrapper, "mo")
-        left_bracket.text = "["
-
-        # Create mtable
-        mtable = ET.SubElement(wrapper, "mtable")
-
-        # matrix_rows_node contains list of row elements
-        if matrix_rows_node is not None:
-            if hasattr(matrix_rows_node, "tag") and matrix_rows_node.tag == "mtr":
-                # Single row
-                mtable.append(matrix_rows_node)
-            elif isinstance(matrix_rows_node, list):
-                # Multiple rows
-                for row in matrix_rows_node:
-                    if hasattr(row, "tag"):
-                        mtable.append(row)
-
-        # Right bracket
-        right_bracket = ET.SubElement(wrapper, "mo")
-        right_bracket.text = "]"
-
-        return wrapper
+        return self._build_matrix(children, "[", "]")
 
     def matrix_rows(self, children):
-        """Collects matrix rows."""
-        # Filter to get only mtr elements
-        rows = [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
-        if len(rows) == 1:
-            return rows[0]
-        return rows
+        """Collects matrix rows into a list of mtr elements."""
+        return [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
 
     def matrix_row(self, children):
         """Transforms a single matrix row into mtr."""
-        mtr = ET.Element("mtr")
-
-        # Filter out bracket Tokens kept by keep_all_tokens=True
-        non_tokens = [c for c in children if not isinstance(c, Token)]
-        elements_node = non_tokens[0] if non_tokens else None
-
-        if elements_node is None:
-            return mtr
-        if isinstance(elements_node, list):
-            for elem in elements_node:
-                if hasattr(elem, "tag"):
-                    mtd = ET.SubElement(mtr, "mtd")
-                    mtd.append(elem)
-        elif hasattr(elements_node, "tag"):
-            # Single element
-            mtd = ET.SubElement(mtr, "mtd")
-            mtd.append(elements_node)
-
-        return mtr
+        return self._build_matrix_row(children)
 
     def matrix_elements(self, children):
         """Collects elements within a matrix row."""
@@ -374,9 +326,10 @@ class MathMLTransformer(Transformer):
             sqrt_node.append(operand)
             return sqrt_node
         elif str(op) == "text":
-            # Direct shift to semantic text rendering block
-            operand.tag = "mtext"
-            return operand
+            # Construct a fresh <mtext> without mutating child element tags in place
+            mtext = ET.Element("mtext")
+            mtext.text = "".join(operand.itertext())
+            return mtext
 
         # Absolute value, norm, floor, and ceil functional forms
         op_str = str(op)
