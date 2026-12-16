@@ -345,9 +345,9 @@ class TestMultiIntegrals:
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_subscript(self):
-        """iint_D should use msub (same as int)."""
+        """iint_D should use munder (consistent with large operators)."""
         res = convert("iint_D")
-        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∬</mo><mi>D</mi></msub></math>'
+        expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><munder><mo>∬</mo><mi>D</mi></munder></math>'
         assert normalize_xml(res) == normalize_xml(expected)
 
     def test_iint_with_sub_sup(self):

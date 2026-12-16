@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from functools import _CacheInfo, lru_cache
+from functools import lru_cache
 from importlib.resources import files
 from typing import Any, Literal, Protocol, cast
 
-from lark import Lark, ParseError
+from lark import Lark, UnexpectedInput
 
 from asciimath2mathml.exceptions import AsciiMathSyntaxError
 from asciimath2mathml.transformer import MathMLTransformer
@@ -70,20 +70,15 @@ def convert_to_element(
             style.append(result)
         else:
             math.append(result)
-    except (ParseError, Exception) as err:
+    except UnexpectedInput as err:
         if strict:
             line: int | None = getattr(err, "line", None)
             column: int | None = getattr(err, "column", None)
 
-            if isinstance(err, ParseError) and (
-                line is None or line < 1 or column is None or column < 1
-            ):
+            if line is None or line < 1 or column is None or column < 1:
                 raw_lines = asciimath_string.split("\n") if asciimath_string else [""]
                 line = max(1, len(raw_lines))
                 column = max(1, len(raw_lines[-1]) + 1)
-            elif line is not None and line < 1:
-                line = None
-                column = None
 
             token_str: str | None = None
             raw_token = getattr(err, "token", None)
@@ -150,12 +145,28 @@ def _convert_uncached(
 _cached_convert = lru_cache(maxsize=512)(_convert_uncached)
 
 
+class CacheInfo(Protocol):
+    """Public protocol matching functools._CacheInfo."""
+
+    @property
+    def hits(self) -> int: ...
+
+    @property
+    def misses(self) -> int: ...
+
+    @property
+    def maxsize(self) -> int | None: ...
+
+    @property
+    def currsize(self) -> int: ...
+
+
 def clear_cache() -> None:
     """Clear the convert() LRU cache."""
     _cached_convert.cache_clear()
 
 
-def get_cache_info() -> _CacheInfo:
+def get_cache_info() -> CacheInfo:
     """Return cache statistics (hits, misses, maxsize, currsize) for convert()."""
     return _cached_convert.cache_info()
 
@@ -180,7 +191,7 @@ class ConvertCallable(Protocol):
 
     def cache_clear(self) -> None: ...
 
-    def cache_info(self) -> _CacheInfo: ...
+    def cache_info(self) -> CacheInfo: ...
 
     @property
     def __wrapped__(self) -> Any: ...

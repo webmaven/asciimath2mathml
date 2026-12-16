@@ -156,21 +156,15 @@ def test_convert_to_element_strict_multiline_diagnostics():
     assert "line 2, col 1" in str(err)
 
 
-def test_convert_to_element_strict_generic_exception_diagnostics(
+def test_convert_to_element_strict_generic_exception_propagates(
     monkeypatch: pytest.MonkeyPatch,
 ):
     def mock_parse(self: object, text: str) -> object:
         raise RuntimeError("generic parser failure")
 
     monkeypatch.setattr("lark.Lark.parse", mock_parse)
-    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+    with pytest.raises(RuntimeError, match="generic parser failure"):
         convert_to_element("x", strict=True)
-    err = excinfo.value
-    assert err.line is None
-    assert err.column is None
-    assert err.token is None
-    assert err.details == "generic parser failure"
-    assert str(err) == "Invalid AsciiMath syntax: 'x'"
 
 
 def test_convert_to_element_non_strict_invalid_fallback():
