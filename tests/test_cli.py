@@ -205,7 +205,7 @@ def test_package_version_fallback_on_package_not_found(monkeypatch: pytest.Monke
     monkeypatch.setattr(importlib.metadata, "version", mock_version)
     reloaded = importlib.reload(asciimath2mathml)
     try:
-        assert reloaded.__version__ == "0.3.0b1.dev0"
+        assert reloaded.__version__ == "0.3.0b2.dev0"
     finally:
         monkeypatch.undo()
         importlib.reload(asciimath2mathml)

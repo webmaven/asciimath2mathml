@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "asciimath2mathml"
-version = "0.3.0b1"
+version = "0.3.0b2"
 description = "Convert AsciiMath strings to MathML markup"
 readme = "README.md"
 license = {text = "MIT"}

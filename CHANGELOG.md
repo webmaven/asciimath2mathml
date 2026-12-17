@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.3.0b2] - 2026-12-17
 
 ### Fixed
 
@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Replaced private `functools._CacheInfo` import with a public `CacheInfo` `Protocol` (`#5`).
 - Raised minimum supported Python version to `>=3.11` (dropping EOL Python 3.10) (`#5`).
+- Enforced Unix LF line endings across tracked files and added `bin/verify.ps1` contributor verification wrapper.
 
 ## [0.3.0b1] - 2026-09-11
 

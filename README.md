@@ -4,7 +4,7 @@ Convert AsciiMath strings to Presentation MathML markup with 100% specification 
 
 ## Overview
 
-`asciimath2mathml` is a zero-dependency Python library (3.10+) that compiles [AsciiMath](https://asciimath.org/) mathematical notation into semantically accurate Presentation MathML. It is designed as a direct peer to `latex2mathml`, providing fast, stateless in-memory conversion and browser-based WebAssembly execution via Pyodide.
+`asciimath2mathml` is a zero-dependency Python library (3.11+) that compiles [AsciiMath](https://asciimath.org/) mathematical notation into semantically accurate Presentation MathML. It is designed as a direct peer to `latex2mathml`, providing fast, stateless in-memory conversion and browser-based WebAssembly execution via Pyodide.
 
 ## Features
 
@@ -176,10 +176,10 @@ Converts an AsciiMath string to an `xml.etree.ElementTree.Element`.
 ```python
 import asciimath2mathml
 
-print(asciimath2mathml.__version__)  # e.g. "0.3.0b1"
+print(asciimath2mathml.__version__)  # e.g. "0.3.0b2"
 ```
 
-Resolved dynamically via `importlib.metadata`; falls back to `"0.3.0b1.dev0"` in uninstalled checkouts.
+Resolved dynamically via `importlib.metadata`; falls back to `"0.3.0b2.dev0"` in uninstalled checkouts.
 
 ## Development
 
