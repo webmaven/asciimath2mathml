@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 
 - **Documentation Portal (Golem Migration):** Added Golem documentation configuration (`[tool.golem]` in `pyproject.toml`), `docs/` portal, GitHub Pages deployment workflow (`.github/workflows/deploy-docs.yml`), and adopted the shared **Malachite** green/gold theme (`themes/malachite/`).
+- **Strict Typing & Coverage Gates:** Enabled `strict = true` under `[tool.mypy]` in `pyproject.toml`, added full static type annotations to `MathMLTransformer` in `src/asciimath2mathml/transformer.py`, and configured `[tool.coverage]` with `fail_under = 90`.
 
 ## [0.3.0b2] - 2026-12-17
 

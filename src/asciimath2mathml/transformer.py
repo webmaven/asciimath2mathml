@@ -1,27 +1,31 @@
 """ElementTree structural mapping logic for MathML generation."""
 
+from __future__ import annotations
+
 import xml.etree.ElementTree as ET
 
 from lark import Token, Transformer
 
+_Child = ET.Element | Token | str | list[ET.Element]
 
-class MathMLTransformer(Transformer):
+
+class MathMLTransformer(Transformer[Token, ET.Element]):
     """Stateless transformation specification for AsciiMath AST to ElementTree."""
 
-    def start(self, children):
+    def start(self, children: list[_Child]) -> ET.Element:
         """Pass the accumulated nodes upward natively."""
         # Filter out any non-Element children (shouldn't happen at top level)
-        elements = [c for c in children if hasattr(c, "tag")]
+        elements = [c for c in children if isinstance(c, ET.Element)]
         if len(elements) == 1:
             return elements[0]
         row = ET.Element("mrow")
         row.extend(elements)
         return row
 
-    def expr(self, children):
+    def expr(self, children: list[_Child]) -> ET.Element:
         """Handles horizontal sequencing and fraction boundaries."""
         # Filter to only Elements
-        elements = [c for c in children if hasattr(c, "tag")]
+        elements = [c for c in children if isinstance(c, ET.Element)]
 
         if len(elements) == 1:
             return elements[0]
@@ -40,9 +44,9 @@ class MathMLTransformer(Transformer):
         row.extend(elements)
         return row
 
-    def inter_expr(self, children):
+    def inter_expr(self, children: list[_Child]) -> ET.Element:
         """Pass through the single expression or handle subscript/superscript."""
-        elements = [c for c in children if hasattr(c, "tag")]
+        elements = [c for c in children if isinstance(c, ET.Element)]
         if len(elements) == 1:
             return elements[0]
         # For sub/sup combinations that got flattened, wrap in mrow
@@ -50,9 +54,9 @@ class MathMLTransformer(Transformer):
         row.extend(elements)
         return row
 
-    def simple_expr(self, children):
+    def simple_expr(self, children: list[_Child]) -> ET.Element:
         """Pass through single expressions."""
-        elements = [c for c in children if hasattr(c, "tag")]
+        elements = [c for c in children if isinstance(c, ET.Element)]
         if len(elements) == 1:
             return elements[0]
         # Multiple elements - wrap in mrow
@@ -64,17 +68,15 @@ class MathMLTransformer(Transformer):
         {"∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"}
     )
 
-    def sub(self, children):
+    def sub(self, children: list[_Child]) -> ET.Element:
         """Structural layout mapping for single subscripts."""
         # Filter out SUB token - children are [atom, SUB, atom]
-        atoms = [
-            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
-        ]
+        atoms = [c for c in children if isinstance(c, ET.Element)]
 
         # Check if base is a large operator or lim (uses munder for subscript)
         base = atoms[0]
         is_large_op = False
-        if hasattr(base, "tag") and base.tag == "mo":
+        if base.tag == "mo":
             op_text = base.text if base.text else ""
             is_large_op = op_text in self._UNDER_OPS
 
@@ -91,28 +93,24 @@ class MathMLTransformer(Transformer):
 
         return sub_node
 
-    def sup(self, children):
+    def sup(self, children: list[_Child]) -> ET.Element:
         """Structural layout mapping for single superscripts."""
         # Filter out SUP token - children are [atom, SUP, atom]
-        atoms = [
-            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
-        ]
+        atoms = [c for c in children if isinstance(c, ET.Element)]
         sup_node = ET.Element("msup")
         sup_node.append(atoms[0])  # Base element
         sup_node.append(atoms[1])  # Exponent value
         return sup_node
 
-    def sub_sup(self, children):
+    def sub_sup(self, children: list[_Child]) -> ET.Element:
         """Structural layout mapping for combined dual scripts."""
         # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
-        atoms = [
-            c for c in children if not isinstance(c, Token) or (c.type != "SUB" and c.type != "SUP")
-        ]
+        atoms = [c for c in children if isinstance(c, ET.Element)]
 
         # Check if base is a large operator (sum, prod, int, oint, lim, iint, iiint, big operators)
         base = atoms[0]
         is_large_op = False
-        if hasattr(base, "tag") and base.tag == "mo":
+        if base.tag == "mo":
             op_text = base.text if base.text else ""
             is_large_op = op_text in self._UNDER_OPS
 
@@ -131,7 +129,7 @@ class MathMLTransformer(Transformer):
 
         return subsup_node
 
-    def grouped(self, children):
+    def grouped(self, children: list[_Child]) -> ET.Element:
         """Wraps enclosed expressions securely within brackets.
 
         children layout after transformation:
@@ -142,7 +140,7 @@ class MathMLTransformer(Transformer):
 
         # Separate bracket strings from the inner ET.Element
         bracket_strings = [c for c in children if isinstance(c, str)]
-        inner_expr = next((c for c in children if hasattr(c, "tag")), None)
+        inner_expr = next((c for c in children if isinstance(c, ET.Element)), None)
 
         left_b = bracket_strings[0] if bracket_strings else "("
         right_b = bracket_strings[1] if len(bracket_strings) > 1 else ")"
@@ -174,34 +172,34 @@ class MathMLTransformer(Transformer):
 
         return row
 
-    def left_bracket(self, children):
+    def left_bracket(self, children: list[_Child]) -> str:
         """Return the matched left-bracket string for use by grouped()."""
         return str(children[0])
 
-    def right_bracket(self, children):
+    def right_bracket(self, children: list[_Child]) -> str:
         """Return the matched right-bracket string for use by grouped()."""
         return str(children[0])
 
     # ── Symmetric fences ─────────────────────────────────────────────────────
 
-    def abs_val(self, children):
+    def abs_val(self, children: list[_Child]) -> ET.Element:
         """Maps |expr| to <mrow><mo>|</mo>...<mo>|</mo></mrow>."""
         mrow = ET.Element("mrow")
         bar_l = ET.SubElement(mrow, "mo")
         bar_l.text = "|"
-        inner = next((c for c in children if hasattr(c, "tag")), None)
+        inner = next((c for c in children if isinstance(c, ET.Element)), None)
         if inner is not None:
             mrow.append(inner)
         bar_r = ET.SubElement(mrow, "mo")
         bar_r.text = "|"
         return mrow
 
-    def norm(self, children):
+    def norm(self, children: list[_Child]) -> ET.Element:
         """Maps ||expr|| to <mrow><mo>∥</mo>...<mo>∥</mo></mrow>."""
         mrow = ET.Element("mrow")
         norm_l = ET.SubElement(mrow, "mo")
         norm_l.text = "∥"
-        inner = next((c for c in children if hasattr(c, "tag")), None)
+        inner = next((c for c in children if isinstance(c, ET.Element)), None)
         if inner is not None:
             mrow.append(inner)
         norm_r = ET.SubElement(mrow, "mo")
@@ -210,7 +208,9 @@ class MathMLTransformer(Transformer):
 
     # ── Matrix variant helpers ────────────────────────────────────────────────
 
-    def _build_matrix(self, children, left_fence: str, right_fence: str):
+    def _build_matrix(
+        self, children: list[_Child], left_fence: str, right_fence: str
+    ) -> ET.Element:
         """Shared helper: assemble <mrow> fence + <mtable> + fence."""
         # The rows result (mtr or list[mtr]) is the first non-Token child
         non_tokens = [c for c in children if not isinstance(c, Token)]
@@ -223,11 +223,11 @@ class MathMLTransformer(Transformer):
         mtable = ET.SubElement(wrapper, "mtable")
 
         if rows_result is not None:
-            if hasattr(rows_result, "tag") and rows_result.tag == "mtr":
+            if isinstance(rows_result, ET.Element) and rows_result.tag == "mtr":
                 mtable.append(rows_result)
             elif isinstance(rows_result, list):
                 for row in rows_result:
-                    if hasattr(row, "tag"):
+                    if isinstance(row, ET.Element):
                         mtable.append(row)
 
         right_mo = ET.SubElement(wrapper, "mo")
@@ -235,7 +235,7 @@ class MathMLTransformer(Transformer):
 
         return wrapper
 
-    def _build_matrix_row(self, children):
+    def _build_matrix_row(self, children: list[_Child]) -> ET.Element:
         """Shared helper: build an <mtr> element from row children."""
         mtr = ET.Element("mtr")
         non_tokens = [c for c in children if not isinstance(c, Token)]
@@ -245,10 +245,10 @@ class MathMLTransformer(Transformer):
             return mtr
         if isinstance(elements_node, list):
             for elem in elements_node:
-                if hasattr(elem, "tag"):
+                if isinstance(elem, ET.Element):
                     mtd = ET.SubElement(mtr, "mtd")
                     mtd.append(elem)
-        elif hasattr(elements_node, "tag"):
+        elif isinstance(elements_node, ET.Element):
             mtd = ET.SubElement(mtr, "mtd")
             mtd.append(elements_node)
 
@@ -256,71 +256,72 @@ class MathMLTransformer(Transformer):
 
     # ── pmatrix – ((a,b),(c,d)) ───────────────────────────────────────────────
 
-    def pmatrix(self, children):
+    def pmatrix(self, children: list[_Child]) -> ET.Element:
         """Transforms ((a,b),(c,d)) into a parenthesized MathML mtable."""
         return self._build_matrix(children, "(", ")")
 
-    def pmatrix_rows(self, children):
+    def pmatrix_rows(self, children: list[_Child]) -> list[ET.Element]:
         """Collects pmatrix rows into a list of mtr elements."""
-        return [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
+        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
 
-    def pmatrix_row(self, children):
+    def pmatrix_row(self, children: list[_Child]) -> ET.Element:
         """Transforms a single pmatrix row ((...)) into mtr."""
         return self._build_matrix_row(children)
 
     # ── b_matrix – {{a,b},{c,d}} ──────────────────────────────────────────────
 
-    def b_matrix(self, children):
+    def b_matrix(self, children: list[_Child]) -> ET.Element:
         """Transforms {{a,b},{c,d}} into a brace-fenced MathML mtable."""
         return self._build_matrix(children, "{", "}")
 
-    def b_matrix_rows(self, children):
+    def b_matrix_rows(self, children: list[_Child]) -> list[ET.Element]:
         """Collects b_matrix rows into a list of mtr elements."""
-        return [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
+        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
 
-    def b_matrix_row(self, children):
+    def b_matrix_row(self, children: list[_Child]) -> ET.Element:
         """Transforms a single b_matrix row ({...}) into mtr."""
         return self._build_matrix_row(children)
 
     # ── vmatrix – |[a,b],[c,d]|  or  |(a,b),(c,d)| ──────────────────────────
 
-    def vmatrix(self, children):
+    def vmatrix(self, children: list[_Child]) -> ET.Element:
         """Transforms |rows| into a bar-fenced MathML mtable."""
         return self._build_matrix(children, "|", "|")
 
-    def vmatrix_rows(self, children):
+    def vmatrix_rows(self, children: list[_Child]) -> list[ET.Element]:
         """Collects vmatrix rows into a list of mtr elements."""
-        return [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
+        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
 
-    def vmatrix_row(self, children):
+    def vmatrix_row(self, children: list[_Child]) -> ET.Element:
         """Transforms a single vmatrix row ([...] or (...)) into mtr."""
         return self._build_matrix_row(children)
 
     # ── Existing matrix (bmatrix: [[a,b],[c,d]]) ─────────────────────────────
 
-    def matrix(self, children):
+    def matrix(self, children: list[_Child]) -> ET.Element:
         """Transforms matrix notation into MathML mtable."""
         return self._build_matrix(children, "[", "]")
 
-    def matrix_rows(self, children):
+    def matrix_rows(self, children: list[_Child]) -> list[ET.Element]:
         """Collects matrix rows into a list of mtr elements."""
-        return [c for c in children if hasattr(c, "tag") and c.tag == "mtr"]
+        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
 
-    def matrix_row(self, children):
+    def matrix_row(self, children: list[_Child]) -> ET.Element:
         """Transforms a single matrix row into mtr."""
         return self._build_matrix_row(children)
 
-    def matrix_elements(self, children):
+    def matrix_elements(self, children: list[_Child]) -> ET.Element | list[ET.Element]:
         """Collects elements within a matrix row."""
         # Filter to Elements only
-        elements = [c for c in children if hasattr(c, "tag")]
+        elements = [c for c in children if isinstance(c, ET.Element)]
         if len(elements) == 1:
             return elements[0]
         return elements
 
-    def unary(self, children):
+    def unary(self, children: list[_Child]) -> ET.Element:
         """Maps operations like square roots natively."""
         op, operand = children
+        assert isinstance(operand, ET.Element)
         if str(op) == "sqrt":
             sqrt_node = ET.Element("msqrt")
             sqrt_node.append(operand)
@@ -443,9 +444,9 @@ class MathMLTransformer(Transformer):
         row.append(operand)
         return row
 
-    def _extract_color(self, node) -> str:
+    def _extract_color(self, node: _Child) -> str:
         """Extract color value string from operand node."""
-        if hasattr(node, "tag"):
+        if isinstance(node, ET.Element):
             if node.tag in ("mi", "mtext") and node.text:
                 return str(node.text).strip("\"' ")
             for elem in node.iter():
@@ -461,56 +462,59 @@ class MathMLTransformer(Transformer):
                 return "".join(texts).strip("\"' ")
         return str(node).strip("\"' ")
 
-    def binary(self, children):
+    def binary(self, children: list[_Child]) -> ET.Element:
         """Handles binary operations like frac and root."""
-        op = str(children[0])
+        op_token, left, right = children
+        assert isinstance(left, ET.Element)
+        assert isinstance(right, ET.Element)
+        op = str(op_token)
 
         if op == "frac":
             frac = ET.Element("mfrac")
-            frac.append(children[1])
-            frac.append(children[2])
+            frac.append(left)
+            frac.append(right)
             return frac
         elif op == "root":
             root = ET.Element("mroot")
-            root.append(children[1])  # radicand
-            root.append(children[2])  # index
+            root.append(left)  # radicand
+            root.append(right)  # index
             return root
         elif op == "stackrel":
             mrow = ET.Element("mrow")
-            mrow.append(children[1])
-            mrow.append(children[2])
+            mrow.append(left)
+            mrow.append(right)
             return mrow
         elif op == "overset":
             # overset(top)(base) -> <mover><base><top></mover>
             mover = ET.Element("mover")
-            mover.append(children[2])  # base
-            mover.append(children[1])  # top
+            mover.append(right)  # base
+            mover.append(left)  # top
             return mover
         elif op == "underset":
             # underset(bottom)(base) -> <munder><base><bottom></munder>
             munder = ET.Element("munder")
-            munder.append(children[2])  # base
-            munder.append(children[1])  # bottom
+            munder.append(right)  # base
+            munder.append(left)  # bottom
             return munder
         elif op == "color":
             # color(color_name)(expr) -> <mstyle mathcolor="color_name"><expr></mstyle>
-            color_val = self._extract_color(children[1])
+            color_val = self._extract_color(left)
             mstyle = ET.Element("mstyle", mathcolor=color_val)
-            mstyle.append(children[2])
+            mstyle.append(right)
             return mstyle
 
         # Fallback
         row = ET.Element("mrow")
         op_node = ET.SubElement(row, "mo")
         op_node.text = op
-        row.append(children[1])
-        row.append(children[2])
+        row.append(left)
+        row.append(right)
         return row
 
-    def atom(self, children):
+    def atom(self, children: list[_Child]) -> ET.Element:
         """Terminal token conversions mapping dictionary."""
         # Handle IDENTIFIER followed by PRIME (f', f'', etc.)
-        if len(children) == 2 and children[1].type == "PRIME":
+        if len(children) == 2 and isinstance(children[1], Token) and children[1].type == "PRIME":
             base = children[0]
             prime = children[1]
             prime_text = str(prime)
@@ -529,6 +533,7 @@ class MathMLTransformer(Transformer):
             return msup
 
         token = children[0]
+        assert isinstance(token, Token)
 
         if token.type == "NUMBER":
             el = ET.Element("mn")

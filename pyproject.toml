@@ -59,10 +59,15 @@ line-ending = "lf"
 
 [tool.mypy]
 python_version = "3.11"
-warn_return_any = true
+strict = true
 warn_unused_configs = true
-disallow_untyped_defs = false
-check_untyped_defs = true
+
+[tool.coverage.run]
+source = ["src/asciimath2mathml"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
 
 [tool.golem.site]
 title = "AsciiMath2MathML Documentation"
