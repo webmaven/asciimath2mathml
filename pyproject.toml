@@ -96,3 +96,7 @@ home_title = "Home"
 packages = ["asciimath2mathml"]
 output_dir = "api"
 max_resolve_depth = 0
+
+[tool.golem.api.intersphinx]
+python = ["https://docs.python.org/3/objects.inv", ""]
+lark = ["https://lark-parser.readthedocs.io/en/latest/objects.inv", ""]
