@@ -1,0 +1,24 @@
+= AsciiMath2MathML Documentation
+:toc: left
+:idprefix:
+:idseparator: -
+
+Welcome to the official documentation for **link:https://github.com/webmaven/asciimath2mathml[AsciiMath2MathML]** — a pure-Python library and CLI that converts AsciiMath expressions into standards-compliant MathML markup.
+
+== Overview
+
+AsciiMath2MathML parses AsciiMath notation using a Lark grammar and emits clean MathML (`<math>`) elements or XML strings, supporting Greek letters, relational and binary operators, accents, matrices, piecewise functions, and large operators.
+
+== Quick Start
+
+[source,python]
+----
+from asciimath2mathml import convert
+
+mathml = convert("sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6")
+print(mathml)
+----
+
+== Documentation Sections
+
+* xref:api/index.adoc[API Reference] — Generated module and function reference for `asciimath2mathml`.
