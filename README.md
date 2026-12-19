@@ -185,8 +185,12 @@ Resolved dynamically via `importlib.metadata`; falls back to `"0.3.0b2.dev0"` in
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,docs]"
 pytest tests/ -v --cov=asciimath2mathml
+ruff check src/ tests/
+ruff format --check src/ tests/
+mypy src/
+golem build
 ```
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for contribution guidelines and [`SYMBOL_REFERENCE.md`](./SYMBOL_REFERENCE.md) for the full symbol inventory.

@@ -49,7 +49,7 @@ This specification defines the functional boundary, interface contracts, and com
 ## 1.1 Inclusions
 
 * Compilation of AsciiMath tokens directly into presentational MathML Core elements.
-* Explicit support for programmatic toggle switches configuring inline versus display_block markup wrappers.
+* Explicit support for programmatic toggle switches configuring inline versus block (`display="block"`) markup wrappers.
 * Execution safety in isolated virtual contexts, guaranteeing compilation capability within Pyodide WebAssembly runtimes. [2]
 
 ## 1.2 Exclusions
@@ -59,15 +59,26 @@ This specification defines the functional boundary, interface contracts, and com
 
 ------------------------------
 ## 2. API Architecture Specification
-The library must publish exactly one user-facing interface component. It must be stateless and free of object instantiation patterns.
+The library exposes stateless functional entrypoints free of object instantiation patterns:
 
-def convert(asciimath_string: str, display_block: bool = False) -> str:
-    """Compiles an AsciiMath string into a valid presentation MathML string.
+def convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> MathMLResult:
+    """Compiles an AsciiMath string into a valid MathMLResult (str subclass).
 
     :param asciimath_string: Raw mathematical character sequence.
-    :param display_block: True embeds an mstyle layout element set to true.
-    :return: A serialized XHTML string declaring the target MathML namespace.
+    :param display: "inline" (default) or "block" (embeds <mstyle displaystyle="true">).
+    :return: A MathMLResult string declaring the target MathML namespace.
     """
+
+def convert_to_element(
+    asciimath_string: str,
+    *,
+    display: Literal["inline", "block"] = "inline",
+    parent: ET.Element | None = None,
+    strict: bool = False,
+    indent: int | None = None,
+    xmlns: str | None = "http://www.w3.org/1998/Math/MathML",
+) -> ET.Element:
+    """Compiles an AsciiMath string into an ET.Element, raising AsciiMathSyntaxError when strict=True."""
 
 ## 2.1 Transformer Element Mapping Dictionary
 The abstract syntax tree (AST) traversal pass converts tokens natively into standard layout nodes utilizing Python's internal standard library xml.etree.ElementTree elements:
@@ -93,14 +104,16 @@ convert("a^2 + b^2")
 
 ## 3.2 Block Formula Target Execution
 
-convert("a/b", display_block=True)
+convert("a/b", display="block")
 
-<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mfrac><mi>a</mi><b/></mfrac></mstyle></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mfrac><mi>a</mi><mi>b</mi></mfrac></mstyle></math>
 
-## 3.3 Defensive Fallback Protocol
-If any runtime exceptions surface during parsing or tree evaluation passes, the compiler must intercept the error loop, escape the original text, and fall back to:
+## 3.3 Defensive Fallback Protocol & Strict Mode
+By default (`strict=False`), if parsing fails, the compiler intercepts `UnexpectedInput`, escapes the original text, and falls back to:
 
 <math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>[Escaped Raw Input Text String]</mtext></math>
+
+When `convert_to_element(..., strict=True)` is used, `UnexpectedInput` raises `AsciiMathSyntaxError` (subclass of `AsciiMathError`) carrying `.line`, `.column`, `.token`, and `.details`.
 
 ------------------------------
 ## Part 3: The Performance-Test Suite Specification
@@ -121,7 +134,10 @@ PROFILES = {
 
 ## 3. Execution Driver Script Prototype
 
-import timeitimport cProfileimport pstatsfrom typing import Dict
+import timeit
+import cProfile
+import pstats
+from typing import Dict
 def run_performance_suite(iterations: int = 10000) -> Dict[str, float]:
     results = {}
     print(f"Initializing Engine Performance Verification Loop ({iterations} iterations per string)...")
@@ -160,7 +176,8 @@ def profile_hot_paths():
 ## Part 4: The Transformer Code Specification
 This section provides the concrete executable mapping logic for the MathMLTransformer class. It maps the Earley parse tree nodes cleanly to functional xml.etree.ElementTree structural components.
 
-import xml.etree.ElementTree as ETfrom lark import Transformer, Token
+import xml.etree.ElementTree as ET
+from lark import Transformer, Token
 class MathMLTransformer(Transformer):
     """Stateless transformation specification for AsciiMath AST to ElementTree."""
 
@@ -273,7 +290,8 @@ class MathMLTransformer(Transformer):
 ## Part 5: The Test Assertion Specification
 The suite uses standard Python assertions to mirror the layout of structural components, making it easy to run inside Pyodide web environments without needing heavy testing wrappers.
 
-import xml.etree.ElementTree as ETfrom asciimath2mathml import convert
+import xml.etree.ElementTree as ET
+from asciimath2mathml import convert
 def normalize_xml(xml_str: str) -> str:
     """Removes semantic whitespace spacing to ensure stable string comparisons."""
     try:
@@ -318,7 +336,7 @@ def test_unary_radical_roots():
     assert normalize_xml(res) == normalize_xml(expected)
 def test_display_block_wrapping():
     # Style flags for independent blocks
-    res = convert("x", display_block=True)
+    res = convert("x", display="block")
     expected = (
         '<math xmlns="http://www.w3.org/1998/Math/MathML">'
         '<mstyle displaystyle="true"><mi>x</mi></mstyle>'
@@ -329,7 +347,7 @@ def test_defensive_fallback_protocol():
     # Fallback output for malformed strings
     res = convert("x + [broken syntax")
     assert '<mtext>' in res
-    assert 'xmlns="http://w3.org"' in res
+    assert 'xmlns="http://www.w3.org/1998/Math/MathML"' in res
 
 ------------------------------
 ## Part 6: Project Directory Layout
@@ -342,9 +360,13 @@ asciimath2mathml/
 ├── pyproject.toml                 # Declarative build system specification (PEP 517/621)
 ├── src/
 │   └── asciimath2mathml/
-│       ├── __init__.py            # Exposes core functional 'convert' interface
-│       ├── core.py                # Main compiler execution loop & Lark interface
+│       ├── __init__.py            # Public API exports
+│       ├── __main__.py            # python -m asciimath2mathml entrypoint
+│       ├── cli.py                 # CLI (asciimath2mathml / a2m)
+│       ├── core.py                # Main compiler execution loop, cache control & Lark interface
+│       ├── exceptions.py          # AsciiMathError, AsciiMathSyntaxError
 │       ├── grammar.lark           # Independent context-free grammar strings
+│       ├── py.typed               # PEP 561 typing marker
 │       └── transformer.py         # ElementTree structural mapping logic
 └── tests/
     ├── __init__.py
@@ -369,7 +391,7 @@ The template passes the node properties natively over to the Python compilation 
      tal:attributes="class python: 'stemblock' if is_block else 'stem-inline'">
 
     <div class="math-content"
-         tal:content="structure: python: render_math(node.content, display_block=is_block)">
+         tal:content="structure: python: render_math(node.content, display='block' if is_block else 'inline')">
         <!-- Fallback textual representation generated if rendering loops fail -->
         <code tal:content="node.content">x^2</code>
     </div>
@@ -380,8 +402,14 @@ The template passes the node properties natively over to the Python compilation 
 Inside your top-level compilation entry points, map the node tree traversal visitor to forward the asciimath2mathml converter function directly inside the local Chameleon keyword namespace argument parameters.
 This ensures that the template expressions stay completely declarative, keeping the rendering logic decoupled:
 
-# src/asciidoctype/renderer.pyimport osfrom chameleon import PageTemplateLoaderfrom asciimath2mathml import convert as asciimath_convert
-# Initialize template lookup spacesTEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")templates = PageTemplateLoader(TEMPLATE_DIR, suffix=".pt")
+# src/asciidoctype/renderer.py
+import os
+from chameleon import PageTemplateLoader
+from asciimath2mathml import convert as asciimath_convert
+
+# Initialize template lookup spaces
+TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")
+templates = PageTemplateLoader(TEMPLATE_DIR, suffix=".pt")
 def render_node(node) -> str:
     """Recursively walks the AsciiDoc ASG and binds structural properties."""
 
@@ -395,7 +423,7 @@ def render_node(node) -> str:
         elif flavor == "latexmath":
             # Direct peer signature match configuration
             from latex2mathml.converter import convert as latex_convert
-            math_renderer = lambda text, display_block=False: latex_convert(text)
+            math_renderer = lambda text, display="inline": latex_convert(text)
         else:
             # Safe plain-text identity mapping handler if unknown flavors are passed
             math_renderer = lambda text, **kw: f"<math><mtext>{text}</mtext></math>"
@@ -413,7 +441,7 @@ def render_node(node) -> str:
 ------------------------------
 ## Why This Hook Architecture is Ideal
 
-* Automatic Block-Level Detection: The renderer reads node.node_name directly to automatically toggle the display_block=True/False parameters. This allows block-level formulas to accurately render centered elements via <mstyle displaystyle="true"> while keeping inline symbols clean and compact.
+* Automatic Block-Level Detection: The renderer reads node.node_name directly to automatically toggle the display="block"/"inline" parameters. This allows block-level formulas to accurately render centered elements via <mstyle displaystyle="true"> while keeping inline symbols clean and compact.
 * Symmetric Dependency Lifecycle: Both asciimath2mathml and latex2mathml are called via matching, stateless signatures.
 * Safe Pyodide Porting: Because Chameleon simply evaluates a dictionary of pure functional strings, this entire loop converts layout blocks dynamically in-browser with zero filesystem dependencies.
 

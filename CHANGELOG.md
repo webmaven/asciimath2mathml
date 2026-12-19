@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Documentation Portal (Golem Migration):** Added Golem documentation configuration (`[tool.golem]` in `pyproject.toml`), `docs/` portal, GitHub Pages deployment workflow (`.github/workflows/deploy-docs.yml`), and adopted the shared **Malachite** green/gold theme (`themes/malachite/`).
 - **Strict Typing & Coverage Gates:** Enabled `strict = true` under `[tool.mypy]` in `pyproject.toml`, added full static type annotations to `MathMLTransformer` in `src/asciimath2mathml/transformer.py`, and configured `[tool.coverage]` with `fail_under = 90`.
+- **Tooling Python Target Alignment:** Set Ruff `target-version = "py311"` and Mypy `python_version = "3.11"` in `pyproject.toml` to match `requires-python = ">=3.11"`.
 
 ## [0.3.0b2] - 2026-12-17
 
@@ -25,18 +26,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Replaced private `functools._CacheInfo` import with a public `CacheInfo` `Protocol` (`#5`).
 - Raised minimum supported Python version to `>=3.11` (dropping EOL Python 3.10) (`#5`).
 - Enforced Unix LF line endings across tracked files and added `bin/verify.ps1` contributor verification wrapper.
-
-### Fixed
-
-- Narrowed `convert_to_element()` exception handling from `except (ParseError, Exception)` to `except UnexpectedInput` so internal non-parse exceptions propagate instead of being swallowed or mislabeled as `AsciiMathSyntaxError` (`#5`).
-- Unified large-operator subscript handling (`_UNDER_OPS`) across `sub` and `sub_sup` so `sum_i`, `prod_i`, `int_0`, `oint_C`, `iint_D`, and `iiint_V` consistently emit `<munder>` (`#5`).
-- Fixed `text(...)` unary transformation to construct a fresh `<mtext>` element instead of mutating compound child element tags in place (`#5`).
-- Deduplicated `matrix` / `matrix_rows` / `matrix_row` onto `_build_matrix` and `_build_matrix_row` (`#5`).
-
-### Changed
-
-- Replaced private `functools._CacheInfo` import with a public `CacheInfo` `Protocol` (`#5`).
-- Raised minimum supported Python version to `>=3.11` (dropping EOL Python 3.10) (`#5`).
 
 ## [0.3.0b1] - 2026-09-11
 

@@ -11,12 +11,83 @@ AsciiMath2MathML parses AsciiMath notation using a Lark grammar and emits clean 
 
 == Quick Start
 
+`convert()` compiles an AsciiMath expression into a `MathMLResult` (a `str` subclass that renders automatically in Jupyter/IPython notebooks via `_repr_html_()` and `_repr_mimebundle_()`):
+
 [source,python]
 ----
-from asciimath2mathml import convert
+from asciimath2mathml import MathMLResult, convert
 
 mathml = convert("sum_(i=1)^n i^2 = (n(n+1)(2n+1))/6")
+assert isinstance(mathml, MathMLResult)
+assert isinstance(mathml, str)
 print(mathml)
+
+# Block display wraps output in <mstyle displaystyle="true">
+block_mathml = convert("x^2 + y^2 = z^2", display="block")
+assert 'displaystyle="true"' in block_mathml
+----
+
+== ElementTree API
+
+Use `convert_to_element()` when working directly with `xml.etree.ElementTree.Element` trees, custom indentation, parent attachment, or namespace control:
+
+[source,python]
+----
+import xml.etree.ElementTree as ET
+from asciimath2mathml import convert_to_element
+
+body = ET.Element("body")
+elem = convert_to_element("sqrt(x^2 + 1)", display="inline", parent=body, indent=2)
+assert elem.tag.endswith("math")
+assert len(body) == 1
+
+no_ns = convert_to_element("x^2", xmlns=None)
+assert "xmlns" not in no_ns.attrib
+----
+
+== Error Handling (`AsciiMathError` / `AsciiMathSyntaxError`)
+
+By default (`strict=False`), unparseable input falls back to `<mtext>` instead of raising. Pass `strict=True` to `convert_to_element()` to raise `AsciiMathSyntaxError` (subclass of `AsciiMathError`) with `.line`, `.column`, `.token`, and `.details`:
+
+[source,python]
+----
+from asciimath2mathml import AsciiMathError, AsciiMathSyntaxError, convert_to_element
+
+try:
+    convert_to_element("x +\n)", strict=True)
+except AsciiMathSyntaxError as err:
+    assert isinstance(err, AsciiMathError)
+    assert err.line == 2
+    assert err.column == 1
+----
+
+== Cache Control
+
+`convert()` memoizes up to 512 `(asciimath_string, display)` pairs by default. Inspect, flush, or resize the LRU cache at runtime:
+
+[source,python]
+----
+from asciimath2mathml import clear_cache, configure_cache, get_cache_info
+
+clear_cache()
+configure_cache(1024)
+info = get_cache_info()
+assert info.maxsize == 1024
+configure_cache(512)
+----
+
+== Command-Line Interface
+
+Install `asciimath2mathml` to use the `asciimath2mathml` command, its short alias `a2m`, or `python -m asciimath2mathml`:
+
+[source,bash]
+----
+asciimath2mathml "x^2 + y^2 = z^2"         # inline MathML to stdout
+a2m -b -p "sum_(i=1)^n i^2"              # block display, pretty-printed
+a2m -f formula.txt -o out.xml            # read from file, write to file
+echo "sqrt(a^2 + b^2)" | a2m --no-xmlns  # piped stdin without xmlns
+a2m -s "x^"                              # strict mode (exits 1 on error)
+python -m asciimath2mathml -v            # show installed version
 ----
 
 == Documentation Sections

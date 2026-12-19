@@ -10,7 +10,7 @@ Optimized explicitly for fast, stateless, in-memory execution, it functions as t
 ------------------------------
 ## 3. Scope & Target Environment## Supported Runtime Targets
 
-* Standard Python: Compliance across Python versions $\ge$ 3.8.
+* Standard Python: Compliance across Python versions $\ge$ 3.11.
 * WebAssembly (Pyodide): 100% verification across micropip installations, executing purely in-browser without calling compiled C/Rust extensions.
 
 ## Compliance Profiles
@@ -34,14 +34,28 @@ The compiler must parse raw token payloads directly into xml.etree.ElementTree.E
 
 ------------------------------
 ## 5. Explicit API Requirements (Functional Contract)
-The library public interface must reject stateful class-instantiation parameters, exposing a stateless signature format:
+The library public interface exposes stateless functional entrypoints:
 
-def convert(asciimath_string: str, display_block: bool = False, **kwargs) -> str:
+def convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> MathMLResult:
     """Compiles an AsciiMath string into valid presentational MathML markup.
 
     :param asciimath_string: Raw text formula notation input string.
-    :param display_block: True enables paragraph block centering via <mstyle displaystyle="true">.
-    :return: Validated XML/XHTML string complete with proper MathML namespace declarations.
+    :param display: Display mode, "inline" (default) or "block" (<mstyle displaystyle="true">).
+    :return: MathMLResult (str subclass) with MathML namespace and Jupyter rich-display hooks.
+    """
+
+def convert_to_element(
+    asciimath_string: str,
+    *,
+    display: Literal["inline", "block"] = "inline",
+    parent: ET.Element | None = None,
+    strict: bool = False,
+    indent: int | None = None,
+    xmlns: str | None = "http://www.w3.org/1998/Math/MathML",
+) -> ET.Element:
+    """Compiles an AsciiMath string into an xml.etree.ElementTree.Element.
+
+    When strict=True, raises AsciiMathSyntaxError on unparseable input.
     """
 
 ## Expected Architectural Behavior Specifications## Standard Inline Evaluation
@@ -54,7 +68,7 @@ Output Standard (XHTML compliant string):
 
 ## Block-Level Evaluation
 
-convert("x^2", display_block=True)
+convert("x^2", display="block")
 
 Output Standard:
 
@@ -79,9 +93,9 @@ The engine must safely parse mixed sequences containing both subscripts (_) and 
 * Input Example: x_1^2
 
 ------------------------------
-## 7. Graceful Degradation Strategy (Defensive Fallback)
-If the string processor hits unexpected edge-case strings, malformed syntax tokens, or internal structural parsing faults, the compiler must never crash hard or raise fatal syntax faults to the calling application layers.
-Instead, it must fallback cleanly by wrapping an escaped version of the raw mathematical content into an structural plain text token wrapper. This preserves document compilation pipelines (such as continuous static site generator loops or automated e-book bundling compilation chains):
+## 7. Graceful Degradation Strategy (Defensive Fallback) & Strict Mode
+By default (`strict=False`), if the string processor hits unexpected edge-case strings, malformed syntax tokens, or internal structural parsing faults, the compiler must never crash hard or raise fatal syntax faults to the calling application layers.
+Instead, it falls back cleanly by wrapping an escaped version of the raw mathematical content into a structural plain text token wrapper. For validation workflows, `convert_to_element(..., strict=True)` (and CLI `-s`/`--strict`) raises `AsciiMathSyntaxError` (subclass of `AsciiMathError`) with `.line`, `.column`, `.token`, and `.details`. This preserves document compilation pipelines (such as continuous static site generator loops or automated e-book bundling compilation chains):
 
 <!-- Example fallback output for malformed equations -->
 <math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>x^2 + [broken syntax</mtext></math>
