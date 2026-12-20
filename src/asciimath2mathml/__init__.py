@@ -1,6 +1,8 @@
 """asciimath2mathml - Convert AsciiMath strings to MathML markup."""
 
 from asciimath2mathml.core import (
+    CacheInfo,
+    ConvertCallable,
     MathMLResult,
     clear_cache,
     configure_cache,
@@ -20,6 +22,8 @@ except PackageNotFoundError:
 __all__ = [
     "AsciiMathError",
     "AsciiMathSyntaxError",
+    "CacheInfo",
+    "ConvertCallable",
     "MathMLResult",
     "__version__",
     "clear_cache",

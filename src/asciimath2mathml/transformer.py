@@ -3,10 +3,244 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from types import MappingProxyType
 
 from lark import Token, Transformer
 
 _Child = ET.Element | Token | str | list[ET.Element]
+
+_LEFT_BRACKET_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "(:": "⟨",
+        "{:": "",
+        "|__": "⌊",
+        "|~": "⌈",
+    }
+)
+
+_RIGHT_BRACKET_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        ":)": "⟩",
+        ":}": "",
+        "__|": "⌋",
+        "~|": "⌉",
+    }
+)
+
+_ACCENT_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "hat": "̂",
+        "bar": "̄",
+        "vec": "⃗",
+        "tilde": "̃",
+        "dot": "̇",
+        "ddot": "̈",
+    }
+)
+
+_STYLE_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "bb": "bold",
+        "bbb": "double-struck",
+        "cc": "script",
+        "tt": "monospace",
+        "fr": "fraktur",
+        "rm": "normal",
+        "sf": "sans-serif",
+        "mathbf": "bold",
+        "mathbb": "double-struck",
+        "mathcal": "script",
+        "mathtt": "monospace",
+        "mathfrak": "fraktur",
+        "mathsf": "sans-serif",
+    }
+)
+
+_PRIME_MAP: MappingProxyType[int, str] = MappingProxyType({1: "′", 2: "″", 3: "‴"})
+
+_SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "oo": "∞",
+        "->": "→",
+        "=>": "⇒",
+        "<-": "←",
+        "|->": "↦",
+        "<->": "↔",
+        "<=>": "⇔",
+        "xx": "×",
+        "-:": "÷",
+        "~~": "≈",
+        "-=": "≡",
+        "+-": "±",
+        "-+": "∓",
+        "><": "⋄",
+        "and": "∧",
+        "or": "∨",
+        "not": "¬",
+        "AA": "∀",
+        "EE": "∃",
+        "del": "∂",
+        "grad": "∇",
+        "in": "∈",
+        "!in": "∉",
+        "notin": "∉",
+        "ni": "∋",
+        "sub": "⊂",
+        "sup": "⊃",
+        "sube": "⊆",
+        "supe": "⊇",
+        "nn": "∩",
+        "uu": "∪",
+        "cap": "∩",
+        "cup": "∪",
+        "emptyset": "∅",
+        "prop": "∝",
+        # Comparison & misc operators
+        "<<": "≪",
+        ">>": "≫",
+        "cdot": "⋅",
+        "uarr": "↑",
+        "darr": "↓",
+        "!EE": "∄",
+        # Double-arrow aliases (lArr / Leftarrow family)
+        "lArr": "⇐",
+        "Leftarrow": "⇐",
+        "rArr": "⇒",
+        "Rightarrow": "⇒",
+        "uArr": "⇑",
+        "Uparrow": "⇑",
+        "dArr": "⇓",
+        "Downarrow": "⇓",
+        "hArr": "⇔",
+        "Leftrightarrow": "⇔",
+        # Tier 1.1 relational & binary operators
+        "!=": "≠",
+        "~=": "≅",
+        "-<": "≺",
+        ">-": "≻",
+        "-<=": "⪯",
+        ">-=": "⪰",
+        "mlt": "≪",
+        "mgt": "≫",
+        "o+": "⊕",
+        "ox": "⊗",
+        "o.": "⊙",
+        "@": "∘",
+        "^^": "∧",
+        "vv": "∨",
+        "_|_": "⊥",
+        "TT": "⊤",
+        "**": "∗",
+        "***": "⋆",
+        # Tier 1.2 ellipses, constants & geometric shapes
+        "cdots": "⋯",
+        "vdots": "⋮",
+        "ddots": "⋱",
+        "aleph": "ℵ",
+        "diamond": "◇",
+        "square": "□",
+        # Tier 1.4 Standard TeX command aliases
+        "times": "×",
+        "div": "÷",
+        "pm": "±",
+        "ne": "≠",
+        "le": "≤",
+        "ge": "≥",
+        "lt": "<",
+        "gt": ">",
+        "infty": "∞",
+        "partial": "∂",
+        "nabla": "∇",
+        "forall": "∀",
+        "exists": "∃",
+        "neg": "¬",
+        "implies": "⇒",
+        "iff": "⇔",
+        "therefore": "∴",
+        "because": "∵",
+        "subset": "⊂",
+        "supset": "⊃",
+        "subseteq": "⊆",
+        "supseteq": "⊇",
+        # Tier 2.1 Arrow aliases & variants
+        "rarr": "→",
+        "larr": "←",
+        "harr": "↔",
+        ">->": "↣",
+        "->>": "↠",
+        ">->>": "⤖",
+        # Tier 2.2 Turnstiles, semidirect & geometry
+        "|--": "⊢",
+        "|==": "⊨",
+        "|><": "⋉",
+        "><|": "⋊",
+        "|><|": "⋈",
+        "/_": "∠",
+        "/_\\": "△",
+        "frown": "⌢",
+        # Tier 3.2 N-ary Big Operators
+        "nnn": "⋂",
+        "bigcap": "⋂",
+        "uuu": "⋃",
+        "bigcup": "⋃",
+        "^^^": "⋀",
+        "bigwedge": "⋀",
+        "vvv": "⋁",
+        "bigvee": "⋁",
+        # AsciiMath.org TeX alternative aliases
+        # Logic/Lattice
+        "bot": "⊥",
+        "top": "⊤",
+        "vdash": "⊢",
+        "models": "⊨",
+        "wedge": "∧",
+        "vee": "∨",
+        # Binary & Relational
+        "circ": "∘",
+        "oplus": "⊕",
+        "otimes": "⊗",
+        "odot": "⊙",
+        "ltimes": "⋉",
+        "rtimes": "⋊",
+        "bowtie": "⋈",
+        "approx": "≈",
+        "cong": "≅",
+        "equiv": "≡",
+        "propto": "∝",
+        "prec": "≺",
+        "succ": "≻",
+        "preceq": "⪯",
+        "succeq": "⪰",
+        "ast": "∗",
+        "star": "⋆",
+        "triangle": "△",
+        # Arrows
+        "rightarrow": "→",
+        "leftarrow": "←",
+        "leftrightarrow": "↔",
+        "uparrow": "↑",
+        "downarrow": "↓",
+        "gets": "←",
+        "rightarrowtail": "↣",
+        "twoheadrightarrow": "↠",
+        "twoheadrightarrowtail": "⤖",
+    }
+)
+
+_SPECIAL_IDENT_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        # Tier 1.2 Blackboard bold number sets
+        "CC": "ℂ",
+        "NN": "ℕ",
+        "QQ": "ℚ",
+        "RR": "ℝ",
+        "ZZ": "ℤ",
+        # Tier 1.3 Greek symbol variants
+        "varepsilon": "ɛ",
+        "vartheta": "ϑ",
+        "varphi": "ϕ",
+    }
+)
 
 
 class MathMLTransformer(Transformer[Token, ET.Element]):
@@ -146,18 +380,8 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
         right_b = bracket_strings[1] if len(bracket_strings) > 1 else ")"
 
         # Map AsciiMath bracket notation to Unicode/invisible display glyphs
-        left_display = {
-            "(:": "⟨",
-            "{:": "",
-            "|__": "⌊",
-            "|~": "⌈",
-        }.get(left_b, left_b)
-        right_display = {
-            ":)": "⟩",
-            ":}": "",
-            "__|": "⌋",
-            "~|": "⌉",
-        }.get(right_b, right_b)
+        left_display = _LEFT_BRACKET_MAP.get(left_b, left_b)
+        right_display = _RIGHT_BRACKET_MAP.get(right_b, right_b)
 
         if left_display:
             left_op = ET.SubElement(row, "mo")
@@ -368,19 +592,11 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
             return mrow
 
         # Accent operators: use mover (over) or munder (under)
-        accent_map = {
-            "hat": "̂",
-            "bar": "̄",
-            "vec": "⃗",
-            "tilde": "̃",
-            "dot": "̇",
-            "ddot": "̈",
-        }
-        if op_str in accent_map:
+        if op_str in _ACCENT_MAP:
             mover = ET.Element("mover")
             mover.append(operand)
             accent = ET.SubElement(mover, "mo")
-            accent.text = accent_map[op_str]
+            accent.text = _ACCENT_MAP[op_str]
             return mover
         elif op_str == "ul":
             # Underline uses munder
@@ -417,23 +633,8 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
             return menclose
 
         # Font style operators → <mstyle mathvariant="...">
-        style_map = {
-            "bb": "bold",
-            "bbb": "double-struck",
-            "cc": "script",
-            "tt": "monospace",
-            "fr": "fraktur",
-            "rm": "normal",
-            "sf": "sans-serif",
-            "mathbf": "bold",
-            "mathbb": "double-struck",
-            "mathcal": "script",
-            "mathtt": "monospace",
-            "mathfrak": "fraktur",
-            "mathsf": "sans-serif",
-        }
-        if op_str in style_map:
-            mstyle = ET.Element("mstyle", mathvariant=style_map[op_str])
+        if op_str in _STYLE_MAP:
+            mstyle = ET.Element("mstyle", mathvariant=_STYLE_MAP[op_str])
             mstyle.append(operand)
             return mstyle
 
@@ -520,8 +721,7 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
             prime_text = str(prime)
             prime_count = len(prime_text)
             # Map prime count to Unicode
-            prime_map = {1: "′", 2: "″", 3: "‴"}
-            prime_symbol = prime_map.get(prime_count, "′" * prime_count)
+            prime_symbol = _PRIME_MAP.get(prime_count, "′" * prime_count)
             # Use msup for superscript prime
             msup = ET.Element("msup")
             base_el = ET.Element("mi")
@@ -546,174 +746,7 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
             el = ET.Element("mo")
             op_text = str(token)
             # Map asciimath shorthand to Unicode symbols
-            symbol_map = {
-                "oo": "∞",
-                "->": "→",
-                "=>": "⇒",
-                "<-": "←",
-                "|->": "↦",
-                "<->": "↔",
-                "<=>": "⇔",
-                "xx": "×",
-                "-:": "÷",
-                "~~": "≈",
-                "-=": "≡",
-                "+-": "±",
-                "-+": "∓",
-                "><": "⋄",
-                "and": "∧",
-                "or": "∨",
-                "not": "¬",
-                "AA": "∀",
-                "EE": "∃",
-                "del": "∂",
-                "grad": "∇",
-                "in": "∈",
-                "!in": "∉",
-                "notin": "∉",
-                "ni": "∋",
-                "sub": "⊂",
-                "sup": "⊃",
-                "sube": "⊆",
-                "supe": "⊇",
-                "nn": "∩",
-                "uu": "∪",
-                "cap": "∩",
-                "cup": "∪",
-                "emptyset": "∅",
-                "prop": "∝",
-                # Comparison & misc operators
-                "<<": "≪",
-                ">>": "≫",
-                "cdot": "⋅",
-                "uarr": "↑",
-                "darr": "↓",
-                "!EE": "∄",
-                "\\\\": "∖",  # set difference (two backslashes in input)
-                # Double-arrow aliases (lArr / Leftarrow family)
-                "lArr": "⇐",
-                "Leftarrow": "⇐",
-                "rArr": "⇒",
-                "Rightarrow": "⇒",
-                "uArr": "⇑",
-                "Uparrow": "⇑",
-                "dArr": "⇓",
-                "Downarrow": "⇓",
-                "hArr": "⇔",
-                "Leftrightarrow": "⇔",
-                # Tier 1.1 relational & binary operators
-                "!=": "≠",
-                "~=": "≅",
-                "-<": "≺",
-                ">-": "≻",
-                "-<=": "⪯",
-                ">-=": "⪰",
-                "mlt": "≪",
-                "mgt": "≫",
-                "o+": "⊕",
-                "ox": "⊗",
-                "o.": "⊙",
-                "@": "∘",
-                "^^": "∧",
-                "vv": "∨",
-                "_|_": "⊥",
-                "TT": "⊤",
-                "**": "∗",
-                "***": "⋆",
-                # Tier 1.2 ellipses, constants & geometric shapes
-                "cdots": "⋯",
-                "vdots": "⋮",
-                "ddots": "⋱",
-                "aleph": "ℵ",
-                "diamond": "◇",
-                "square": "□",
-                # Tier 1.4 Standard TeX command aliases
-                "times": "×",
-                "div": "÷",
-                "pm": "±",
-                "ne": "≠",
-                "le": "≤",
-                "ge": "≥",
-                "lt": "<",
-                "gt": ">",
-                "infty": "∞",
-                "partial": "∂",
-                "nabla": "∇",
-                "forall": "∀",
-                "exists": "∃",
-                "neg": "¬",
-                "implies": "⇒",
-                "iff": "⇔",
-                "therefore": "∴",
-                "because": "∵",
-                "subset": "⊂",
-                "supset": "⊃",
-                "subseteq": "⊆",
-                "supseteq": "⊇",
-                # Tier 2.1 Arrow aliases & variants
-                "rarr": "→",
-                "larr": "←",
-                "harr": "↔",
-                ">->": "↣",
-                "->>": "↠",
-                ">->>": "⤖",
-                # Tier 2.2 Turnstiles, semidirect & geometry
-                "|--": "⊢",
-                "|==": "⊨",
-                "|><": "⋉",
-                "><|": "⋊",
-                "|><|": "⋈",
-                "/_": "∠",
-                "/_\\": "△",
-                "frown": "⌢",
-                # Tier 3.2 N-ary Big Operators
-                "nnn": "⋂",
-                "bigcap": "⋂",
-                "uuu": "⋃",
-                "bigcup": "⋃",
-                "^^^": "⋀",
-                "bigwedge": "⋀",
-                "vvv": "⋁",
-                "bigvee": "⋁",
-                # AsciiMath.org TeX alternative aliases
-                # Logic/Lattice
-                "bot": "⊥",
-                "top": "⊤",
-                "vdash": "⊢",
-                "models": "⊨",
-                "wedge": "∧",
-                "vee": "∨",
-                # Binary & Relational
-                "circ": "∘",
-                "oplus": "⊕",
-                "otimes": "⊗",
-                "odot": "⊙",
-                "ltimes": "⋉",
-                "rtimes": "⋊",
-                "bowtie": "⋈",
-                "approx": "≈",
-                "cong": "≅",
-                "equiv": "≡",
-                "propto": "∝",
-                "prec": "≺",
-                "succ": "≻",
-                "preceq": "⪯",
-                "succeq": "⪰",
-                "ast": "∗",
-                "star": "⋆",
-                "triangle": "△",
-                # Arrows
-                "rightarrow": "→",
-                "leftarrow": "←",
-                "leftrightarrow": "↔",
-                "uparrow": "↑",
-                "downarrow": "↓",
-                "gets": "←",
-                "rightarrowtail": "↣",
-                "twoheadrightarrow": "↠",
-                "twoheadrightarrowtail": "⤖",
-            }
-            el.text = symbol_map.get(op_text, op_text)
+            el.text = _SYMBOL_MAP.get(op_text, op_text)
         elif token.type == "EMPTYSET_SLASH":
             el = ET.Element("mo")
             el.text = "∅"
@@ -751,21 +784,5 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
                 el.text = "∭"
             else:
                 el = ET.Element("mi")
-                special_ident_map = {
-                    # Tier 1.2 Blackboard bold number sets
-                    "CC": "ℂ",
-                    "NN": "ℕ",
-                    "QQ": "ℚ",
-                    "RR": "ℝ",
-                    "ZZ": "ℤ",
-                    # Tier 1.3 Greek symbol variants
-                    "varepsilon": "ɛ",
-                    "vartheta": "ϑ",
-                    "varphi": "ϕ",
-                }
-                el.text = special_ident_map.get(token_str, token_str)
-            # Map special identifier symbols to Unicode
-            if el.text == "oo":
-                el.tag = "mo"
-                el.text = "∞"
+                el.text = _SPECIAL_IDENT_MAP.get(token_str, token_str)
         return el
