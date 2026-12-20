@@ -46,7 +46,7 @@ jobs:
         uses: actions/configure-pages@v4
 
       - name: Upload Static Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Must match Golem's 'output_dir' configured in pyproject.toml
           path: './dist'
