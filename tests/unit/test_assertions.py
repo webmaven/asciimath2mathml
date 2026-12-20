@@ -53,8 +53,20 @@ def test_unary_radical_roots():
 def test_display_block_wrapping():
     """Style flags for independent blocks."""
     res = convert("x", display="block")
-    expected = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mi>x</mi></mstyle></math>'
+    expected = (
+        '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'
+        '<mstyle displaystyle="true"><mi>x</mi></mstyle></math>'
+    )
     assert normalize_xml(res) == normalize_xml(expected)
+    assert res.startswith('<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">')
+
+    # Non-strict fallback <mtext> element also preserves display="block" on root <math>
+    fallback = convert("x + [broken syntax", display="block")
+    expected_fallback = (
+        '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">'
+        "<mtext>x + [broken syntax</mtext></math>"
+    )
+    assert normalize_xml(fallback) == normalize_xml(expected_fallback)
 
 
 def test_defensive_fallback_protocol():

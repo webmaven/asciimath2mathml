@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Strict Typing & Coverage Gates:** Enabled `strict = true` under `[tool.mypy]` in `pyproject.toml`, added full static type annotations to `MathMLTransformer` in `src/asciimath2mathml/transformer.py`, and configured `[tool.coverage]` with `fail_under = 90`.
 - **Tooling Python Target Alignment:** Set Ruff `target-version = "py311"` and Mypy `python_version = "3.11"` in `pyproject.toml` to match `requires-python = ">=3.11"`.
 
+### Fixed
+
+- **Block MathML `display="block"` Attribute:** `convert_to_element()` now emits `display="block"` directly on the root `<math>` element whenever `display="block"` is requested (including on the non-strict `<mtext>` fallback element), matching HTML5 / MathML Core block-centering semantics without downstream XML string patching.
+
 ## [0.3.0b2] - 2026-12-17
 
 ### Fixed

@@ -58,6 +58,8 @@ def convert_to_element(
     is_block = display == "block"
 
     attrib: dict[str, str] = {"xmlns": xmlns} if xmlns else {}
+    if is_block:
+        attrib["display"] = "block"
     try:
         parser = _get_parser()
         tree = parser.parse(asciimath_string)
