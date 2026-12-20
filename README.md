@@ -197,4 +197,4 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for contribution guidelines and [`SYM
 
 ## License
 
-MIT
+MIT — intentionally kept under the permissive MIT License as a standalone AsciiMath-to-MathML library (unlike the Apache-2.0 packages in the broader AsciiDoctrine ecosystem).
