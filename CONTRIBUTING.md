@@ -68,13 +68,24 @@ src/
     ├── grammar.lark      # Lark EBNF grammar (Earley parser)
     ├── py.typed          # PEP 561 type checking marker
     └── transformer.py    # Lark Transformer → xml.etree.ElementTree
+docs/
+├── index.adoc            # Documentation home & quick start
+├── syntax-reference.adoc # Complete AsciiMath → MathML syntax & symbol reference
+├── contributing.adoc     # Contributor guide
+├── changelog.adoc        # Release history
+└── license.adoc          # MIT License & ecosystem licensing note
 tests/
-├── unit/test_assertions.py    # Structural XML assertion tests
 ├── performance/test_benchmark.py
-├── test_accents.py
-├── test_partial_nabla.py
-├── test_prime.py
-└── test_set_theory.py
+├── test_accents_styles_layout.py
+├── test_cli.py
+├── test_core_api.py
+├── test_delimiters_and_matrices.py
+├── test_fractions_roots_scripts.py
+├── test_functions_and_bigops.py
+├── test_grammar_sync.py
+├── test_greek_and_constants.py
+├── test_operators_and_relations.py
+└── test_properties.py
 ```
 
 ## Code conventions

@@ -3,7 +3,7 @@
 :idprefix:
 :idseparator: -
 
-Welcome to the official documentation for **link:https://github.com/webmaven/asciimath2mathml[AsciiMath2MathML]** — a pure-Python library and CLI that converts AsciiMath expressions into standards-compliant MathML markup.
+Welcome to the official documentation for *link:https://github.com/webmaven/asciimath2mathml[AsciiMath2MathML]* — a pure-Python library and CLI that converts AsciiMath expressions into standards-compliant MathML markup.
 
 == Overview
 
@@ -92,4 +92,8 @@ python -m asciimath2mathml -v            # show installed version
 
 == Documentation Sections
 
+* xref:syntax-reference.adoc[AsciiMath Syntax & Symbol Reference] — Complete reference of supported AsciiMath syntax, operators, Greek letters, functions, matrices, and generated MathML markup.
 * xref:api/index.adoc[API Reference] — Generated module and function reference for `asciimath2mathml`.
+* xref:contributing.adoc[Contributing] — Local development setup, test suite layout, Red/Green TDD workflow, and coding conventions.
+* xref:changelog.adoc[Changelog] — Release history and notable changes.
+* xref:license.adoc[License] — MIT License terms and standalone licensing rationale.

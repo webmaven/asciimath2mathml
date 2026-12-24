@@ -1,150 +1,112 @@
 ?start: expr
 
-expr: inter_expr+ (DIV inter_expr)*
+expr: term+
 
-inter_expr: simple_expr SUB simple_expr SUP simple_expr -> sub_sup
-           | simple_expr SUB simple_expr                -> sub
-           | simple_expr SUP simple_expr                -> sup
-           | simple_expr
+?term: inter_expr (DIV div_rhs)*
+?div_rhs: div_pos
+        | neg_expr
+?div_pos: func_arg script_tail? -> inter_expr
+neg_expr.-1: MINUS div_pos
 
-simple_expr: atom
-           | pmatrix
-           | b_matrix
-           | vmatrix
-           | "[" matrix_rows "]"                        -> matrix
-           | norm
-           | abs_val
-           | left_bracket expr right_bracket            -> grouped
-           | UNARY_OP simple_expr                       -> unary
-           | BINARY_OP simple_expr simple_expr          -> binary
+?inter_expr: simple_expr script_tail?
+script_tail: SUB simple_expr sub_ext? -> script_sub
+           | SUP simple_expr          -> script_sup
+sub_ext: SUP simple_expr -> ext_sup
+       | PRIME           -> ext_prime
 
-// ── Matrix variants ───────────────────────────────────────────────────────────
-// pmatrix: ((a,b),(c,d))  – outer parens, inner paren rows
-pmatrix: "(" pmatrix_rows ")"
-pmatrix_rows: pmatrix_row ("," pmatrix_row)*
-pmatrix_row: "(" matrix_elements ")"
+?simple_expr: func_arg
+            | op_atom
 
-// Bmatrix: {{a,b},{c,d}}  – outer braces, inner brace rows
-b_matrix: "{" b_matrix_rows "}"
-b_matrix_rows: b_matrix_row ("," b_matrix_row)*
-b_matrix_row: "{" matrix_elements "}"
+?func_arg: non_op_atom
+         | norm
+         | abs_val
+         | grouped_item
+         | func_expr
+         | UNARY_OP simple_expr                      -> unary
+         | BINARY_OP simple_expr simple_expr         -> binary
 
-// vmatrix: |[a,b],[c,d]|  or  |(a,b),(c,d)|  – outer bars, inner bracket rows
-// Requires ≥ 2 rows (via the mandatory second row) to prevent abs_val ambiguity
-// with single-bracket expressions.
-vmatrix: BAR vmatrix_rows BAR
-vmatrix_rows: vmatrix_row ("," vmatrix_row)+
-vmatrix_row: "[" matrix_elements "]"
-           | "(" matrix_elements ")"
+grouped_item: LEFT_BRACKET expr RIGHT_BRACKET PRIME?
 
-// ── Existing bmatrix rules ────────────────────────────────────────────────────
-matrix_rows: matrix_row ("," matrix_row)*
-matrix_row: "[" matrix_elements "]"
-matrix_elements: expr ("," expr)*
+func_expr.2: FUNC_OP func_scripts? func_arg
 
-// ── Symmetric fences ─────────────────────────────────────────────────────────
-// norm must come before abs_val; DBL_BAR.2 priority beats BAR.1 at the lexer.
+func_scripts: SUB simple_expr (SUP simple_expr)?     -> func_sub_or_subsup
+            | SUP simple_expr                        -> func_sup
+
 norm: DBL_BAR expr DBL_BAR
 abs_val: BAR expr BAR
 
-atom: IDENTIFIER PRIME
-     | NUMBER
-     | OPERATOR
-     | EMPTYSET_SLASH
-     | SET_DIFF
-     | TEXT
-     | IDENTIFIER
+?non_op_atom: IDENTIFIER PRIME -> ident_prime
+            | NUMBER           -> atom
+            | EMPTYSET_SLASH   -> atom
+            | SYMBOL_CONST     -> atom
+            | TEXT             -> atom
+            | IDENTIFIER       -> atom
+            | FUNC_OP          -> func_atom
 
-// Named bracket terminals with priority .2 beat single-char regex/string matches.
-// The transformer reads these via left_bracket() / right_bracket() methods.
-left_bracket: ANGLE_L | INVIS_L | FLOOR_L | CEIL_L | LPAR | LSQB | LBRACE
-right_bracket: ANGLE_R | INVIS_R | FLOOR_R | CEIL_R | RPAR | RSQB | RBRACE
+?op_atom: OPERATOR -> atom
+        | MINUS    -> atom
+        | SET_DIFF -> atom
 
-ANGLE_L.2: "(:"
-ANGLE_R.2: ":)"
-INVIS_L.2: "{:"
-INVIS_R.2: ":}"
-FLOOR_L.2: "|__"
-FLOOR_R.2: "__|"
-CEIL_L.2:  "|~"
-CEIL_R.2:  "~|"
-LPAR:  "("
-RPAR:  ")"
-LSQB:  "["
-RSQB:  "]"
-LBRACE: "{"
-RBRACE: "}"
+LEFT_BRACKET.2: "(:" | "{:" | "|__" | "|~" | "(" | "[" | "{"
+RIGHT_BRACKET.2: ":)" | ":}" | "__|" | "~|" | ")" | "]" | "}"
+MINUS: /-(?![+<=:>])/
 
 // ── Symmetric delimiter tokens ────────────────────────────────────────────────
-// DBL_BAR.2 has higher priority so "||" is consumed as a single token before
-// two BAR.1 tokens can be matched independently.
 DBL_BAR.2: "||"
 BAR.1:     "|"
 
 // Dynamic Earley terminal rules
-DIV: "//" | "/"
+DIV: "/"
 SUB: "_"
 SUP: "^"
 
-UNARY_OP: "sqrt" | "text" | "bb" | "bbb" | "cc" | "tt" | "fr" | "rm" | "sf"
-         | "mathbf" | "mathbb" | "mathcal" | "mathtt" | "mathfrak" | "mathsf"
-         | "abs" | "norm" | "floor" | "ceil"
-         | "sin" | "cos" | "tan" | "cot" | "sec" | "csc"
-         | "arcsin" | "arccos" | "arctan"
-         | "sinh" | "cosh" | "tanh" | "coth"
-         | "log" | "ln" | "exp"
-         | "hat" | "bar" | "vec" | "tilde" | "dot" | "ddot" | "ul"
-         | "ubrace" | "underbrace" | "obrace" | "overbrace" | "overarc" | "overparen" | "cancel"
-BINARY_OP: "frac" | "root" | "stackrel" | "overset" | "underset" | "color"
+FUNC_OP.2: /(?:arcsin|arccos|arctan|arcsec|arccsc|arccot|sinh|cosh|tanh|sech|csch|coth|sin|cos|tan|cot|sec|csc|log|ln|exp|det|dim|mod|gcd|lcm)(?![A-Za-z0-9])/
 
-// IDENTIFIER must NOT match UNARY_OP terms, new OPERATOR aliases, or reserved
-// keywords. The negative lookahead list is kept in sync with UNARY_OP, OPERATOR,
-// and the multi-char IDENTIFIER literals listed below.
-IDENTIFIER: /(?!(?:o\+|o\.|(?:sqrt|text|bbb|bb|cc|tt|fr|rm|sf|abs|norm|floor|ceil|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|coth|log|ln|exp|oo|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nnn|nn|uuu|uu|bigcap|bigcup|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|propto|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|iint|iiint|mlt|mgt|ox|vvv|vv|bigwedge|bigvee|TT|rarr|larr|harr|frown|ubrace|underbrace|obrace|overbrace|overarc|overparen|cancel|overset|underset|color|frac|root|stackrel|twoheadrightarrowtail|twoheadrightarrow|rightarrowtail|leftrightarrow|rightarrow|leftarrow|uparrow|downarrow|gets|mathbf|mathbb|mathcal|mathtt|mathfrak|mathsf|bot|top|vdash|models|wedge|vee|circ|oplus|otimes|odot|ltimes|rtimes|bowtie|approx|cong|equiv|preceq|prec|succeq|succ|ast|star|triangle)\b))[A-Za-z][A-Za-z0-9]*/
-           | /alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega/
-           | /Delta|Gamma|Lambda|Omega|Phi|Pi|Psi|Sigma|Theta|Xi/
-           | /varepsilon|vartheta|varphi/
-           | "CC" | "NN" | "QQ" | "RR" | "ZZ"
-           | "sum" | "prod" | "int" | "oint" | "lim"
-           | "iint" | "iiint"
+UNARY_OP.2: /(?:underbrace|overbrace|overparen|overarc|ubrace|obrace|cancel|mathbf|mathbb|mathcal|mathtt|mathfrak|mathsf|sqrt|text|floor|ceil|norm|tilde|ddot|bbb|abs|hat|bar|vec|dot|bb|cc|tt|fr|rm|sf|ul)(?![A-Za-z0-9])/
+
+BINARY_OP.2: /(?:stackrel|overset|underset|color|frac|root)(?![A-Za-z0-9])/
+
+// IDENTIFIER must NOT match UNARY_OP, BINARY_OP, FUNC_OP, or alpha OPERATOR keywords.
+// Uses (?![A-Za-z0-9]) rather than \b so subscripts like `log_2` still lex `log` as FUNC_OP.
+IDENTIFIER: /(?!(?:o\+|o-|o\.|(?:sqrt|text|bbb|bb|cc|tt|fr|rm|sf|abs|norm|floor|ceil|arcsin|arccos|arctan|arcsec|arccsc|arccot|sinh|cosh|tanh|sech|csch|coth|sin|cos|tan|cot|sec|csc|log|ln|exp|det|dim|mod|gcd|lcm|quad|qquad|oo|xx|and|or|not|neg|AA|EE|forall|exists|implies|iff|therefore|because|del|partial|grad|nabla|infty|in|notin|ni|subseteq|subset|sube|sub|supseteq|supset|supe|sup|nnn|nn|uuu|uu|bigcap|bigcup|cap|cup|emptyset|hat|bar|vec|tilde|dot|ddot|ul|propto|prop|times|div|pm|ne|le|ge|lt|gt|uarr|darr|cdots|vdots|ddots|aleph|hbar|dag|ddag|ominus|diamond|square|cdot|lArr|rArr|uArr|dArr|hArr|Leftarrow|Rightarrow|Uparrow|Downarrow|Leftrightarrow|mlt|mgt|ox|vvv|vv|bigwedge|bigvee|TT|rarr|larr|harr|frown|ubrace|underbrace|obrace|overbrace|overarc|overparen|cancel|overset|underset|color|frac|root|stackrel|twoheadrightarrowtail|twoheadrightarrow|rightarrowtail|leftrightarrow|rightarrow|leftarrow|uparrow|downarrow|gets|mathbf|mathbb|mathcal|mathtt|mathfrak|mathsf|bot|top|vdash|models|wedge|vee|circ|oplus|otimes|odot|ltimes|rtimes|bowtie|approx|cong|equiv|preceq|prec|succeq|succ|ast|star|triangle)(?![A-Za-z0-9])))[A-Za-z][A-Za-z0-9]*/
 
 NUMBER: /-?[0-9]+(\.[0-9]+)?/
-OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "-" | "="
-        | ">->>" | ">->" | ">-=" | ">-" | "<<" | ">>" | "<=" | ">=" | "<" | ">"
-        | "->>" | "->" | "=>" | "!=" | "oo"
-        | "xx" | "-:" | "~=" | "~~" | "-=" | "+-" | "><|" | "><"
+SYMBOL_CONST.2: /(?:emptyset|partial|diamond|square|infty|nabla|aleph|cdots|vdots|ddots|hbar|del|grad|top|bot|oo|TT)(?![A-Za-z0-9])/
+              | "_|_"
+OPERATOR: "***" | "**" | "*" | "+" | "-+" | "-<=" | "-<" | "=" | ">->>" | ">->" | ">-=" | ">-"
+        | "<<" | ">>" | "<=" | ">=" | "<" | ">"
+        | "->>" | "->" | "=>" | "!="
+        | "//" | "xx" | "-:" | "~=" | "~~" | "-=" | "+-" | "><|" | "><"
         | "<-" | "|><|" | "|><" | "|--" | "|==" | "|->" | "<->" | "<=>"
         | "and" | "or" | "not" | "neg" | "AA" | "EE" | "!EE"
         | "forall" | "exists" | "implies" | "iff" | "therefore" | "because"
-        | ":" | "del" | "partial" | "grad" | "nabla"
-        | "infty" | "in" | "!in" | "notin" | "ni"
+        | ":." | ":'" | ":" | "," | ";" | "!" | "%"
+        | "quad" | "qquad"
+        | "in" | "!in" | "notin" | "ni"
         | "subseteq" | "subset" | "sube" | "sub"
         | "supseteq" | "supset" | "supe" | "sup"
         | "nnn" | "nn" | "uuu" | "uu" | "bigcap" | "bigcup" | "cap" | "cup"
-        | "emptyset" | "propto" | "prop"
+        | "propto" | "prop"
         | "times" | "div" | "pm" | "ne" | "le" | "ge" | "lt" | "gt"
-        | "uarr" | "darr" | "rarr" | "larr" | "harr" | "cdots" | "cdot"
-        | "vdots" | "ddots"
-        | "aleph" | "diamond" | "square"
+        | "uarr" | "darr" | "rarr" | "larr" | "harr" | "cdot"
+        | "dag" | "ddag"
         | "lArr" | "rArr" | "uArr" | "dArr" | "hArr"
         | "Leftarrow" | "Rightarrow" | "Uparrow" | "Downarrow" | "Leftrightarrow"
         | "twoheadrightarrowtail" | "twoheadrightarrow" | "rightarrowtail"
         | "leftrightarrow" | "rightarrow" | "leftarrow"
         | "uparrow" | "downarrow" | "gets"
-        | "bot" | "top" | "vdash" | "models" | "wedge" | "vee"
-        | "circ" | "oplus" | "otimes" | "odot" | "ltimes" | "rtimes" | "bowtie"
+        | "vdash" | "models" | "wedge" | "vee"
+        | "circ" | "oplus" | "ominus" | "otimes" | "odot" | "ltimes" | "rtimes" | "bowtie"
         | "approx" | "cong" | "equiv" | "ast" | "star" | "triangle"
         | "preceq" | "prec" | "succeq" | "succ"
-        | "mlt" | "mgt" | "o+" | "ox" | "o." | "@"
-        | "^^^" | "^^" | "vvv" | "vv" | "bigwedge" | "bigvee" | "_|_" | "TT"
+        | "mlt" | "mgt" | "o+" | "o-" | "ox" | "o." | "@"
+        | "^^^" | "^^" | "vvv" | "vv" | "bigwedge" | "bigvee"
         | /\/_\\/ | "/_" | "frown"
 
 // Empty set slash: isolated named terminal with priority .2 to beat DIV "/" and IDENTIFIER "O"
 EMPTYSET_SLASH.2: "O/"
 
-// Set difference: isolated named terminal — embedding in OPERATOR corrupts
-// the combined regex. Handled separately in transformer atom().
-// Matches two consecutive backslashes in input.
+// Set difference: two consecutive backslashes in input.
 SET_DIFF: /\\\\/
 
 TEXT: /"[^"\\]*(?:\\.[^"\\]*)*"/

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import threading
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from importlib.resources import files
@@ -13,18 +14,29 @@ from lark import Lark, UnexpectedInput
 from asciimath2mathml.exceptions import AsciiMathSyntaxError
 from asciimath2mathml.transformer import MathMLTransformer
 
-# Module-level parser instance (lazy-loaded)
+# Module-level parser instance (lazy-loaded, guarded by _PARSER_LOCK)
 _parser: Lark | None = None
+_PARSER_LOCK = threading.Lock()
 
 
 def _get_parser() -> Lark:
-    """Get or create the Lark parser instance."""
+    """Get or create the Lark parser instance safely across threads."""
     global _parser
-    if _parser is None:
-        grammar_path = files("asciimath2mathml").joinpath("grammar.lark")
-        grammar = grammar_path.read_text(encoding="utf-8")
-        _parser = Lark(grammar, parser="earley", ambiguity="resolve", keep_all_tokens=True)
-    return _parser
+    parser = _parser
+    if parser is None:
+        with _PARSER_LOCK:
+            parser = _parser
+            if parser is None:
+                grammar_path = files("asciimath2mathml").joinpath("grammar.lark")
+                grammar = grammar_path.read_text(encoding="utf-8")
+                parser = Lark(
+                    grammar,
+                    parser="earley",
+                    ambiguity="resolve",
+                    keep_all_tokens=True,
+                )
+                _parser = parser
+    return parser
 
 
 _INVALID_XML_CHARS_RE = re.compile(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")

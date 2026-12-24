@@ -17,7 +17,7 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Identifiers | `x`, `xyz` | `x`, `xyz` | `<mi>x</mi>`, `<mi>xyz</mi>` | ✅ |
 | Numbers | `3`, `12.34`, `-5` | `3`, `12.34`, `-5` | `<mn>3</mn>`, `<mn>12.34</mn>`, `<mn>-5</mn>` | ✅ |
 | Standard Operators | `+`, `-`, `*`, `=` | `+`, `-`, `*`, `=` | `<mo>+</mo>`, `<mo>-</mo>`, `<mo>*</mo>`, `<mo>=</mo>` | ✅ |
-| Quoted Text | `"hello world"` | `\text{hello world}` | `<mtext>hello world</mtext>` | ✅ |
+| Quoted Text | `"hello world"`, `"if "` | `\text{hello world}` | `<mtext>hello world</mtext>`, `<mrow><mtext>if</mtext><mspace width="1ex" /></mrow>` | ✅ |
 | Grouping | `(a)`, `{a}` | `(a)`, `{a}` | `<mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow>` | ✅ |
 
 ### Scripts & Hierarchies
@@ -32,8 +32,9 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
 | Slash Fraction | `a / b` | `\frac{a}{b}` | `<mfrac><mi>a</mi><mi>b</mi></mfrac>` | ✅ |
+| Inline Slash | `a // b` | `a / b` | `<mrow><mi>a</mi><mo>/</mo><mi>b</mi></mrow>` | ✅ |
 | Functional Fraction | `frac(a)(b)` | `\frac{a}{b}` | `<mfrac><mi>a</mi><mi>b</mi></mfrac>` | ✅ |
-| Square Root | `sqrt(x)` | `\sqrt{x}` | `<msqrt><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msqrt>` | ✅ |
+| Square Root | `sqrt(x)` | `\sqrt{x}` | `<msqrt><mi>x</mi></msqrt>` | ✅ |
 | N-th Root | `root(n)(x)` | `\sqrt[n]{x}` | `<mroot><mi>x</mi><mi>n</mi></mroot>` | ✅ |
 
 ---
@@ -75,6 +76,7 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Star operator | `***` or `star` | `\star` | `<mo>⋆</mo>` | ✅ |
 | Function Composition | `@` or `circ` | `\circ` | `<mo>∘</mo>` | ✅ |
 | Circled Plus | `o+` or `oplus` | `\oplus` | `<mo>⊕</mo>` | ✅ |
+| Circled Minus | `o-` or `ominus` | `\ominus` | `<mo>⊖</mo>` | ✅ |
 | Circled Times | `ox` or `otimes` | `\otimes` | `<mo>⊗</mo>` | ✅ |
 | Circled Dot | `o.` or `odot` | `\odot` | `<mo>⊙</mo>` | ✅ |
 | Diamond | `><` | `\diamond` | `<mo>⋄</mo>` | ✅ |
@@ -183,6 +185,9 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Partial Derivative | `del` or `partial` | `\partial` | `<mo>∂</mo>` | ✅ |
 | Nabla / Gradient | `grad` or `nabla` | `\nabla` | `<mo>∇</mo>` | ✅ |
 | Aleph | `aleph` | `\aleph` | `<mo>ℵ</mo>` | ✅ |
+| Reduced Planck Constant | `hbar` | `\hbar` | `<mo>ℏ</mo>` | ✅ |
+| Dagger / Double Dagger | `dag`, `ddag` | `\dagger`, `\ddagger` | `<mo>†</mo>`, `<mo>‡</mo>` | ✅ |
+| Quad / Double-Quad Space | `quad`, `qquad` | `\quad`, `\qquad` | `<mspace width="1em" />`, `<mspace width="2em" />` | ✅ |
 | Diamond Shape | `diamond` | `\diamond` | `<mo>◇</mo>` | ✅ |
 | Square Shape | `square` | `\square` | `<mo>□</mo>` | ✅ |
 | Centered Ellipsis | `cdots` | `\cdots` | `<mo>⋯</mo>` | ✅ |
@@ -192,8 +197,8 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 ### Greek Alphabet & Variants
 | Feature | AsciiMath | MathML Output | Status |
 |---------|-----------|---------------|:------:|
-| Lowercase (alpha .. omega) | `alpha`, `beta`, `gamma`, `delta`, `epsilon`, `zeta`, `eta`, `theta`, `iota`, `kappa`, `lambda`, `mu`, `nu`, `xi`, `pi`, `rho`, `sigma`, `tau`, `upsilon`, `phi`, `chi`, `psi`, `omega` | `<mi>alpha</mi>` .. `<mi>omega</mi>` | ✅ |
-| Uppercase Greek | `Gamma`, `Delta`, `Theta`, `Lambda`, `Xi`, `Pi`, `Sigma`, `Phi`, `Psi`, `Omega` | `<mi>Gamma</mi>` .. `<mi>Omega</mi>` | ✅ |
+| Lowercase (`alpha` .. `omega`) | `alpha`, `beta`, `gamma`, `delta`, `epsilon`, `zeta`, `eta`, `theta`, `iota`, `kappa`, `lambda`, `mu`, `nu`, `xi`, `pi`, `rho`, `sigma`, `tau`, `upsilon`, `phi`, `chi`, `psi`, `omega` | `<mi>α</mi>` .. `<mi>ω</mi>` | ✅ |
+| Uppercase Greek | `Gamma`, `Delta`, `Theta`, `Lambda`, `Xi`, `Pi`, `Sigma`, `Phi`, `Psi`, `Omega` | `<mi>Γ</mi>` .. `<mi>Ω</mi>` | ✅ |
 | Greek variant: varepsilon | `varepsilon` | `<mi>ɛ</mi>` | ✅ |
 | Greek variant: vartheta | `vartheta` | `<mi>ϑ</mi>` | ✅ |
 | Greek variant: varphi | `varphi` | `<mi>ϕ</mi>` | ✅ |
@@ -205,33 +210,30 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 ### Trigonometric & Hyperbolic Functions
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
-| Sine | `sin` | `\sin` | `<mi>sin</mi>` | ✅ |
-| Cosine | `cos` | `\cos` | `<mi>cos</mi>` | ✅ |
-| Tangent | `tan` | `\tan` | `<mi>tan</mi>` | ✅ |
-| Cotangent | `cot` | `\cot` | `<mi>cot</mi>` | ✅ |
-| Secant | `sec` | `\sec` | `<mi>sec</mi>` | ✅ |
-| Cosecant | `csc` | `\csc` | `<mi>csc</mi>` | ✅ |
-| Arcsine | `arcsin` | `\arcsin` | `<mi>arcsin</mi>` | ✅ |
-| Arccosine | `arccos` | `\arccos` | `<mi>arccos</mi>` | ✅ |
-| Arctangent | `arctan` | `\arctan` | `<mi>arctan</mi>` | ✅ |
-| Hyperbolic sine | `sinh` | `\sinh` | `<mi>sinh</mi>` | ✅ |
-| Hyperbolic cosine | `cosh` | `\cosh` | `<mi>cosh</mi>` | ✅ |
-| Hyperbolic tangent | `tanh` | `\tanh` | `<mi>tanh</mi>` | ✅ |
-| Hyperbolic cotangent | `coth` | `\coth` | `<mi>coth</mi>` | ✅ |
+| Sine | `sin` | `\sin` | `<mo>sin</mo>` | ✅ |
+| Cosine | `cos` | `\cos` | `<mo>cos</mo>` | ✅ |
+| Tangent | `tan` | `\tan` | `<mo>tan</mo>` | ✅ |
+| Cotangent | `cot` | `\cot` | `<mo>cot</mo>` | ✅ |
+| Secant | `sec` | `\sec` | `<mo>sec</mo>` | ✅ |
+| Cosecant | `csc` | `\csc` | `<mo>csc</mo>` | ✅ |
+| Arcsine / Arccosine / Arctangent | `arcsin`, `arccos`, `arctan` | `\arcsin`, `\arccos`, `\arctan` | `<mo>arcsin</mo>`, `<mo>arccos</mo>`, `<mo>arctan</mo>` | ✅ |
+| Arcsecant / Arccosecant / Arccotangent | `arcsec`, `arccsc`, `arccot` | `\operatorname{arcsec}`, … | `<mo>arcsec</mo>`, `<mo>arccsc</mo>`, `<mo>arccot</mo>` | ✅ |
+| Hyperbolic sine / cosine / tangent | `sinh`, `cosh`, `tanh` | `\sinh`, `\cosh`, `\tanh` | `<mo>sinh</mo>`, `<mo>cosh</mo>`, `<mo>tanh</mo>` | ✅ |
+| Hyperbolic secant / cosecant / cotangent | `sech`, `csch`, `coth` | `\operatorname{sech}`, `\operatorname{csch}`, `\coth` | `<mo>sech</mo>`, `<mo>csch</mo>`, `<mo>coth</mo>` | ✅ |
 
 ### Logarithmic, Exponential & Standard Functions
 | Feature | AsciiMath | LaTeX | MathML Output | Status |
 |---------|-----------|-------|---------------|:------:|
-| Natural log | `ln` | `\ln` | `<mi>ln</mi>` | ✅ |
-| Logarithm | `log` | `\log` | `<mi>log</mi>` | ✅ |
-| Exponential | `exp` | `\exp` | `<mi>exp</mi>` | ✅ |
-| Determinant | `det` | `\det` | `<mi>det</mi>` | ✅ |
-| Dimension | `dim` | `\dim` | `<mi>dim</mi>` | ✅ |
-| Modulo | `mod` | `\bmod` | `<mi>mod</mi>` | ✅ |
-| Greatest Common Divisor | `gcd` | `\gcd` | `<mi>gcd</mi>` | ✅ |
-| Least Common Multiple | `lcm` | `\operatorname{lcm}` | `<mi>lcm</mi>` | ✅ |
-| Minimum | `min` | `\min` | `<mi>min</mi>` | ✅ |
-| Maximum | `max` | `\max` | `<mi>max</mi>` | ✅ |
+| Natural log | `ln` | `\ln` | `<mo>ln</mo>` | ✅ |
+| Logarithm | `log` | `\log` | `<mo>log</mo>` | ✅ |
+| Exponential | `exp` | `\exp` | `<mo>exp</mo>` | ✅ |
+| Determinant | `det` | `\det` | `<mo>det</mo>` | ✅ |
+| Dimension | `dim` | `\dim` | `<mo>dim</mo>` | ✅ |
+| Modulo | `mod` | `\bmod` | `<mo>mod</mo>` | ✅ |
+| Greatest Common Divisor | `gcd` | `\gcd` | `<mo>gcd</mo>` | ✅ |
+| Least Common Multiple | `lcm` | `\operatorname{lcm}` | `<mo>lcm</mo>` | ✅ |
+| Infimum / Lub / Glb | `inf`, `lub`, `glb` | `\inf`, `\operatorname{lub}`, `\operatorname{glb}` | `<mo>inf</mo>`, `<mo>lub</mo>`, `<mo>glb</mo>` (`<munder>`) | ✅ |
+| Minimum / Maximum | `min`, `max` | `\min`, `\max` | `<mo>min</mo>`, `<mo>max</mo>` (`<munder>`) | ✅ |
 
 ---
 
@@ -243,6 +245,7 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Parenthesized Matrix | `((a, b), (c, d))` | `<mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow>` | ✅ |
 | Braced Matrix | `{{a, b}, {c, d}}` | `<mrow><mo>{</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>}</mo></mrow>` | ✅ |
 | Determinant / Vertical Bars | `\|(a, b), (c, d)\|` or `\|[a, b], [c, d]\|` | `<mrow><mo>\|</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>\|</mo></mrow>` | ✅ |
+| Piecewise / Asymmetric Cases | `{(1, x >= 0), (0, x < 0):}` | `<mrow><mo>{</mo><mtable>…</mtable></mrow>` | ✅ |
 
 ---
 
@@ -297,7 +300,7 @@ This document is the complete symbol reference for `asciimath2mathml`, mapping e
 | Overarc | `overarc(expr)` or `overparen(expr)` | `\overarc{expr}`, `\overparen{expr}` | `<mover><mi>expr</mi><mo>⌒</mo></mover>` | ✅ |
 | Strikeout / Cancel | `cancel(expr)` | `\cancel{expr}` | `<menclose notation="updiagonalstrike"><mi>expr</mi></menclose>` | ✅ |
 | Color Styling | `color(red)(expr)` | `\textcolor{red}{expr}` | `<mstyle mathcolor="red"><mi>expr</mi></mstyle>` | ✅ |
-| Stackrel | `stackrel(top)(base)` | `\stackrel{top}{base}` | `<mrow><mi>top</mi><mi>base</mi></mrow>` | ✅ |
+| Stackrel | `stackrel(top)(base)` | `\stackrel{top}{base}` | `<mover><mi>base</mi><mi>top</mi></mover>` | ✅ |
 
 ---
 

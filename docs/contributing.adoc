@@ -1,0 +1,100 @@
+= Contributing
+:nav_order: 80
+:toc: left
+:idprefix:
+:idseparator: -
+
+Contributions to `asciimath2mathml` are welcome. This guide covers setting up a local development environment, running the verification and benchmark suites, adding or extending AsciiMath constructs, and building the documentation portal.
+
+== Development Setup
+
+`asciimath2mathml` requires *Python 3.11+*.
+
+[source,bash]
+----
+git clone https://github.com/webmaven/asciimath2mathml.git
+cd asciimath2mathml
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,docs]"
+----
+
+NOTE: Always install the package in editable mode (`pip install -e .`) before running tests so `import asciimath2mathml` resolves to your working tree under `src/asciimath2mathml/`.
+
+== Running Tests & Quality Gates
+
+[source,bash]
+----
+# Unit & property-based tests with coverage (enforces fail_under = 90)
+pytest tests/ --ignore=tests/performance -q --tb=short --cov=asciimath2mathml
+
+# Performance benchmarks
+pytest tests/performance/ -v
+
+# Linting, formatting, and strict static type checking
+ruff format --check .
+ruff check .
+mypy src/
+
+# Build and validate the documentation portal with Golem
+golem build --clean --strict
+golem check --strict
+----
+
+On Windows (PowerShell), run the single-command verification gate, which checks Unix LF line endings, Ruff formatting and lint rules, `mypy --strict`, and `pytest`:
+
+[source,powershell]
+----
+.\bin\verify.ps1
+----
+
+== Adding or Modifying AsciiMath Features
+
+`asciimath2mathml` follows a strict Red/Green test-driven development cycle:
+
+1. *Write a failing test* in the appropriate domain test module under `tests/` asserting normalized XML output via `normalize_xml()` and strict parsing via `convert_to_element(..., strict=True)`.
+2. *Update the grammar* in `src/asciimath2mathml/grammar.lark` if a new terminal or production rule is needed, keeping multi-character alphanumeric keywords synchronized with the `IDENTIFIER` negative lookahead (`test_grammar_sync.py` enforces this invariant automatically).
+3. *Update the transformer* in `src/asciimath2mathml/transformer.py` to emit standards-compliant `xml.etree.ElementTree` MathML nodes.
+4. *Document the syntax* in xref:syntax-reference.adoc[AsciiMath Syntax & Symbol Reference] (`docs/syntax-reference.adoc` and `SYMBOL_REFERENCE.md`)—`test_grammar_sync.py` verifies that every grammar and symbol-table token appears in `docs/syntax-reference.adoc`.
+5. *Run full verification* (`.\bin\verify.ps1` or `ruff`, `mypy`, and `pytest`) and update `CHANGELOG.md` / `docs/changelog.adoc`.
+
+== Project Layout
+
+[source,text]
+----
+src/
+└── asciimath2mathml/
+    ├── __init__.py       # Public API exports
+    ├── __main__.py       # python -m asciimath2mathml entrypoint
+    ├── cli.py            # CLI (asciimath2mathml / a2m)
+    ├── core.py           # Parser init, convert(), convert_to_element(), cache control
+    ├── exceptions.py     # AsciiMathError, AsciiMathSyntaxError
+    ├── grammar.lark      # Lark EBNF grammar (Earley parser)
+    ├── py.typed          # PEP 561 type checking marker
+    └── transformer.py    # Lark Transformer → xml.etree.ElementTree
+docs/
+├── index.adoc            # Documentation home & quick start
+├── syntax-reference.adoc # Complete AsciiMath → MathML syntax & symbol reference
+├── contributing.adoc     # Contributor guide
+├── changelog.adoc        # Release history
+└── license.adoc          # MIT License & ecosystem licensing note
+tests/
+├── performance/test_benchmark.py
+├── test_accents_styles_layout.py
+├── test_cli.py
+├── test_core_api.py
+├── test_delimiters_and_matrices.py
+├── test_fractions_roots_scripts.py
+├── test_functions_and_bigops.py
+├── test_grammar_sync.py
+├── test_greek_and_constants.py
+├── test_operators_and_relations.py
+└── test_properties.py
+----
+
+== Coding Conventions
+
+* *Minimal runtime dependencies:* Only the Python standard library and `lark` are permitted as runtime dependencies so `asciimath2mathml` remains lightweight and Pyodide/WebAssembly-ready.
+* *Unix LF line endings:* All tracked files use LF (`\n`) line endings (`.gitattributes` pins `* text=auto eol=lf`).
+* *Strict static typing:* All source modules under `src/asciimath2mathml/` must pass `mypy --strict` with zero untyped functions or generics.
+* *Domain-named tests:* Organize tests by mathematical domain (`test_fractions_roots_scripts.py`, `test_operators_and_relations.py`, etc.) rather than issue numbers or roadmap phases.

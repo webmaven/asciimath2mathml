@@ -1,0 +1,949 @@
+= AsciiMath Syntax & Symbol Reference
+:nav_order: 10
+:stem: asciimath
+:toc: left
+:toclevels: 3
+:idprefix:
+:idseparator: -
+
+This page documents the complete AsciiMath syntax, symbols, operators, functions, delimiters, matrices, and layout constructs supported by `asciimath2mathml`, alongside live browser-rendered MathML and the exact Presentation MathML markup generated for each construct.
+
+NOTE: Every rendered sample in the tables below is compiled directly by `asciimath2mathml.convert()` during documentation generation. By default, `convert()` wraps output in `<math xmlns="http://www.w3.org/1998/Math/MathML">…</math>` (and adds `display="block"` plus `<mstyle displaystyle="true">…</mstyle>` when `display="block"` is requested); individual table rows show the inner MathML element structure for brevity.
+
+== 1. Core Syntax & Structural Rules
+
+=== Literals, Identifiers & Text
+
+Single-character identifiers render in math italic by default per the MathML specification; multi-character identifiers that do not match a reserved operator, function, or Greek symbol render as `<mi>` tokens. Operator and function keywords match on non-alphanumeric boundaries, so identifiers such as `modelsx`, `sinx`, or `theta1` parse as plain `<mi>` identifiers while subscripted calls like `log_2(x)` still recognize `log`.
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Single-letter identifier
+| `x`
+| asciimath:[x]
+| `<mi>x</mi>`
+
+| Multi-letter identifier
+| `xyz`
+| asciimath:[xyz]
+| `<mi>xyz</mi>`
+
+| Alphanumeric identifier
+| `x1`
+| asciimath:[x1]
+| `<mi>x1</mi>`
+
+| Integer / decimal / negative number
+| `3`, `12.34`, `-5`
+| asciimath:[3], asciimath:[12.34], asciimath:[-5]
+| `<mn>3</mn>`, `<mn>12.34</mn>`, `<mn>-5</mn>`
+
+| Quoted text (supports `\"`/`\\` escapes; outer spaces emit `<mspace width="1ex" />`)
+| `"if " x > 0`
+| asciimath:["if " x > 0]
+| `<mrow><mrow><mtext>if</mtext><mspace width="1ex" /></mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow>`
+
+| Functional text command
+| `text(hello)`
+| asciimath:[text(hello)]
+| `<mtext>hello</mtext>`
+
+| Horizontal juxtaposition
+| `2x + 3y`
+| asciimath:[2x + 3y]
+| `<mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi></mrow>`
+|===
+
+=== Fractions & Roots
+
+Slash fractions (`/`) bind tighter than horizontal juxtaposition (`1 + a / b` groups as `1 + (a/b)`), fold left-associatively (`a / b / c`), accept unary-minus denominators (`a / -b`), and automatically strip one layer of outer grouping `(...)`, `{...}`, or `{:...:}` from their numerator and denominator. Use `//` when you want an inline `/` operator rather than a stacked `<mfrac>`.
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Slash fraction
+| `a / b`
+| asciimath:[a / b]
+| `<mfrac><mi>a</mi><mi>b</mi></mfrac>`
+
+| Grouped fraction (outer parens stripped)
+| `(a + b) / (c + d)`
+| asciimath:[(a + b) / (c + d)]
+| `<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mi>c</mi><mo>+</mo><mi>d</mi></mrow></mfrac>`
+
+| Signed denominator
+| `1 / -x`
+| asciimath:[1 / -x]
+| `<mfrac><mn>1</mn><mrow><mo>-</mo><mi>x</mi></mrow></mfrac>`
+
+| Functional fraction
+| `frac(a)(b)`
+| asciimath:[frac(a)(b)]
+| `<mfrac><mi>a</mi><mi>b</mi></mfrac>`
+
+| Inline slash division
+| `a // b`
+| asciimath:[a // b]
+| `<mrow><mi>a</mi><mo>/</mo><mi>b</mi></mrow>`
+
+| Square root
+| `sqrt(x + 1)`
+| asciimath:[sqrt(x + 1)]
+| `<msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt>`
+
+| __n__-th root (`root(index)(radicand)`)
+| `root(3)(x)`
+| asciimath:[root(3)(x)]
+| `<mroot><mi>x</mi><mn>3</mn></mroot>`
+|===
+
+=== Subscripts, Superscripts & Primes
+
+Subscripts (`_`) and superscripts (`^`) strip one layer of outer grouping `(...)`, `{...}`, or `{:...:}` from the script operand. When attached to a xref:#large-operators[large or limit operator] (`sum`, `int`, `lim`, `min`, `max`, `inf`, `lub`, `glb`, etc.), `_` and `_...^...` automatically emit `<munder>` and `<munderover>` instead of `<msub>` and `<msubsup>`.
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Subscript
+| `x_i`, `x_(i+1)`
+| asciimath:[x_i], asciimath:[x_(i+1)]
+| `<msub><mi>x</mi><mi>i</mi></msub>`, `<msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub>`
+
+| Superscript
+| `x^2`, `x^(n+1)`
+| asciimath:[x^2], asciimath:[x^(n+1)]
+| `<msup><mi>x</mi><mn>2</mn></msup>`, `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>`
+
+| Combined sub-superscript
+| `x_i^2`
+| asciimath:[x_i^2]
+| `<msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup>`
+
+| Prime derivatives (`'`, `''`, `'''`, `''''`)
+| `f'`, `f''`, `f'''`
+| asciimath:[f'], asciimath:[f''], asciimath:[f''']
+| `<msup><mi>f</mi><mo>′</mo></msup>`, `<msup><mi>f</mi><mo>″</mo></msup>`, `<msup><mi>f</mi><mo>‴</mo></msup>`
+
+| Grouped & subscripted primes
+| `(x + y)'`, `x_0'`
+| asciimath:[(x + y)'], asciimath:[x_0']
+| `<msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>)</mo></mrow><mo>′</mo></msup>`, `<msubsup><mi>x</mi><mn>0</mn><mo>′</mo></msubsup>`
+|===
+
+=== Grouping & Outer-Paren Unwrapping Rules
+
+* *Standalone grouping* preserves visible fences: `(a + b)` renders `<mrow><mo>(</mo>…<mo>)</mo></mrow>`.
+* *Invisible grouping* `{: a + b :}` groups sub-expressions into `<mrow>` without emitting visible left or right fence glyphs.
+* *Operand unwrapping:* Fractions (`/` and `frac`), scripts (`_` and `^`), unary layout commands (`sqrt`, `hat`, `bb`, `cancel`, etc.), and binary layout commands (`root`, `overset`, `underset`, `stackrel`, `color`) strip *one* outer pair of `(...)`, `{...}`, or `{:...:}`. Wrapping twice—e.g. `sqrt((x))`—keeps the inner parentheses visible.
+* *Standard functions* (`sin(x)`, `log_2(x)`, `gcd(a, b)`) preserve their visible argument parentheses.
+
+== 2. Delimiters, Fences & Norms
+
+Left brackets (`(`, `[`, `{`, `(:`, `{:`, `\|__`, `\|~`) and right brackets (`)`, `]`, `}`, `:)`, `:}`, `__\|`, `~\|`) can be paired symmetrically or asymmetrically (for example, half-open intervals `[a, b)` or bra-ket notation `(: psi \|` using `{:` / `:}`).
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Parentheses
+| `(x)`
+| asciimath:[(x)]
+| `<mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow>`
+
+| Square brackets
+| `[x]`
+a|
+[stem]
+++++
+[x]
+++++
+| `<mrow><mo>[</mo><mi>x</mi><mo>]</mo></mrow>`
+
+| Curly braces
+| `{ x }`
+| asciimath:[{x}]
+| `<mrow><mo>{</mo><mi>x</mi><mo>}</mo></mrow>`
+
+| Angle brackets
+| `(: x :)`
+| asciimath:[(: x :)]
+| `<mrow><mo>⟨</mo><mi>x</mi><mo>⟩</mo></mrow>`
+
+| Invisible grouping fence
+| `{: x + y :}`
+| asciimath:[{: x + y :}]
+| `<mrow><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow></mrow>`
+
+| Asymmetric fences (e.g. half-open interval)
+| `[0, 1)`
+a|
+[stem]
+++++
+[0, 1)
+++++
+| `<mrow><mo>[</mo><mrow><mn>0</mn><mo>,</mo><mn>1</mn></mrow><mo>)</mo></mrow>`
+
+| Absolute value / cardinality
+| `\|x\|` or `abs(x)`
+| asciimath:[\|x\|]
+| `<mrow><mo>\|</mo><mi>x</mi><mo>\|</mo></mrow>`
+
+| Norm
+| `\|\|x\|\|` or `norm(x)`
+| asciimath:[\|\|x\|\|]
+| `<mrow><mo>∥</mo><mi>x</mi><mo>∥</mo></mrow>`
+
+| Floor
+| `\|__ x __\|` or `floor(x)`
+| asciimath:[\|__ x __\|]
+| `<mrow><mo>⌊</mo><mi>x</mi><mo>⌋</mo></mrow>`
+
+| Ceiling
+| `\|~ x ~\|` or `ceil(x)`
+| asciimath:[\|~ x ~\|]
+| `<mrow><mo>⌈</mo><mi>x</mi><mo>⌉</mo></mrow>`
+|===
+
+== 3. Matrices, Determinants & Piecewise Cases
+
+Comma-separated bracketed rows inside an outer delimiter pair automatically compile to `<mtable><mtr><mtd>…</mtd></mtr></mtable>`. Nested scalar expressions such as `((a + b))` remain nested parentheses rather than single-cell matrices, while `[[a, b]]` supports single-row (`1 × N`) row vectors.
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Bracketed matrix (`M × N` and `1 × N`)
+| `[[a, b], [c, d]]`, `[[a, b]]`
+a|
+[stem]
+++++
+[[a, b], [c, d]]
+++++
+| `<mrow><mo>[</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>]</mo></mrow>`
+
+| Parenthesized matrix
+| `((a, b), (c, d))`
+| asciimath:[((a, b), (c, d))]
+| `<mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow>`
+
+| Braced matrix
+| `{{a, b}, {c, d}}`
+| asciimath:[{{a, b}, {c, d}}]
+| `<mrow><mo>{</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>}</mo></mrow>`
+
+| Determinant (`\|(…)\|` or `\|[…]\|`)
+| `\|(a, b), (c, d)\|`
+| asciimath:[\|(a, b), (c, d)\|]
+| `<mrow><mo>\|</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>\|</mo></mrow>`
+
+| Piecewise / cases (`{ … :}`)
+| `f(x) = {(x^2, "if " x >= 0), (-x, "if " x < 0):}`
+| asciimath:[f(x) = {(x^2, "if " x >= 0), (-x, "if " x < 0):}]
+| `<mrow><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable>…</mtable></mrow></mrow>`
+
+| Unfenced table (`{: … :}`)
+| `{:(a, b), (c, d):}`
+| asciimath:[{:(a, b), (c, d):}]
+| `<mrow><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable></mrow>`
+|===
+
+== 4. Operators & Relations
+
+=== Arithmetic, Binary & Product Operators
+
+[.wide-table]
+|===
+| Operation | AsciiMath | Rendered | Generated MathML
+
+| Addition / Subtraction
+| `+`, `-`
+| asciimath:[+], asciimath:[-]
+| `<mo>+</mo>`, `<mo>-</mo>`
+
+| Asterisk / Multiplication
+| `*`
+| asciimath:[*]
+| `<mo>*</mo>`
+
+| Asterisk operator
+| `**` or `ast`
+| asciimath:[**]
+| `<mo>∗</mo>`
+
+| Star operator
+| `***` or `star`
+| asciimath:[***]
+| `<mo>⋆</mo>`
+
+| Cross multiplication
+| `xx` or `times`
+| asciimath:[xx]
+| `<mo>×</mo>`
+
+| Division sign
+| `-:` or `div`
+| asciimath:[-:]
+| `<mo>÷</mo>`
+
+| Inline slash
+| `//`
+| asciimath:[a // b]
+| `<mo>/</mo>`
+
+| Plus-minus / Minus-plus
+| `+-` or `pm`, `-+`
+| asciimath:[+-], asciimath:[-+]
+| `<mo>±</mo>`, `<mo>∓</mo>`
+
+| Centered dot
+| `cdot`
+| asciimath:[cdot]
+| `<mo>⋅</mo>`
+
+| Function composition
+| `@` or `circ`
+| asciimath:[@]
+| `<mo>∘</mo>`
+
+| Circled plus
+| `o+` or `oplus`
+| asciimath:[o+]
+| `<mo>⊕</mo>`
+
+| Circled minus
+| `o-` or `ominus`
+| asciimath:[o-]
+| `<mo>⊖</mo>`
+
+| Circled times
+| `ox` or `otimes`
+| asciimath:[ox]
+| `<mo>⊗</mo>`
+
+| Circled dot
+| `o.` or `odot`
+| asciimath:[o.]
+| `<mo>⊙</mo>`
+
+| Diamond operator
+| `><`
+| asciimath:[><]
+| `<mo>⋄</mo>`
+
+| Left semidirect product
+| `\|><` or `ltimes`
+| asciimath:[\|><]
+| `<mo>⋉</mo>`
+
+| Right semidirect product
+| `><\|` or `rtimes`
+| asciimath:[><\|]
+| `<mo>⋊</mo>`
+
+| Natural join / Bowtie
+| `\|><\|` or `bowtie`
+| asciimath:[\|><\|]
+| `<mo>⋈</mo>`
+
+| Punctuation, factorial & percent
+| `,`, `;`, `:`, `!`, `%`
+| asciimath:[n!], asciimath:[50%]
+| `<mo>,</mo>`, `<mo>;</mo>`, `<mo>:</mo>`, `<mo>!</mo>`, `<mo>%</mo>`
+|===
+
+=== Relational, Equivalence & Ordering Operators
+
+[.wide-table]
+|===
+| Relation | AsciiMath | Rendered | Generated MathML
+
+| Equal / Not equal
+| `=`, `!=` or `ne`
+| asciimath:[=], asciimath:[!=]
+| `<mo>=</mo>`, `<mo>≠</mo>`
+
+| Less than / Greater than
+| `<` or `lt`, `>` or `gt`
+| asciimath:[<], asciimath:[>]
+| `<mo>&lt;</mo>`, `<mo>&gt;</mo>`
+
+| Less / Greater than or equal
+| `<=` or `le`, `>=` or `ge`
+| asciimath:[<=], asciimath:[>=]
+| `<mo>≤</mo>`, `<mo>≥</mo>`
+
+| Much less / Much greater than
+| `<<` or `mlt`, `>>` or `mgt`
+| asciimath:[<<], asciimath:[>>]
+| `<mo>≪</mo>`, `<mo>≫</mo>`
+
+| Precedes / Succeeds
+| `-<` or `prec`, `>-` or `succ`
+| asciimath:[-<], asciimath:[>-]
+| `<mo>≺</mo>`, `<mo>≻</mo>`
+
+| Precedes / Succeeds or equal
+| `-<=` or `preceq`, `>-=` or `succeq`
+| asciimath:[-<=], asciimath:[>-=]
+| `<mo>⪯</mo>`, `<mo>⪰</mo>`
+
+| Approximately equal
+| `~~` or `approx`
+| asciimath:[~~]
+| `<mo>≈</mo>`
+
+| Congruent / Isomorphic
+| `~=` or `cong`
+| asciimath:[~=]
+| `<mo>≅</mo>`
+
+| Identically equivalent
+| `-=` or `equiv`
+| asciimath:[-=]
+| `<mo>≡</mo>`
+
+| Proportional to
+| `prop` or `propto`
+| asciimath:[prop]
+| `<mo>∝</mo>`
+|===
+
+[#large-operators]
+=== Large __N__-ary & Limit Operators
+
+When followed by `_` or `_...^...`, all operators in this table place limits directly underneath and above the symbol via `<munder>` and `<munderover>`.
+
+[.wide-table]
+|===
+| Operator | AsciiMath | Rendered Example | Generated MathML
+
+| Summation
+| `sum`
+| asciimath:[sum_(i=1)^n a_i]
+| `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| Product
+| `prod`
+| asciimath:[prod_(k=1)^n k]
+| `<munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| Integral
+| `int`
+| asciimath:[int_0^oo e^(-x) dx]
+| `<munderover><mo>∫</mo><mn>0</mn><mo>∞</mo></munderover>`
+
+| Contour integral
+| `oint`
+| asciimath:[oint_C F cdot dr]
+| `<munder><mo>∮</mo><mi>C</mi></munder>`
+
+| Double / Triple integral
+| `iint`, `iiint`
+| asciimath:[iint_D f dA], asciimath:[iiint_V f dV]
+| `<munder><mo>∬</mo><mi>D</mi></munder>`, `<munder><mo>∭</mo><mi>V</mi></munder>`
+
+| __N__-ary intersection
+| `nnn` or `bigcap`
+| asciimath:[nnn_(i=1)^n A_i]
+| `<munderover><mo>⋂</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| __N__-ary union
+| `uuu` or `bigcup`
+| asciimath:[uuu_(i=1)^n A_i]
+| `<munderover><mo>⋃</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| __N__-ary logical wedge
+| `^^^` or `bigwedge`
+| asciimath:[^^^_(i=1)^n P_i]
+| `<munderover><mo>⋀</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| __N__-ary logical vee
+| `vvv` or `bigvee`
+| asciimath:[vvv_(i=1)^n P_i]
+| `<munderover><mo>⋁</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>`
+
+| Limit
+| `lim`
+| asciimath:[lim_(x -> 0) (sin x)/x]
+| `<munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`
+
+| Minimum / Maximum
+| `min`, `max`
+| asciimath:[min_(x in S) f(x)], asciimath:[max_(x in S) f(x)]
+| `<munder><mo>min</mo>…</munder>`, `<munder><mo>max</mo>…</munder>`
+
+| Infimum / Lub / Glb
+| `inf`, `lub`, `glb`
+| asciimath:[inf_(x > 0) f(x)], asciimath:[lub_S], asciimath:[glb_S]
+| `<munder><mo>inf</mo>…</munder>`, `<munder><mo>lub</mo>…</munder>`, `<munder><mo>glb</mo>…</munder>`
+|===
+
+== 5. Logic, Set Theory & Arrows
+
+=== Logic & Proof Symbols
+
+[.wide-table]
+|===
+| Symbol | AsciiMath | Rendered | Generated MathML
+
+| Logical AND
+| `and`, `^^` or `wedge`
+| asciimath:[and]
+| `<mo>∧</mo>`
+
+| Logical OR
+| `or`, `vv` or `vee`
+| asciimath:[or]
+| `<mo>∨</mo>`
+
+| Logical NOT
+| `not` or `neg`
+| asciimath:[not]
+| `<mo>¬</mo>`
+
+| Implies
+| `=>` or `implies`
+| asciimath:[=>]
+| `<mo>⇒</mo>`
+
+| If and only if
+| `<=>` or `iff`
+| asciimath:[<=>]
+| `<mo>⇔</mo>`
+
+| Universal quantifier (For all)
+| `AA` or `forall`
+| asciimath:[AA]
+| `<mo>∀</mo>`
+
+| Existential quantifier (Exists)
+| `EE` or `exists`
+| asciimath:[EE]
+| `<mo>∃</mo>`
+
+| Does not exist
+| `!EE`
+| asciimath:[!EE]
+| `<mo>∄</mo>`
+
+| Top (Verum) / Bottom (Falsum)
+| `TT` or `top`, `_\|_` or `bot`
+| asciimath:[TT], asciimath:[_\|_]
+| `<mo>⊤</mo>`, `<mo>⊥</mo>`
+
+| Turnstile (Proves)
+| `\|--` or `vdash`
+| asciimath:[\|--]
+| `<mo>⊢</mo>`
+
+| Double turnstile (Models)
+| `\|==` or `models`
+| asciimath:[\|==]
+| `<mo>⊨</mo>`
+
+| Therefore / Because
+| `:.` or `therefore`, `:'` or `because`
+| asciimath:[:.], asciimath:[:']
+| `<mo>∴</mo>`, `<mo>∵</mo>`
+|===
+
+=== Set Theory & Number Sets
+
+[.wide-table]
+|===
+| Symbol | AsciiMath | Rendered | Generated MathML
+
+| Element of / Not element of
+| `in`, `!in` or `notin`
+| asciimath:[in], asciimath:[!in]
+| `<mo>∈</mo>`, `<mo>∉</mo>`
+
+| Contains as member
+| `ni`
+| asciimath:[ni]
+| `<mo>∋</mo>`
+
+| Proper subset / superset
+| `sub` or `subset`, `sup` or `supset`
+| asciimath:[sub], asciimath:[sup]
+| `<mo>⊂</mo>`, `<mo>⊃</mo>`
+
+| Subset / superset or equal
+| `sube` or `subseteq`, `supe` or `supseteq`
+| asciimath:[sube], asciimath:[supe]
+| `<mo>⊆</mo>`, `<mo>⊇</mo>`
+
+| Intersection / Union
+| `nn` or `cap`, `uu` or `cup`
+| asciimath:[nn], asciimath:[uu]
+| `<mo>∩</mo>`, `<mo>∪</mo>`
+
+| Set difference
+| `\\`
+| asciimath:[A \\ B]
+| `<mo>∖</mo>`
+
+| Empty set
+| `emptyset` or `O/`
+| asciimath:[O/]
+| `<mo>∅</mo>`
+
+| Blackboard-bold number sets
+| `CC`, `NN`, `QQ`, `RR`, `ZZ`
+| asciimath:[CC], asciimath:[NN], asciimath:[QQ], asciimath:[RR], asciimath:[ZZ]
+| `<mi>ℂ</mi>`, `<mi>ℕ</mi>`, `<mi>ℚ</mi>`, `<mi>ℝ</mi>`, `<mi>ℤ</mi>`
+|===
+
+=== Arrows & Geometric Shapes
+
+[.wide-table]
+|===
+| Symbol | AsciiMath | Rendered | Generated MathML
+
+| Right arrow
+| `->`, `rarr` or `rightarrow`
+| asciimath:[->]
+| `<mo>→</mo>`
+
+| Left arrow
+| `<-`, `larr`, `leftarrow` or `gets`
+| asciimath:[<-]
+| `<mo>←</mo>`
+
+| Left-right arrow
+| `<->`, `harr` or `leftrightarrow`
+| asciimath:[<->]
+| `<mo>↔</mo>`
+
+| Up / Down arrow
+| `uarr` or `uparrow`, `darr` or `downarrow`
+| asciimath:[uarr], asciimath:[darr]
+| `<mo>↑</mo>`, `<mo>↓</mo>`
+
+| Maps to
+| `\|->`
+| asciimath:[\|->]
+| `<mo>↦</mo>`
+
+| Injective arrow (with tail)
+| `>->` or `rightarrowtail`
+| asciimath:[>->]
+| `<mo>↣</mo>`
+
+| Surjective two-headed arrow
+| `->>` or `twoheadrightarrow`
+| asciimath:[->>]
+| `<mo>↠</mo>`
+
+| Bijective two-headed arrow with tail
+| `>->>` or `twoheadrightarrowtail`
+| asciimath:[>->>]
+| `<mo>⤖</mo>`
+
+| Double right / left arrow
+| `=>`, `rArr` or `Rightarrow`; `lArr` or `Leftarrow`
+| asciimath:[rArr], asciimath:[lArr]
+| `<mo>⇒</mo>`, `<mo>⇐</mo>`
+
+| Double left-right arrow
+| `<=>`, `hArr` or `Leftrightarrow`
+| asciimath:[hArr]
+| `<mo>⇔</mo>`
+
+| Double up / down arrow
+| `uArr` or `Uparrow`, `dArr` or `Downarrow`
+| asciimath:[uArr], asciimath:[dArr]
+| `<mo>⇑</mo>`, `<mo>⇓</mo>`
+
+| Angle / Triangle / Frown
+| `/_`, `/_\` or `triangle`, `frown`
+| asciimath:[/_], asciimath:[/_\], asciimath:[frown]
+| `<mo>∠</mo>`, `<mo>△</mo>`, `<mo>⌢</mo>`
+
+| Diamond & Square shapes
+| `diamond`, `square`
+| asciimath:[diamond], asciimath:[square]
+| `<mo>◇</mo>`, `<mo>□</mo>`
+|===
+
+== 6. Greek Letters, Constants & Spacing
+
+=== Lowercase Greek Alphabet & Variants
+
+[.wide-table]
+|===
+| AsciiMath | Glyph | MathML | AsciiMath | Glyph | MathML
+
+| `alpha` | asciimath:[alpha] | `<mi>α</mi>`
+| `nu` | asciimath:[nu] | `<mi>ν</mi>`
+
+| `beta` | asciimath:[beta] | `<mi>β</mi>`
+| `xi` | asciimath:[xi] | `<mi>ξ</mi>`
+
+| `gamma` | asciimath:[gamma] | `<mi>γ</mi>`
+| `pi` | asciimath:[pi] | `<mi>π</mi>`
+
+| `delta` | asciimath:[delta] | `<mi>δ</mi>`
+| `rho` | asciimath:[rho] | `<mi>ρ</mi>`
+
+| `epsilon` | asciimath:[epsilon] | `<mi>ε</mi>`
+| `sigma` | asciimath:[sigma] | `<mi>σ</mi>`
+
+| `varepsilon` | asciimath:[varepsilon] | `<mi>ɛ</mi>`
+| `tau` | asciimath:[tau] | `<mi>τ</mi>`
+
+| `zeta` | asciimath:[zeta] | `<mi>ζ</mi>`
+| `upsilon` | asciimath:[upsilon] | `<mi>υ</mi>`
+
+| `eta` | asciimath:[eta] | `<mi>η</mi>`
+| `phi` | asciimath:[phi] | `<mi>φ</mi>`
+
+| `theta` | asciimath:[theta] | `<mi>θ</mi>`
+| `varphi` | asciimath:[varphi] | `<mi>ϕ</mi>`
+
+| `vartheta` | asciimath:[vartheta] | `<mi>ϑ</mi>`
+| `chi` | asciimath:[chi] | `<mi>χ</mi>`
+
+| `iota` | asciimath:[iota] | `<mi>ι</mi>`
+| `psi` | asciimath:[psi] | `<mi>ψ</mi>`
+
+| `kappa` | asciimath:[kappa] | `<mi>κ</mi>`
+| `omega` | asciimath:[omega] | `<mi>ω</mi>`
+
+| `lambda` | asciimath:[lambda] | `<mi>λ</mi>`
+| `mu` | asciimath:[mu] | `<mi>μ</mi>`
+|===
+
+=== Uppercase Greek Letters
+
+Uppercase Greek letters whose glyphs are visually distinct from Latin capitals map to their Greek Unicode code points; remaining uppercase letters (`A`, `B`, `E`, etc.) parse as standard Latin `<mi>` capitals.
+
+[.wide-table]
+|===
+| AsciiMath | Glyph | MathML | AsciiMath | Glyph | MathML
+
+| `Gamma` | asciimath:[Gamma] | `<mi>Γ</mi>`
+| `Pi` | asciimath:[Pi] | `<mi>Π</mi>`
+
+| `Delta` | asciimath:[Delta] | `<mi>Δ</mi>`
+| `Sigma` | asciimath:[Sigma] | `<mi>Σ</mi>`
+
+| `Theta` | asciimath:[Theta] | `<mi>Θ</mi>`
+| `Phi` | asciimath:[Phi] | `<mi>Φ</mi>`
+
+| `Lambda` | asciimath:[Lambda] | `<mi>Λ</mi>`
+| `Psi` | asciimath:[Psi] | `<mi>Ψ</mi>`
+
+| `Xi` | asciimath:[Xi] | `<mi>Ξ</mi>`
+| `Omega` | asciimath:[Omega] | `<mi>Ω</mi>`
+|===
+
+=== Calculus Symbols, Constants, Ellipses & Spaces
+
+[.wide-table]
+|===
+| Symbol | AsciiMath | Rendered | Generated MathML
+
+| Infinity
+| `oo` or `infty`
+| asciimath:[oo]
+| `<mo>∞</mo>`
+
+| Partial derivative
+| `del` or `partial`
+| asciimath:[(del f) / (del x)]
+| `<mo>∂</mo>`
+
+| Nabla / Gradient
+| `grad` or `nabla`
+| asciimath:[grad xx F]
+| `<mo>∇</mo>`
+
+| Aleph (cardinal)
+| `aleph`
+| asciimath:[aleph_0]
+| `<mo>ℵ</mo>`
+
+| Reduced Planck constant
+| `hbar`
+| asciimath:[hbar]
+| `<mo>ℏ</mo>`
+
+| Dagger / Double dagger
+| `dag`, `ddag`
+| asciimath:[A^dag], asciimath:[B^ddag]
+| `<mo>†</mo>`, `<mo>‡</mo>`
+
+| Ellipses (centered, vertical, diagonal)
+| `cdots`, `vdots`, `ddots`
+| asciimath:[cdots], asciimath:[vdots], asciimath:[ddots]
+| `<mo>⋯</mo>`, `<mo>⋮</mo>`, `<mo>⋱</mo>`
+
+| Horizontal math spaces (`1em`, `2em`)
+| `quad`, `qquad`
+| asciimath:[x quad y qquad z]
+| `<mspace width="1em" />`, `<mspace width="2em" />`
+|===
+
+== 7. Standard Mathematical Functions
+
+Standard mathematical functions emit upright `<mo>` operator elements and support parenthesized arguments (`sin(x)`), bare arguments (`sin x`), function powers/subscripts (`sin^2(x)`, `log_2(x)`, `log_2^k(x)`), and standalone function names (`ker = sin`).
+
+[.wide-table]
+|===
+| Category | Supported Function Names | Example | Generated MathML
+
+| Trigonometric
+| `sin`, `cos`, `tan`, `cot`, `sec`, `csc`
+| asciimath:[sin^2(theta) + cos^2(theta) = 1]
+| `<mrow><msup><mo>sin</mo><mn>2</mn></msup><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow>…</mrow>`
+
+| Inverse trigonometric
+| `arcsin`, `arccos`, `arctan`, `arcsec`, `arccsc`, `arccot`
+| asciimath:[arctan(y / x)]
+| `<mrow><mo>arctan</mo><mrow><mo>(</mo><mfrac><mi>y</mi><mi>x</mi></mfrac><mo>)</mo></mrow></mrow>`
+
+| Hyperbolic
+| `sinh`, `cosh`, `tanh`, `sech`, `csch`, `coth`
+| asciimath:[cosh^2(x) - sinh^2(x) = 1]
+| `<mrow><msup><mo>cosh</mo><mn>2</mn></msup><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow>…</mrow>`
+
+| Logarithmic & exponential
+| `ln`, `log`, `exp`
+| asciimath:[log_2(n)], asciimath:[exp(-x^2)]
+| `<mrow><msub><mo>log</mo><mn>2</mn></msub><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mrow>`
+
+| Algebraic & number-theoretic
+| `det`, `dim`, `mod`, `gcd`, `lcm`
+| asciimath:[gcd(a, b) cdot lcm(a, b)]
+| `<mrow><mo>gcd</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><mo>)</mo></mrow>…</mrow>`
+|===
+
+== 8. Accents, Font Styles & Layout Commands
+
+=== Accents, Braces, Arcs & Cancellation
+
+[.wide-table]
+|===
+| Decoration | AsciiMath | Rendered | Generated MathML
+
+| Hat
+| `hat(x)` or `hat x`
+| asciimath:[hat(x)]
+| `<mover><mi>x</mi><mo>̂</mo></mover>`
+
+| Overbar
+| `bar(x)` or `bar x`
+| asciimath:[bar(x)]
+| `<mover><mi>x</mi><mo>̄</mo></mover>`
+
+| Vector arrow
+| `vec(v)` or `vec v`
+| asciimath:[vec(v)]
+| `<mover><mi>v</mi><mo>⃗</mo></mover>`
+
+| Tilde
+| `tilde(x)` or `tilde x`
+| asciimath:[tilde(x)]
+| `<mover><mi>x</mi><mo>̃</mo></mover>`
+
+| Single / Double time-derivative dot
+| `dot(x)`, `ddot(x)`
+| asciimath:[dot(x)], asciimath:[ddot(x)]
+| `<mover><mi>x</mi><mo>̇</mo></mover>`, `<mover><mi>x</mi><mo>̈</mo></mover>`
+
+| Underline
+| `ul(x + y)`
+| asciimath:[ul(x + y)]
+| `<munder><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>̱</mo></munder>`
+
+| Underbrace (supports `_` label)
+| `ubrace(x + cdots + x)_("k times")` or `underbrace(...)`
+| asciimath:[ubrace(x + cdots + x)_("k times")]
+| `<munder><munder><mrow>…</mrow><mo>⏟</mo></munder><mtext>k times</mtext></munder>`
+
+| Overbrace (supports `^` label)
+| `obrace(a + b)^("sum")` or `overbrace(...)`
+| asciimath:[obrace(a + b)^("sum")]
+| `<mover><mover><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⏞</mo></mover><mtext>sum</mtext></mover>`
+
+| Overarc / Overparen
+| `overarc(AB)` or `overparen(AB)`
+| asciimath:[overarc(AB)]
+| `<mover><mi>AB</mi><mo>⌒</mo></mover>`
+
+| Diagonal strikeout / Cancel
+| `cancel(x + 1)`
+| asciimath:[cancel(x + 1)]
+| `<menclose notation="updiagonalstrike"><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></menclose>`
+|===
+
+=== Font Variants (`mathvariant`)
+
+[.wide-table]
+|===
+| Font Style | AsciiMath | Rendered | Generated MathML
+
+| Bold
+| `bb(x)` or `mathbf(x)`
+| asciimath:[bb(x)]
+| `<mstyle mathvariant="bold"><mi>x</mi></mstyle>`
+
+| Double-struck (Blackboard bold)
+| `bbb(R)` or `mathbb(R)`
+| asciimath:[bbb(R)]
+| `<mstyle mathvariant="double-struck"><mi>R</mi></mstyle>`
+
+| Calligraphic / Script
+| `cc(L)` or `mathcal(L)`
+| asciimath:[cc(L)]
+| `<mstyle mathvariant="script"><mi>L</mi></mstyle>`
+
+| Fraktur
+| `fr(g)` or `mathfrak(g)`
+| asciimath:[fr(g)]
+| `<mstyle mathvariant="fraktur"><mi>g</mi></mstyle>`
+
+| Sans-serif
+| `sf(A)` or `mathsf(A)`
+| asciimath:[sf(A)]
+| `<mstyle mathvariant="sans-serif"><mi>A</mi></mstyle>`
+
+| Monospace / Typewriter
+| `tt(code)` or `mathtt(code)`
+| asciimath:[tt(code)]
+| `<mstyle mathvariant="monospace"><mi>code</mi></mstyle>`
+
+| Upright / Roman
+| `rm(d)`
+| asciimath:[rm(d)]
+| `<mstyle mathvariant="normal"><mi>d</mi></mstyle>`
+|===
+
+=== Stacking & Color Commands
+
+Binary layout commands take their modifier/annotation argument first and the base expression second, matching standard AsciiMath (`overset(top)(base)`, `color(red)(expr)`).
+
+[.wide-table]
+|===
+| Construct | AsciiMath | Rendered | Generated MathML
+
+| Overset / Stackrel
+| `overset("def")(=)` or `stackrel("def")(=)`
+| asciimath:[overset("def")(=)]
+| `<mover><mo>=</mo><mtext>def</mtext></mover>`
+
+| Underset
+| `underset(x -> 0)(->)`
+| asciimath:[underset(x -> 0)(->)]
+| `<munder><mo>→</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`
+
+| Color styling
+| `color(crimson)(x^2 + 1)`
+| asciimath:[color(crimson)(x^2 + 1)]
+| `<mstyle mathcolor="crimson"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow></mstyle>`
+|===

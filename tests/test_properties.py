@@ -67,10 +67,9 @@ matrix_strategy = st.lists(matrix_row, min_size=1, max_size=3).map(
 valid_formulas = st.one_of(asciimath_expr_strategy, matrix_strategy)
 
 
-# ── Property 1 - 8: Minimum Required Invariants ───────────────────────────────
+# ── Core Robustness & XML Validity Invariants ────────────────────────────────
 
 
-# Property 1: convert() with strict=False never raises on ANY unicode input
 @given(st.text())
 def test_convert_never_raises(formula):
     result = convert(formula)
@@ -78,7 +77,6 @@ def test_convert_never_raises(formula):
     assert isinstance(result, MathMLResult)
 
 
-# Property 2: convert() always returns valid, parseable XML
 @given(st.text())
 def test_convert_always_valid_xml(formula):
     result = convert(formula)
@@ -86,7 +84,6 @@ def test_convert_always_valid_xml(formula):
     assert root.tag == "math" or root.tag.endswith("}math")
 
 
-# Property 3: convert_to_element() always returns ET.Element with tag 'math'
 @given(st.text())
 def test_convert_to_element_always_returns_element(formula):
     elem = convert_to_element(formula)
@@ -94,7 +91,6 @@ def test_convert_to_element_always_returns_element(formula):
     assert elem.tag == "math"
 
 
-# Property 4: display="block" on arbitrary input always produces valid XML
 @given(st.text())
 def test_display_block_arbitrary_input_valid_xml(formula):
     result = convert(formula, display="block")
@@ -103,14 +99,12 @@ def test_display_block_arbitrary_input_valid_xml(formula):
     assert isinstance(result, str)
 
 
-# Property 5: MathMLResult._repr_html_() always returns the same string as the result
 @given(st.text())
 def test_mathmlresult_repr_html_is_self(formula):
     result = convert(formula)
     assert result._repr_html_() == result
 
 
-# Property 6: _repr_mimebundle_ always contains text/html and text/plain
 @given(st.text())
 def test_mathmlresult_repr_mimebundle_keys(formula):
     result = convert(formula)
@@ -119,14 +113,12 @@ def test_mathmlresult_repr_mimebundle_keys(formula):
     assert "text/plain" in bundle
 
 
-# Property 7: convert() output with xmlns=None has no xmlns attribute
 @given(st.text())
 def test_convert_to_element_no_xmlns(formula):
     elem = convert_to_element(formula, xmlns=None)
     assert "xmlns" not in elem.attrib
 
 
-# Property 8: AsciiMathSyntaxError raised for strict=True (on formulas that would fail)
 @given(st.sampled_from(["(", ")", "[", "{", "(:", "{:", "|__", "|~"]))
 def test_strict_raises_syntax_error_unbalanced(formula):
     with pytest.raises(AsciiMathSyntaxError):

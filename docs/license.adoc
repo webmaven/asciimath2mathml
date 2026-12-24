@@ -1,0 +1,14 @@
+= License
+:nav_order: 95
+:idprefix:
+:idseparator: -
+
+`asciimath2mathml` is distributed under the *MIT License*.
+
+NOTE: Although maintained alongside the link:https://github.com/webmaven/asciidoctrine[AsciiDoctrine] ecosystem (whose AsciiDoc parser, toolchain, and static site generator packages are licensed under Apache-2.0), `asciimath2mathml` is intentionally published under the permissive *MIT License* as a standalone, general-purpose AsciiMath-to-MathML compiler and peer to `latex2mathml`.
+
+== MIT License Text
+
+....
+include::../LICENSE[]
+....

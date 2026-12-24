@@ -373,9 +373,16 @@ asciimath2mathml/
     ├── performance/
     │   ├── __init__.py
     │   └── test_benchmark.py      # Core execution profiling loops
-    └── unit/
-        ├── __init__.py
-        └── test_assertions.py     # Structural XML validation map
+    ├── test_accents_styles_layout.py
+    ├── test_cli.py
+    ├── test_core_api.py
+    ├── test_delimiters_and_matrices.py
+    ├── test_fractions_roots_scripts.py
+    ├── test_functions_and_bigops.py
+    ├── test_grammar_sync.py
+    ├── test_greek_and_constants.py
+    ├── test_operators_and_relations.py
+    └── test_properties.py
 
 
 To seamlessly bridge the gap between AsciiDoctrine's AST outputs and your template layer, the rendering logic must be embedded directly inside AsciiDoctype.

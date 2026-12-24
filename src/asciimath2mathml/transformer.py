@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from types import MappingProxyType
 
 from lark import Token, Transformer
 
-_Child = ET.Element | Token | str | list[ET.Element]
+_ScriptSpec = tuple[str, list[ET.Element]]
+_Child = ET.Element | Token | str | list[ET.Element] | _ScriptSpec
+
+_TEXT_ESCAPE_RE = re.compile(r'\\(["\\])')
 
 _LEFT_BRACKET_MAP: MappingProxyType[str, str] = MappingProxyType(
     {
@@ -25,6 +29,10 @@ _RIGHT_BRACKET_MAP: MappingProxyType[str, str] = MappingProxyType(
         "__|": "⌋",
         "~|": "⌉",
     }
+)
+
+_SYMMETRIC_ROW_BRACKETS: frozenset[tuple[str, str]] = frozenset(
+    {("(", ")"), ("[", "]"), ("{", "}")}
 )
 
 _ACCENT_MAP: MappingProxyType[str, str] = MappingProxyType(
@@ -58,9 +66,34 @@ _STYLE_MAP: MappingProxyType[str, str] = MappingProxyType(
 
 _PRIME_MAP: MappingProxyType[int, str] = MappingProxyType({1: "′", 2: "″", 3: "‴"})
 
+_SPACE_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "quad": "1em",
+        "qquad": "2em",
+    }
+)
+
+_LARGE_OP_IDENT_MAP: MappingProxyType[str, str] = MappingProxyType(
+    {
+        "sum": "∑",
+        "prod": "∏",
+        "int": "∫",
+        "oint": "∮",
+        "iint": "∬",
+        "iiint": "∭",
+        "lim": "lim",
+        "min": "min",
+        "max": "max",
+        "inf": "inf",
+        "lub": "lub",
+        "glb": "glb",
+    }
+)
+
 _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
     {
         "oo": "∞",
+        "//": "/",
         "->": "→",
         "=>": "⇒",
         "<-": "←",
@@ -95,14 +128,12 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "cup": "∪",
         "emptyset": "∅",
         "prop": "∝",
-        # Comparison & misc operators
         "<<": "≪",
         ">>": "≫",
         "cdot": "⋅",
         "uarr": "↑",
         "darr": "↓",
         "!EE": "∄",
-        # Double-arrow aliases (lArr / Leftarrow family)
         "lArr": "⇐",
         "Leftarrow": "⇐",
         "rArr": "⇒",
@@ -113,7 +144,6 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "Downarrow": "⇓",
         "hArr": "⇔",
         "Leftrightarrow": "⇔",
-        # Tier 1.1 relational & binary operators
         "!=": "≠",
         "~=": "≅",
         "-<": "≺",
@@ -123,6 +153,7 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "mlt": "≪",
         "mgt": "≫",
         "o+": "⊕",
+        "o-": "⊖",
         "ox": "⊗",
         "o.": "⊙",
         "@": "∘",
@@ -132,14 +163,17 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "TT": "⊤",
         "**": "∗",
         "***": "⋆",
-        # Tier 1.2 ellipses, constants & geometric shapes
         "cdots": "⋯",
         "vdots": "⋮",
         "ddots": "⋱",
         "aleph": "ℵ",
+        "hbar": "ℏ",
+        "dag": "†",
+        "ddag": "‡",
+        ":.": "∴",
+        ":'": "∵",
         "diamond": "◇",
         "square": "□",
-        # Tier 1.4 Standard TeX command aliases
         "times": "×",
         "div": "÷",
         "pm": "±",
@@ -162,14 +196,12 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "supset": "⊃",
         "subseteq": "⊆",
         "supseteq": "⊇",
-        # Tier 2.1 Arrow aliases & variants
         "rarr": "→",
         "larr": "←",
         "harr": "↔",
         ">->": "↣",
         "->>": "↠",
         ">->>": "⤖",
-        # Tier 2.2 Turnstiles, semidirect & geometry
         "|--": "⊢",
         "|==": "⊨",
         "|><": "⋉",
@@ -178,7 +210,6 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "/_": "∠",
         "/_\\": "△",
         "frown": "⌢",
-        # Tier 3.2 N-ary Big Operators
         "nnn": "⋂",
         "bigcap": "⋂",
         "uuu": "⋃",
@@ -187,17 +218,15 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "bigwedge": "⋀",
         "vvv": "⋁",
         "bigvee": "⋁",
-        # AsciiMath.org TeX alternative aliases
-        # Logic/Lattice
         "bot": "⊥",
         "top": "⊤",
         "vdash": "⊢",
         "models": "⊨",
         "wedge": "∧",
         "vee": "∨",
-        # Binary & Relational
         "circ": "∘",
         "oplus": "⊕",
+        "ominus": "⊖",
         "otimes": "⊗",
         "odot": "⊙",
         "ltimes": "⋉",
@@ -214,7 +243,6 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
         "ast": "∗",
         "star": "⋆",
         "triangle": "△",
-        # Arrows
         "rightarrow": "→",
         "leftarrow": "←",
         "leftrightarrow": "↔",
@@ -229,445 +257,483 @@ _SYMBOL_MAP: MappingProxyType[str, str] = MappingProxyType(
 
 _SPECIAL_IDENT_MAP: MappingProxyType[str, str] = MappingProxyType(
     {
-        # Tier 1.2 Blackboard bold number sets
         "CC": "ℂ",
         "NN": "ℕ",
         "QQ": "ℚ",
         "RR": "ℝ",
         "ZZ": "ℤ",
-        # Tier 1.3 Greek symbol variants
+        "alpha": "α",
+        "beta": "β",
+        "gamma": "γ",
+        "delta": "δ",
+        "epsilon": "ε",
         "varepsilon": "ɛ",
+        "zeta": "ζ",
+        "eta": "η",
+        "theta": "θ",
         "vartheta": "ϑ",
+        "iota": "ι",
+        "kappa": "κ",
+        "lambda": "λ",
+        "mu": "μ",
+        "nu": "ν",
+        "xi": "ξ",
+        "pi": "π",
+        "rho": "ρ",
+        "sigma": "σ",
+        "tau": "τ",
+        "upsilon": "υ",
+        "phi": "φ",
         "varphi": "ϕ",
+        "chi": "χ",
+        "psi": "ψ",
+        "omega": "ω",
+        "Gamma": "Γ",
+        "Delta": "Δ",
+        "Theta": "Θ",
+        "Lambda": "Λ",
+        "Xi": "Ξ",
+        "Pi": "Π",
+        "Sigma": "Σ",
+        "Phi": "Φ",
+        "Psi": "Ψ",
+        "Omega": "Ω",
     }
 )
 
 
+def _prime_mo(prime_token: Token | str) -> ET.Element:
+    prime_text = str(prime_token)
+    count = len(prime_text)
+    el = ET.Element("mo")
+    el.text = _PRIME_MAP.get(count, "′" * count)
+    return el
+
+
+def _pack_elements(items: list[ET.Element]) -> ET.Element:
+    if len(items) == 1:
+        return items[0]
+    row = ET.Element("mrow")
+    row.extend(items)
+    return row
+
+
+def _build_text_element(raw_text: str) -> ET.Element:
+    """Build `<mtext>`, emitting `<mspace width="1ex"/>` for outer spaces per AsciiMath."""
+    if not raw_text:
+        el = ET.Element("mtext")
+        el.text = ""
+        return el
+    has_leading = raw_text.startswith(" ")
+    has_trailing = raw_text.endswith(" ")
+    core = raw_text.strip(" ")
+    if not core:
+        return ET.Element("mspace", width="1ex")
+    mtext = ET.Element("mtext")
+    mtext.text = core
+    if not has_leading and not has_trailing:
+        return mtext
+    row = ET.Element("mrow")
+    if has_leading:
+        ET.SubElement(row, "mspace", width="1ex")
+    row.append(mtext)
+    if has_trailing:
+        ET.SubElement(row, "mspace", width="1ex")
+    return row
+
+
 class MathMLTransformer(Transformer[Token, ET.Element]):
-    """Stateless transformation specification for AsciiMath AST to ElementTree."""
-
-    def start(self, children: list[_Child]) -> ET.Element:
-        """Pass the accumulated nodes upward natively."""
-        # Filter out any non-Element children (shouldn't happen at top level)
-        elements = [c for c in children if isinstance(c, ET.Element)]
-        if len(elements) == 1:
-            return elements[0]
-        row = ET.Element("mrow")
-        row.extend(elements)
-        return row
-
-    def expr(self, children: list[_Child]) -> ET.Element:
-        """Handles horizontal sequencing and fraction boundaries."""
-        # Filter to only Elements
-        elements = [c for c in children if isinstance(c, ET.Element)]
-
-        if len(elements) == 1:
-            return elements[0]
-
-        # Differentiate fraction division syntax mappings
-        # Check if there's a DIV token among the original children
-        div_tokens = [c for c in children if isinstance(c, Token) and c.type == "DIV"]
-        if len(div_tokens) > 0 and len(elements) >= 2:
-            # Division: first element is numerator, last is denominator
-            frac = ET.Element("mfrac")
-            frac.append(elements[0])
-            frac.append(elements[-1])
-            return frac
-
-        row = ET.Element("mrow")
-        row.extend(elements)
-        return row
-
-    def inter_expr(self, children: list[_Child]) -> ET.Element:
-        """Pass through the single expression or handle subscript/superscript."""
-        elements = [c for c in children if isinstance(c, ET.Element)]
-        if len(elements) == 1:
-            return elements[0]
-        # For sub/sup combinations that got flattened, wrap in mrow
-        row = ET.Element("mrow")
-        row.extend(elements)
-        return row
-
-    def simple_expr(self, children: list[_Child]) -> ET.Element:
-        """Pass through single expressions."""
-        elements = [c for c in children if isinstance(c, ET.Element)]
-        if len(elements) == 1:
-            return elements[0]
-        # Multiple elements - wrap in mrow
-        row = ET.Element("mrow")
-        row.extend(elements)
-        return row
+    """Transformation specification for AsciiMath AST to MathML ElementTree."""
 
     _UNDER_OPS: frozenset[str] = frozenset(
-        {"∑", "∏", "∫", "∮", "lim", "∬", "∭", "⋂", "⋃", "⋀", "⋁"}
+        {
+            "∑",
+            "∏",
+            "∫",
+            "∮",
+            "∬",
+            "∭",
+            "⋂",
+            "⋃",
+            "⋀",
+            "⋁",
+            "lim",
+            "min",
+            "max",
+            "inf",
+            "lub",
+            "glb",
+        }
     )
 
-    def sub(self, children: list[_Child]) -> ET.Element:
-        """Structural layout mapping for single subscripts."""
-        # Filter out SUB token - children are [atom, SUB, atom]
-        atoms = [c for c in children if isinstance(c, ET.Element)]
+    def __init__(self) -> None:
+        super().__init__()
+        # Hold strong refs alongside metadata so CPython never reuses `id()` mid-transform.
+        self._removable_groups: dict[int, tuple[ET.Element, ET.Element]] = {}
+        self._expr_items: dict[int, tuple[ET.Element, list[ET.Element]]] = {}
+        self._comma_ids: dict[int, ET.Element] = {}
+        self._row_groups: dict[int, tuple[ET.Element, str, list[ET.Element]]] = {}
+        self._underover_elems: dict[int, ET.Element] = {}
 
-        # Check if base is a large operator or lim (uses munder for subscript)
-        base = atoms[0]
-        is_large_op = False
-        if base.tag == "mo":
-            op_text = base.text if base.text else ""
-            is_large_op = op_text in self._UNDER_OPS
+    def _unwrap_group(self, elem: ET.Element) -> ET.Element:
+        """Strip one layer of outer grouping `(...)` or `{...}` per AsciiMath spec."""
+        entry = self._removable_groups.get(id(elem))
+        return entry[1] if entry is not None else elem
 
-        if is_large_op:
-            # Use munder for large operators and lim
-            sub_node = ET.Element("munder")
-            sub_node.append(atoms[0])  # Operator
-            sub_node.append(atoms[1])  # Limit (under)
-        else:
-            # Use msub for regular expressions
-            sub_node = ET.Element("msub")
-            sub_node.append(atoms[0])  # Base element
-            sub_node.append(atoms[1])  # Subscript value
+    def _get_items(self, elem: ET.Element) -> list[ET.Element]:
+        entry = self._expr_items.get(id(elem))
+        return entry[1] if entry is not None else [elem]
 
-        return sub_node
+    def _split_top_commas(self, items: list[ET.Element]) -> list[list[ET.Element]] | None:
+        """Split direct `expr` items on top-level `,` tokens; return `None` if malformed."""
+        segments: list[list[ET.Element]] = []
+        curr: list[ET.Element] = []
+        for item in items:
+            if id(item) in self._comma_ids:
+                if not curr:
+                    return None
+                segments.append(curr)
+                curr = []
+            else:
+                curr.append(item)
+        if not curr:
+            return None
+        segments.append(curr)
+        return segments
 
-    def sup(self, children: list[_Child]) -> ET.Element:
-        """Structural layout mapping for single superscripts."""
-        # Filter out SUP token - children are [atom, SUP, atom]
-        atoms = [c for c in children if isinstance(c, ET.Element)]
-        sup_node = ET.Element("msup")
-        sup_node.append(atoms[0])  # Base element
-        sup_node.append(atoms[1])  # Exponent value
-        return sup_node
-
-    def sub_sup(self, children: list[_Child]) -> ET.Element:
-        """Structural layout mapping for combined dual scripts."""
-        # Filter out SUB/SUP tokens - children are [atom, SUB, atom, SUP, atom]
-        atoms = [c for c in children if isinstance(c, ET.Element)]
-
-        # Check if base is a large operator (sum, prod, int, oint, lim, iint, iiint, big operators)
-        base = atoms[0]
-        is_large_op = False
-        if base.tag == "mo":
-            op_text = base.text if base.text else ""
-            is_large_op = op_text in self._UNDER_OPS
-
-        if is_large_op:
-            # Use munderover for large operators
-            subsup_node = ET.Element("munderover")
-            subsup_node.append(atoms[0])  # Operator
-            subsup_node.append(atoms[1])  # Lower limit (under)
-            subsup_node.append(atoms[2])  # Upper limit (over)
-        else:
-            # Use msubsup for regular expressions
-            subsup_node = ET.Element("msubsup")
-            subsup_node.append(atoms[0])  # Base element
-            subsup_node.append(atoms[1])  # Subscript value
-            subsup_node.append(atoms[2])  # Exponent value
-
-        return subsup_node
-
-    def grouped(self, children: list[_Child]) -> ET.Element:
-        """Wraps enclosed expressions securely within brackets.
-
-        children layout after transformation:
-          [str (left), ET.Element (expr), str (right)]
-        The bracket strings come from the left_bracket / right_bracket methods.
-        """
+    def expr(self, children: list[_Child]) -> ET.Element:
+        """Combine horizontal terms and record top-level item lists for matrix detection."""
+        elements = [c for c in children if isinstance(c, ET.Element)]
+        if len(elements) == 1:
+            return elements[0]
         row = ET.Element("mrow")
-
-        # Separate bracket strings from the inner ET.Element
-        bracket_strings = [c for c in children if isinstance(c, str)]
-        inner_expr = next((c for c in children if isinstance(c, ET.Element)), None)
-
-        left_b = bracket_strings[0] if bracket_strings else "("
-        right_b = bracket_strings[1] if len(bracket_strings) > 1 else ")"
-
-        # Map AsciiMath bracket notation to Unicode/invisible display glyphs
-        left_display = _LEFT_BRACKET_MAP.get(left_b, left_b)
-        right_display = _RIGHT_BRACKET_MAP.get(right_b, right_b)
-
-        if left_display:
-            left_op = ET.SubElement(row, "mo")
-            left_op.text = left_display
-
-        if inner_expr is not None:
-            row.append(inner_expr)
-
-        if right_display:
-            right_op = ET.SubElement(row, "mo")
-            right_op.text = right_display
-
+        row.extend(elements)
+        self._expr_items[id(row)] = (row, elements)
         return row
 
-    def left_bracket(self, children: list[_Child]) -> str:
-        """Return the matched left-bracket string for use by grouped()."""
-        return str(children[0])
+    def term(self, children: list[_Child]) -> ET.Element:
+        """Fold left-associative `/` `<mfrac>` chains when `DIV` is present."""
+        operands = [c for c in children if isinstance(c, ET.Element)]
+        if len(operands) == 1:
+            return operands[0]
+        acc = self._unwrap_group(operands[0])
+        for rhs in operands[1:]:
+            frac = ET.Element("mfrac")
+            frac.append(acc)
+            frac.append(self._unwrap_group(rhs))
+            acc = frac
+        return acc
 
-    def right_bracket(self, children: list[_Child]) -> str:
-        """Return the matched right-bracket string for use by grouped()."""
-        return str(children[0])
+    def neg_expr(self, children: list[_Child]) -> ET.Element:
+        """Wrap unary minus in fraction denominators (`a / -b`)."""
+        operand = next(c for c in children if isinstance(c, ET.Element))
+        row = ET.Element("mrow")
+        minus_el = ET.SubElement(row, "mo")
+        minus_el.text = "-"
+        row.append(operand)
+        return row
 
-    # ── Symmetric fences ─────────────────────────────────────────────────────
+    def _is_underover_base(self, base: ET.Element) -> bool:
+        if id(base) in self._underover_elems:
+            return True
+        return base.tag == "mo" and bool(base.text and base.text in self._UNDER_OPS)
+
+    def inter_expr(self, children: list[_Child]) -> ET.Element:
+        """Attach optional subscript/superscript/prime tails to `simple_expr`."""
+        base = children[0]
+        assert isinstance(base, ET.Element)
+        if len(children) == 1:
+            return base
+        spec = children[1]
+        assert isinstance(spec, tuple)
+        kind, args = spec
+        is_uo = self._is_underover_base(base)
+        if kind == "sub":
+            tag = "munder" if is_uo else "msub"
+        elif kind == "sup":
+            tag = "mover" if is_uo else "msup"
+        else:
+            tag = "munderover" if is_uo else "msubsup"
+        node = ET.Element(tag)
+        node.append(base)
+        for arg in args:
+            node.append(arg)
+        return node
+
+    def script_sub(self, children: list[_Child]) -> _ScriptSpec:
+        sub_el = next(c for c in children if isinstance(c, ET.Element))
+        unwrapped_sub = self._unwrap_group(sub_el)
+        if len(children) == 3 and isinstance(children[2], tuple):
+            _, ext_args = children[2]
+            return ("subsup", [unwrapped_sub, *ext_args])
+        return ("sub", [unwrapped_sub])
+
+    def script_sup(self, children: list[_Child]) -> _ScriptSpec:
+        sup_el = next(c for c in children if isinstance(c, ET.Element))
+        return ("sup", [self._unwrap_group(sup_el)])
+
+    def ext_sup(self, children: list[_Child]) -> _ScriptSpec:
+        sup_el = next(c for c in children if isinstance(c, ET.Element))
+        return ("ext", [self._unwrap_group(sup_el)])
+
+    def ext_prime(self, children: list[_Child]) -> _ScriptSpec:
+        prime_tok = next(c for c in children if isinstance(c, Token))
+        return ("ext", [_prime_mo(prime_tok)])
+
+    # ── Grouping, Matrices & Symmetric Fences ────────────────────────────────
+
+    def _assemble_mtable(
+        self,
+        row_cells_list: list[list[ET.Element]],
+        left_display: str,
+        right_display: str,
+    ) -> ET.Element:
+        wrapper = ET.Element("mrow")
+        if left_display:
+            left_mo = ET.SubElement(wrapper, "mo")
+            left_mo.text = left_display
+        mtable = ET.SubElement(wrapper, "mtable")
+        for cells in row_cells_list:
+            mtr = ET.SubElement(mtable, "mtr")
+            for cell in cells:
+                mtd = ET.SubElement(mtr, "mtd")
+                mtd.append(cell)
+        if right_display:
+            right_mo = ET.SubElement(wrapper, "mo")
+            right_mo.text = right_display
+        return wrapper
+
+    def _try_build_matrix(
+        self,
+        inner_expr: ET.Element,
+        left_b: str,
+        right_b: str,
+        *,
+        allowed_row_lefts: frozenset[str],
+        allow_single_row_bmatrix: bool = False,
+    ) -> ET.Element | None:
+        segments = self._split_top_commas(self._get_items(inner_expr))
+        if segments is None:
+            return None
+
+        if len(segments) >= 2:
+            row_cells_list: list[list[ET.Element]] = []
+            for seg in segments:
+                if len(seg) != 1:
+                    return None
+                row_info = self._row_groups.get(id(seg[0]))
+                if row_info is None or row_info[1] not in allowed_row_lefts:
+                    return None
+                row_cells_list.append(row_info[2])
+            return self._assemble_mtable(
+                row_cells_list,
+                _LEFT_BRACKET_MAP.get(left_b, left_b),
+                _RIGHT_BRACKET_MAP.get(right_b, right_b),
+            )
+
+        if allow_single_row_bmatrix and len(segments[0]) == 1:
+            row_info = self._row_groups.get(id(segments[0][0]))
+            if row_info is not None and row_info[1] == "[" and len(row_info[2]) >= 2:
+                return self._assemble_mtable([row_info[2]], "[", "]")
+
+        return None
+
+    def grouped_item(self, children: list[_Child]) -> ET.Element:
+        """Build grouped expressions, matrices (including piecewise), and `(x+y)'` primes."""
+        left_tok = children[0]
+        inner_expr = children[1]
+        right_tok = children[2]
+        assert isinstance(inner_expr, ET.Element)
+        left_b = str(left_tok)
+        right_b = str(right_tok)
+        prime_tok = children[3] if len(children) == 4 and isinstance(children[3], Token) else None
+
+        matrix_el = self._try_build_matrix(
+            inner_expr,
+            left_b,
+            right_b,
+            allowed_row_lefts=frozenset({"(", "[", "{"}),
+            allow_single_row_bmatrix=(left_b == "[" and right_b == "]"),
+        )
+        if matrix_el is not None:
+            result_el = matrix_el
+        else:
+            row = ET.Element("mrow")
+            left_display = _LEFT_BRACKET_MAP.get(left_b, left_b)
+            right_display = _RIGHT_BRACKET_MAP.get(right_b, right_b)
+            if left_display:
+                left_op = ET.SubElement(row, "mo")
+                left_op.text = left_display
+            row.append(inner_expr)
+            if right_display:
+                right_op = ET.SubElement(row, "mo")
+                right_op.text = right_display
+
+            if (left_b, right_b) in _SYMMETRIC_ROW_BRACKETS:
+                self._removable_groups[id(row)] = (row, inner_expr)
+                segments = self._split_top_commas(self._get_items(inner_expr))
+                if segments is not None:
+                    cells = [_pack_elements(seg) for seg in segments]
+                    self._row_groups[id(row)] = (row, left_b, cells)
+            elif left_b == "{:" and right_b == ":}":
+                self._removable_groups[id(row)] = (row, inner_expr)
+
+            result_el = row
+
+        if prime_tok is not None:
+            msup = ET.Element("msup")
+            msup.append(result_el)
+            msup.append(_prime_mo(prime_tok))
+            return msup
+        return result_el
 
     def abs_val(self, children: list[_Child]) -> ET.Element:
-        """Maps |expr| to <mrow><mo>|</mo>...<mo>|</mo></mrow>."""
+        """Map `|expr|` to `<mrow><mo>|</mo>...<mo>|</mo></mrow>` or `vmatrix`."""
+        inner = next(c for c in children if isinstance(c, ET.Element))
+        matrix_el = self._try_build_matrix(
+            inner,
+            "|",
+            "|",
+            allowed_row_lefts=frozenset({"(", "["}),
+        )
+        if matrix_el is not None:
+            return matrix_el
         mrow = ET.Element("mrow")
         bar_l = ET.SubElement(mrow, "mo")
         bar_l.text = "|"
-        inner = next((c for c in children if isinstance(c, ET.Element)), None)
-        if inner is not None:
-            mrow.append(inner)
+        mrow.append(inner)
         bar_r = ET.SubElement(mrow, "mo")
         bar_r.text = "|"
         return mrow
 
     def norm(self, children: list[_Child]) -> ET.Element:
-        """Maps ||expr|| to <mrow><mo>∥</mo>...<mo>∥</mo></mrow>."""
+        """Map `||expr||` to `<mrow><mo>∥</mo>...<mo>∥</mo></mrow>`."""
+        inner = next(c for c in children if isinstance(c, ET.Element))
         mrow = ET.Element("mrow")
         norm_l = ET.SubElement(mrow, "mo")
         norm_l.text = "∥"
-        inner = next((c for c in children if isinstance(c, ET.Element)), None)
-        if inner is not None:
-            mrow.append(inner)
+        mrow.append(inner)
         norm_r = ET.SubElement(mrow, "mo")
         norm_r.text = "∥"
         return mrow
 
-    # ── Matrix variant helpers ────────────────────────────────────────────────
+    # ── Standard mathematical functions (`sin`, `log`, `gcd`, `det`, ...) ────
 
-    def _build_matrix(
-        self, children: list[_Child], left_fence: str, right_fence: str
-    ) -> ET.Element:
-        """Shared helper: assemble <mrow> fence + <mtable> + fence."""
-        # The rows result (mtr or list[mtr]) is the first non-Token child
-        non_tokens = [c for c in children if not isinstance(c, Token)]
-        rows_result = non_tokens[0] if non_tokens else None
+    def func_atom(self, children: list[_Child]) -> ET.Element:
+        """Render standalone standard function names as upright `<mo>`."""
+        el = ET.Element("mo")
+        el.text = str(children[0])
+        return el
 
-        wrapper = ET.Element("mrow")
-        left_mo = ET.SubElement(wrapper, "mo")
-        left_mo.text = left_fence
+    def func_sub_or_subsup(self, children: list[_Child]) -> _ScriptSpec:
+        atoms = [self._unwrap_group(c) for c in children if isinstance(c, ET.Element)]
+        tag = "msubsup" if len(atoms) == 2 else "msub"
+        return (tag, atoms)
 
-        mtable = ET.SubElement(wrapper, "mtable")
+    def func_sup(self, children: list[_Child]) -> _ScriptSpec:
+        atoms = [self._unwrap_group(c) for c in children if isinstance(c, ET.Element)]
+        return ("msup", atoms)
 
-        if rows_result is not None:
-            if isinstance(rows_result, ET.Element) and rows_result.tag == "mtr":
-                mtable.append(rows_result)
-            elif isinstance(rows_result, list):
-                for row in rows_result:
-                    if isinstance(row, ET.Element):
-                        mtable.append(row)
+    def func_expr(self, children: list[_Child]) -> ET.Element:
+        """Render `sin(x)`, `sin^2(x)`, `log_2(x)`, `gcd(a, b)` preserving argument parens."""
+        op_el = ET.Element("mo")
+        op_el.text = str(children[0])
 
-        right_mo = ET.SubElement(wrapper, "mo")
-        right_mo.text = right_fence
+        arg_el = children[-1]
+        assert isinstance(arg_el, ET.Element)
 
-        return wrapper
+        if len(children) == 3 and isinstance(children[1], tuple):
+            script_tag, script_args = children[1]
+            script_el = ET.Element(script_tag)
+            script_el.append(op_el)
+            for s_arg in script_args:
+                script_el.append(s_arg)
+            head_el = script_el
+        else:
+            head_el = op_el
 
-    def _build_matrix_row(self, children: list[_Child]) -> ET.Element:
-        """Shared helper: build an <mtr> element from row children."""
-        mtr = ET.Element("mtr")
-        non_tokens = [c for c in children if not isinstance(c, Token)]
-        elements_node = non_tokens[0] if non_tokens else None
+        row = ET.Element("mrow")
+        row.append(head_el)
+        row.append(arg_el)
+        return row
 
-        if elements_node is None:
-            return mtr
-        if isinstance(elements_node, list):
-            for elem in elements_node:
-                if isinstance(elem, ET.Element):
-                    mtd = ET.SubElement(mtr, "mtd")
-                    mtd.append(elem)
-        elif isinstance(elements_node, ET.Element):
-            mtd = ET.SubElement(mtr, "mtd")
-            mtd.append(elements_node)
-
-        return mtr
-
-    # ── pmatrix – ((a,b),(c,d)) ───────────────────────────────────────────────
-
-    def pmatrix(self, children: list[_Child]) -> ET.Element:
-        """Transforms ((a,b),(c,d)) into a parenthesized MathML mtable."""
-        return self._build_matrix(children, "(", ")")
-
-    def pmatrix_rows(self, children: list[_Child]) -> list[ET.Element]:
-        """Collects pmatrix rows into a list of mtr elements."""
-        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
-
-    def pmatrix_row(self, children: list[_Child]) -> ET.Element:
-        """Transforms a single pmatrix row ((...)) into mtr."""
-        return self._build_matrix_row(children)
-
-    # ── b_matrix – {{a,b},{c,d}} ──────────────────────────────────────────────
-
-    def b_matrix(self, children: list[_Child]) -> ET.Element:
-        """Transforms {{a,b},{c,d}} into a brace-fenced MathML mtable."""
-        return self._build_matrix(children, "{", "}")
-
-    def b_matrix_rows(self, children: list[_Child]) -> list[ET.Element]:
-        """Collects b_matrix rows into a list of mtr elements."""
-        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
-
-    def b_matrix_row(self, children: list[_Child]) -> ET.Element:
-        """Transforms a single b_matrix row ({...}) into mtr."""
-        return self._build_matrix_row(children)
-
-    # ── vmatrix – |[a,b],[c,d]|  or  |(a,b),(c,d)| ──────────────────────────
-
-    def vmatrix(self, children: list[_Child]) -> ET.Element:
-        """Transforms |rows| into a bar-fenced MathML mtable."""
-        return self._build_matrix(children, "|", "|")
-
-    def vmatrix_rows(self, children: list[_Child]) -> list[ET.Element]:
-        """Collects vmatrix rows into a list of mtr elements."""
-        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
-
-    def vmatrix_row(self, children: list[_Child]) -> ET.Element:
-        """Transforms a single vmatrix row ([...] or (...)) into mtr."""
-        return self._build_matrix_row(children)
-
-    # ── Existing matrix (bmatrix: [[a,b],[c,d]]) ─────────────────────────────
-
-    def matrix(self, children: list[_Child]) -> ET.Element:
-        """Transforms matrix notation into MathML mtable."""
-        return self._build_matrix(children, "[", "]")
-
-    def matrix_rows(self, children: list[_Child]) -> list[ET.Element]:
-        """Collects matrix rows into a list of mtr elements."""
-        return [c for c in children if isinstance(c, ET.Element) and c.tag == "mtr"]
-
-    def matrix_row(self, children: list[_Child]) -> ET.Element:
-        """Transforms a single matrix row into mtr."""
-        return self._build_matrix_row(children)
-
-    def matrix_elements(self, children: list[_Child]) -> ET.Element | list[ET.Element]:
-        """Collects elements within a matrix row."""
-        # Filter to Elements only
-        elements = [c for c in children if isinstance(c, ET.Element)]
-        if len(elements) == 1:
-            return elements[0]
-        return elements
+    # ── Unary & Binary layout operations ─────────────────────────────────────
 
     def unary(self, children: list[_Child]) -> ET.Element:
-        """Maps operations like square roots natively."""
-        op, operand = children
-        assert isinstance(operand, ET.Element)
-        if str(op) == "sqrt":
+        """Map unary layout operations, stripping outer grouping parens per AsciiMath spec."""
+        op, raw_operand = children
+        assert isinstance(raw_operand, ET.Element)
+        operand = self._unwrap_group(raw_operand)
+        op_str = str(op)
+
+        if op_str == "sqrt":
             sqrt_node = ET.Element("msqrt")
             sqrt_node.append(operand)
             return sqrt_node
-        elif str(op) == "text":
-            # Construct a fresh <mtext> without mutating child element tags in place
-            mtext = ET.Element("mtext")
-            mtext.text = "".join(operand.itertext())
-            return mtext
-
-        # Absolute value, norm, floor, and ceil functional forms
-        op_str = str(op)
-        if op_str == "abs":
+        if op_str == "text":
+            if operand.tag in ("mtext", "mspace") or (
+                operand.tag == "mrow" and any(child.tag in ("mtext", "mspace") for child in operand)
+            ):
+                return operand
+            return _build_text_element("".join(operand.itertext()))
+        if op_str in ("abs", "norm", "floor", "ceil"):
+            fence_map = {
+                "abs": ("|", "|"),
+                "norm": ("∥", "∥"),
+                "floor": ("⌊", "⌋"),
+                "ceil": ("⌈", "⌉"),
+            }
+            l_glyph, r_glyph = fence_map[op_str]
             mrow = ET.Element("mrow")
-            bar_l = ET.SubElement(mrow, "mo")
-            bar_l.text = "|"
+            l_mo = ET.SubElement(mrow, "mo")
+            l_mo.text = l_glyph
             mrow.append(operand)
-            bar_r = ET.SubElement(mrow, "mo")
-            bar_r.text = "|"
+            r_mo = ET.SubElement(mrow, "mo")
+            r_mo.text = r_glyph
             return mrow
-        elif op_str == "norm":
-            mrow = ET.Element("mrow")
-            norm_l = ET.SubElement(mrow, "mo")
-            norm_l.text = "∥"
-            mrow.append(operand)
-            norm_r = ET.SubElement(mrow, "mo")
-            norm_r.text = "∥"
-            return mrow
-        elif op_str == "floor":
-            mrow = ET.Element("mrow")
-            floor_l = ET.SubElement(mrow, "mo")
-            floor_l.text = "⌊"
-            mrow.append(operand)
-            floor_r = ET.SubElement(mrow, "mo")
-            floor_r.text = "⌋"
-            return mrow
-        elif op_str == "ceil":
-            mrow = ET.Element("mrow")
-            ceil_l = ET.SubElement(mrow, "mo")
-            ceil_l.text = "⌈"
-            mrow.append(operand)
-            ceil_r = ET.SubElement(mrow, "mo")
-            ceil_r.text = "⌉"
-            return mrow
-
-        # Accent operators: use mover (over) or munder (under)
         if op_str in _ACCENT_MAP:
             mover = ET.Element("mover")
             mover.append(operand)
             accent = ET.SubElement(mover, "mo")
             accent.text = _ACCENT_MAP[op_str]
             return mover
-        elif op_str == "ul":
-            # Underline uses munder
+        if op_str in ("ul", "ubrace", "underbrace"):
             munder = ET.Element("munder")
             munder.append(operand)
-            accent = ET.SubElement(munder, "mo")
-            accent.text = "̱"
+            under_mo = ET.SubElement(munder, "mo")
+            under_mo.text = "̱" if op_str == "ul" else "⏟"
+            if op_str in ("ubrace", "underbrace"):
+                self._underover_elems[id(munder)] = munder
             return munder
-
-        # Tier 4.2 Braces and arcs
-        if op_str in ("ubrace", "underbrace"):
-            munder = ET.Element("munder")
-            munder.append(operand)
-            bracket = ET.SubElement(munder, "mo")
-            bracket.text = "⏟"
-            return munder
-        elif op_str in ("obrace", "overbrace"):
+        if op_str in ("obrace", "overbrace", "overarc", "overparen"):
             mover = ET.Element("mover")
             mover.append(operand)
-            bracket = ET.SubElement(mover, "mo")
-            bracket.text = "⏞"
+            over_mo = ET.SubElement(mover, "mo")
+            over_mo.text = "⏞" if op_str in ("obrace", "overbrace") else "⌒"
+            if op_str in ("obrace", "overbrace"):
+                self._underover_elems[id(mover)] = mover
             return mover
-        elif op_str in ("overarc", "overparen"):
-            mover = ET.Element("mover")
-            mover.append(operand)
-            arc = ET.SubElement(mover, "mo")
-            arc.text = "⌒"
-            return mover
-
-        # Tier 4.3 Enclosures
         if op_str == "cancel":
             menclose = ET.Element("menclose", notation="updiagonalstrike")
             menclose.append(operand)
             return menclose
+        mstyle = ET.Element("mstyle", mathvariant=_STYLE_MAP[op_str])
+        mstyle.append(operand)
+        return mstyle
 
-        # Font style operators → <mstyle mathvariant="...">
-        if op_str in _STYLE_MAP:
-            mstyle = ET.Element("mstyle", mathvariant=_STYLE_MAP[op_str])
-            mstyle.append(operand)
-            return mstyle
-
-        # Unrecognised operator — fall back to mrow wrapper
-        row = ET.Element("mrow")
-        op_node = ET.SubElement(row, "mo")
-        op_node.text = str(op)
-        row.append(operand)
-        return row
-
-    def _extract_color(self, node: _Child) -> str:
-        """Extract color value string from operand node."""
-        if isinstance(node, ET.Element):
-            if node.tag in ("mi", "mtext") and node.text:
-                return str(node.text).strip("\"' ")
-            for elem in node.iter():
-                if elem.tag in ("mi", "mtext") and elem.text:
-                    return str(elem.text).strip("\"' ")
-            texts = [
-                elem.text
-                for elem in node.iter()
-                if elem.text
-                and elem.text not in ("(", ")", "{", "}", "[", "]", "⟨", "⟩", "⌊", "⌋", "⌈", "⌉")
-            ]
-            if texts:
-                return "".join(texts).strip("\"' ")
-        return str(node).strip("\"' ")
+    def _extract_color(self, node: ET.Element) -> str:
+        """Extract color value string from unwrapped operand node."""
+        if node.tag in ("mi", "mtext") and node.text:
+            return str(node.text).strip("\"' ")
+        return "".join(elem.text for elem in node.iter() if elem.text).strip("\"' ")
 
     def binary(self, children: list[_Child]) -> ET.Element:
-        """Handles binary operations like frac and root."""
-        op_token, left, right = children
-        assert isinstance(left, ET.Element)
-        assert isinstance(right, ET.Element)
+        """Handle binary layout operations (`frac`, `root`, `stackrel`, `overset`, `underset`, `color`)."""
+        op_token, raw_left, raw_right = children
+        assert isinstance(raw_left, ET.Element)
+        assert isinstance(raw_right, ET.Element)
+        left = self._unwrap_group(raw_left)
+        right = self._unwrap_group(raw_right)
         op = str(op_token)
 
         if op == "frac":
@@ -675,113 +741,66 @@ class MathMLTransformer(Transformer[Token, ET.Element]):
             frac.append(left)
             frac.append(right)
             return frac
-        elif op == "root":
+        if op == "root":
+            # AsciiMath `root(index)(radicand)` -> MathML `<mroot> radicand index </mroot>`
             root = ET.Element("mroot")
-            root.append(left)  # radicand
-            root.append(right)  # index
+            root.append(right)
+            root.append(left)
             return root
-        elif op == "stackrel":
-            mrow = ET.Element("mrow")
-            mrow.append(left)
-            mrow.append(right)
-            return mrow
-        elif op == "overset":
-            # overset(top)(base) -> <mover><base><top></mover>
+        if op in ("stackrel", "overset"):
             mover = ET.Element("mover")
-            mover.append(right)  # base
-            mover.append(left)  # top
+            mover.append(right)
+            mover.append(left)
             return mover
-        elif op == "underset":
-            # underset(bottom)(base) -> <munder><base><bottom></munder>
+        if op == "underset":
             munder = ET.Element("munder")
-            munder.append(right)  # base
-            munder.append(left)  # bottom
+            munder.append(right)
+            munder.append(left)
             return munder
-        elif op == "color":
-            # color(color_name)(expr) -> <mstyle mathcolor="color_name"><expr></mstyle>
-            color_val = self._extract_color(left)
-            mstyle = ET.Element("mstyle", mathcolor=color_val)
-            mstyle.append(right)
-            return mstyle
+        color_val = self._extract_color(left)
+        mstyle = ET.Element("mstyle", mathcolor=color_val)
+        mstyle.append(right)
+        return mstyle
 
-        # Fallback
-        row = ET.Element("mrow")
-        op_node = ET.SubElement(row, "mo")
-        op_node.text = op
-        row.append(left)
-        row.append(right)
-        return row
+    def ident_prime(self, children: list[_Child]) -> ET.Element:
+        """Transform `f'`, `f''`, `alpha'` into `<msup><mi>...</mi><mo>′</mo></msup>`."""
+        base_str = str(children[0])
+        msup = ET.Element("msup")
+        base_el = ET.Element("mi")
+        base_el.text = _SPECIAL_IDENT_MAP.get(base_str, base_str)
+        msup.append(base_el)
+        msup.append(_prime_mo(str(children[1])))
+        return msup
 
     def atom(self, children: list[_Child]) -> ET.Element:
-        """Terminal token conversions mapping dictionary."""
-        # Handle IDENTIFIER followed by PRIME (f', f'', etc.)
-        if len(children) == 2 and isinstance(children[1], Token) and children[1].type == "PRIME":
-            base = children[0]
-            prime = children[1]
-            prime_text = str(prime)
-            prime_count = len(prime_text)
-            # Map prime count to Unicode
-            prime_symbol = _PRIME_MAP.get(prime_count, "′" * prime_count)
-            # Use msup for superscript prime
-            msup = ET.Element("msup")
-            base_el = ET.Element("mi")
-            base_el.text = str(base)
-            msup.append(base_el)
-            prime_el = ET.Element("mo")
-            prime_el.text = prime_symbol
-            msup.append(prime_el)
-            return msup
-
+        """Map terminal tokens (`IDENTIFIER`, `NUMBER`, `OPERATOR`, `TEXT`) to MathML."""
         token = children[0]
         assert isinstance(token, Token)
 
         if token.type == "NUMBER":
             el = ET.Element("mn")
             el.text = str(token)
-        elif token.type == "PRIME":
-            # Standalone prime
-            el = ET.Element("mo")
-            el.text = "′"
-        elif token.type == "OPERATOR":
-            el = ET.Element("mo")
+        elif token.type in ("OPERATOR", "SYMBOL_CONST", "MINUS"):
             op_text = str(token)
-            # Map asciimath shorthand to Unicode symbols
+            if op_text in _SPACE_MAP:
+                return ET.Element("mspace", width=_SPACE_MAP[op_text])
+            el = ET.Element("mo")
             el.text = _SYMBOL_MAP.get(op_text, op_text)
+            if op_text == ",":
+                self._comma_ids[id(el)] = el
         elif token.type == "EMPTYSET_SLASH":
             el = ET.Element("mo")
             el.text = "∅"
         elif token.type == "SET_DIFF":
-            # Set difference operator (two backslashes): standalone named terminal
             el = ET.Element("mo")
             el.text = "∖"
         elif token.type == "TEXT":
-            el = ET.Element("mtext")
-            # Clear wrapping quote boundaries cleanly
-            el.text = str(token)[1:-1]
+            el = _build_text_element(_TEXT_ESCAPE_RE.sub(r"\1", str(token)[1:-1]))
         else:
-            # IDENTIFIER - check if it's a large operator or special symbol
             token_str = str(token)
-            if token_str == "sum":
+            if token_str in _LARGE_OP_IDENT_MAP:
                 el = ET.Element("mo")
-                el.text = "∑"
-            elif token_str == "prod":
-                el = ET.Element("mo")
-                el.text = "∏"
-            elif token_str == "int":
-                el = ET.Element("mo")
-                el.text = "∫"
-            elif token_str == "oint":
-                el = ET.Element("mo")
-                el.text = "∮"
-            elif token_str == "lim":
-                el = ET.Element("mo")
-                el.text = "lim"
-            elif token_str == "iint":
-                el = ET.Element("mo")
-                el.text = "∬"
-            elif token_str == "iiint":
-                el = ET.Element("mo")
-                el.text = "∭"
+                el.text = _LARGE_OP_IDENT_MAP[token_str]
             else:
                 el = ET.Element("mi")
                 el.text = _SPECIAL_IDENT_MAP.get(token_str, token_str)

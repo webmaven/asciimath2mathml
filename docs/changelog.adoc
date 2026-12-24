@@ -1,0 +1,91 @@
+= Changelog
+:nav_order: 90
+:toc: left
+:toclevels: 2
+:idprefix:
+:idseparator: -
+
+All notable changes to `asciimath2mathml` are documented on this page. The format follows link:https://keepachangelog.com/en/1.0.0/[Keep a Changelog].
+
+== Unreleased
+
+=== Changed
+
+* *AsciiMath Grouping-Bracket Stripping & Function Precedence:* Outer grouping `(...)`, `{...}`, and `{:...:}` delimiters are stripped on fraction operands (`(a+b)/(c+d)`), scripts (`sum_(i=1)^n`), and unary/binary layout arguments (`sqrt(x)`, `bb(R)`, `overset(a)(b)`), while double parentheses (`((a+b))`) preserve inner fences instead of misparsing as `1 × 1` matrices. Standard mathematical functions (`sin`, `cos`, …, `log`, `ln`, `exp`, `det`, `dim`, `mod`, `gcd`, `lcm`, `sech`, `csch`, `arcsec`, `arccsc`, `arccot`) preserve argument parentheses (`sin(x)`), support scripts (`sin^2(x)`, `log_2(x)`), and parse standalone as `<mo>`, while `min`, `max`, `inf`, `lub`, and `glb` support `<munder>` / `<munderover>` limits.
+* *Documentation Portal (Golem Migration):* Added Golem documentation configuration (`[tool.golem]` in `pyproject.toml`), `docs/` portal (including the live xref:syntax-reference.adoc[AsciiMath Syntax & Symbol Reference], xref:contributing.adoc[Contributing], Changelog, and xref:license.adoc[License] pages), GitHub Pages deployment workflow (`.github/workflows/deploy-docs.yml`), and the shared *Malachite* green/gold theme (`themes/malachite/`).
+* *Test Suite Organization:* Consolidated the test suite into cohesive domain-named modules (`test_core_api.py`, `test_fractions_roots_scripts.py`, `test_greek_and_constants.py`, `test_operators_and_relations.py`, `test_functions_and_bigops.py`, `test_delimiters_and_matrices.py`, `test_accents_styles_layout.py`) alongside `test_cli.py`, `test_grammar_sync.py`, `test_properties.py`, and `tests/performance/test_benchmark.py`.
+* *Strict Typing & Coverage Gates:* Enabled `strict = true` under `[tool.mypy]` in `pyproject.toml`, added full static type annotations to `MathMLTransformer` in `src/asciimath2mathml/transformer.py`, and configured `[tool.coverage]` with `fail_under = 90`.
+* *Tooling Python Target Alignment:* Set Ruff `target-version = "py311"` and Mypy `python_version = "3.11"` in `pyproject.toml` to match `requires-python = ">=3.11"`.
+
+=== Fixed
+
+* *Multi-Term Fractions, Constant Denominators, `//` Escape, `root`, `stackrel`, `TEXT` Escapes/Spacing & Thread-Safe Init:* Restructured `/` division as a left-associative binary fraction rule supporting leading/trailing terms (`1/2 + 3/4`, `a + b / c`), equations, constant-symbol denominators (`1 / oo`, `E / hbar`), and signed denominators (`a / -b`) without dropping intermediate operands; separated `//` to emit inline `<mo>/</mo>`; fixed `root(n)(x)` `<mroot>` child order (`<mroot>x, n</mroot>`) and `stackrel` (`<mover>`); added single-pass `\"` and `\\` unescaping plus `<mspace width="1ex" />` padding for leading/trailing spaces in `TEXT` literals (`"if " x > 0`); and guarded lazy `_get_parser()` initialization with `threading.Lock`.
+* *Greek Letters, Standard Symbols, Punctuation & Piecewise Matrices:* Mapped all 33 standard Greek letters (`alpha`–`omega`, `Gamma`–`Omega`) to Unicode glyphs in `_SPECIAL_IDENT_MAP`; added `,`, `;`, `!`, `%`, `:.` (`∴`), `:'` (`∵`), `quad`/`qquad` (`<mspace>`), `o-`/`ominus`, `dag`, `ddag`, `hbar`, and primes on groups/subscripts (`(x+y)'`, `x_0'`); and generalized fenced matrices across asymmetric delimiters so piecewise cases (`{(1, x>=0), (0, x<0):}`) emit `<mtable>`.
+* *Block MathML `display="block"` Attribute:* `convert_to_element()` now emits `display="block"` directly on the root `<math>` element whenever `display="block"` is requested (including on the non-strict `<mtext>` fallback element), matching HTML5 / MathML Core block-centering semantics.
+
+== 0.3.0b2 — 2026-12-17
+
+=== Fixed
+
+* Narrowed `convert_to_element()` exception handling from `except (ParseError, Exception)` to `except UnexpectedInput` so internal non-parse exceptions propagate instead of being swallowed or mislabeled as `AsciiMathSyntaxError` (`#5`).
+* Unified large-operator subscript handling (`_UNDER_OPS`) across `sub` and `sub_sup` so `sum_i`, `prod_i`, `int_0`, `oint_C`, `iint_D`, and `iiint_V` consistently emit `<munder>` (`#5`).
+* Fixed `text(...)` unary transformation to construct a fresh `<mtext>` element instead of mutating compound child element tags in place (`#5`).
+* Deduplicated `matrix` / `matrix_rows` / `matrix_row` onto `_build_matrix` and `_build_matrix_row` (`#5`).
+
+=== Changed
+
+* Replaced private `functools._CacheInfo` import with a public `CacheInfo` `Protocol` (`#5`).
+* Raised minimum supported Python version to `>=3.11` (dropping EOL Python 3.10) (`#5`).
+* Enforced Unix LF line endings across tracked files and added `bin/verify.ps1` contributor verification wrapper.
+
+== 0.3.0b1 — 2026-09-11
+
+=== Changed
+
+* *Display Mode Parameter (`display`):* Replaced boolean `display_block` with `display: Literal["inline", "block"] = "inline"` across `convert()` and `convert_to_element()`.
+* *Complete Symbol Reference (`SYMBOL_REFERENCE.md`):* Renamed `COVERAGE_CHECKLIST.md` to `SYMBOL_REFERENCE.md` mapping AsciiMath inputs to LaTeX equivalents and Presentation MathML output.
+* *Default MathML Namespace (`xmlns`):* Set default namespace on root `<math>` elements to the W3C MathML namespace `http://www.w3.org/1998/Math/MathML`.
+* *Build System & Tooling:* Migrated build backend to Hatchling (`hatchling.build`), standardized linting/formatting on Ruff, added Mypy type checking and `.pre-commit-config.yaml`, and expanded GitHub Actions CI across Python 3.10–3.14.
+* *Dynamic Package Version (`__version__`):* Resolved `__version__` via `importlib.metadata` with uninstalled checkout fallback.
+
+=== Added
+
+* *Automated PyPI Release Workflow & Dependabot:* Trusted Publishing (OIDC) on `v*` tags plus automated dependency updates.
+* *Property-Based Testing:* Hypothesis suite (`tests/test_properties.py`) verifying parser robustness across arbitrary Unicode strings, valid XML serialization, and MathML nesting invariants.
+* *`MathMLResult` Rich Display Hook:* `str` subclass returned by `convert()` with `_repr_html_()` and `_repr_mimebundle_()` for Jupyter/IPython notebooks.
+* *Dynamic Cache Control:* `configure_cache()`, `clear_cache()`, and `get_cache_info()`.
+* *`convert_to_element()` API, `indent` & Strict Error Diagnostics:* Added `convert_to_element()`, XML indentation (`indent`), and `strict=True` raising `AsciiMathSyntaxError` (subclass of `AsciiMathError`) with `.line`, `.column`, `.details`, and `.token`.
+* *Command-Line Interface (`asciimath2mathml` / `a2m`):* Added console scripts and `python -m asciimath2mathml` supporting `-f`, stdin, `-b`, `-p`, `-s`, `--no-xmlns`, and `-o`.
+* *PEP 561 Typing Marker:* Bundled `py.typed`.
+* *Relational, Binary & Lattice Operators:* `-<` (`≺`), `>-` (`≻`), `-<=` (`⪯`), `>-=` (`⪰`), `~=` (`≅`), `mlt` (`≪`), `mgt` (`≫`), `o+` (`⊕`), `ox` (`⊗`), `o.` (`⊙`), `@` (`∘`), `^^` (`∧`), `vv` (`∨`), `_|_` (`⊥`), `TT` (`⊤`), `**` (`∗`), `***` (`⋆`).
+* *Sets, Constants, Ellipses & Greek Variants:* `CC` (`ℂ`), `NN` (`ℕ`), `QQ` (`ℚ`), `RR` (`ℝ`), `ZZ` (`ℤ`), `cdots` (`⋯`), `vdots` (`⋮`), `ddots` (`⋱`), `aleph` (`ℵ`), `diamond` (`◇`), `square` (`□`), `O/` (`∅`), `varepsilon` (`ɛ`), `vartheta` (`ϑ`), `varphi` (`ϕ`).
+* *TeX Command Aliases & Font Styles:* Unescaped TeX operator aliases (`times`, `div`, `pm`, `ne`, `le`, `ge`, `lt`, `gt`, `infty`, `partial`, `nabla`, `forall`, `exists`, `neg`, `implies`, `iff`, `therefore`, `because`, `subset`, `supset`, `subseteq`, `supseteq`, `bot`, `top`, `vdash`, `models`, `wedge`, `vee`, `circ`, `oplus`, `otimes`, `odot`, `ltimes`, `rtimes`, `bowtie`, `approx`, `cong`, `equiv`, `propto`, `prec`, `succ`, `preceq`, `succeq`, `ast`, `star`, `triangle`, `rightarrow`, `leftarrow`, `leftrightarrow`, `uparrow`, `downarrow`, `gets`, `rightarrowtail`, `twoheadrightarrow`, `twoheadrightarrowtail`) and LaTeX font aliases (`mathbf`, `mathbb`, `mathcal`, `mathtt`, `mathfrak`, `mathsf`).
+* *Arrows, Turnstiles, Semidirect Products & Geometry:* `rarr` (`→`), `larr` (`←`), `harr` (`↔`), `>->` (`↣`), `->>` (`↠`), `>->>` (`⤖`), `|--` (`⊢`), `|==` (`⊨`), `|><` (`⋉`), `><|` (`⋊`), `|><|` (`⋈`), `/_` (`∠`), `/_\` (`△`), `frown` (`⌢`).
+* *Functional Delimiters, Big Operators & Higher-Order Layout:* `floor(...)`, `ceil(...)`, `bbb(...)`, `nnn`/`bigcap` (`⋂`), `uuu`/`bigcup` (`⋃`), `^^^`/`bigwedge` (`⋀`), `vvv`/`bigvee` (`⋁`), `overset`, `underset`, `ubrace`/`underbrace`, `obrace`/`overbrace`, `overarc`/`overparen`, `cancel`, and `color`.
+
+=== Fixed
+
+* Eliminated XML double-escaping in defensive `<mtext>` fallback rendering.
+* Mapped `!=` to `<mo>≠</mo>`.
+* Synchronized `IDENTIFIER` negative lookahead with all multi-character operator keywords.
+
+== 0.2.0 — 2026-09-03
+
+=== Fixed
+
+* *`<<` / `>>`:* Recognized as single operators mapped to `≪` and `≫`.
+* *`-+`:* Added to grammar and mapped to `∓`.
+* *Angle-bracket delimiters `(:...:)`:* Rendered as `⟨` and `⟩`.
+* *Font-style commands `bb`, `cc`, `tt`, `fr`:* Updated to emit `<mstyle mathvariant="bold|script|monospace|fraktur">`.
+
+=== Added
+
+* Operators and styles: `cdot` (`⋅`), `uarr` (`↑`), `darr` (`↓`), `!EE` (`∄`), `\\` (`∖`), `rm(...)`, `sf(...)`, and invisible grouping fences `{:...:}`.
+* Matrix variants (`((a,b),(c,d))`, `{{a,b},{c,d}}`, `|(a,b),(c,d)|`), floor/ceiling brackets (`|__...__|`, `|~...~|`), absolute value (`|x|`, `abs(x)`), norm (`||x||`, `norm(x)`), double-arrow aliases (`lArr`, `rArr`, `uArr`, `dArr`, `hArr`), multiple integrals (`iint`, `iiint`), and LRU caching on `convert()`.
+* GitHub Actions CI workflow and `CONTRIBUTING.md`.
+
+== 0.1.0 — 2026-09-03
+
+=== Added
+
+* Initial release with Lark Earley parser (`grammar.lark`), stateless `convert()` API, `<mtext>` fallback, core literals (`<mi>`, `<mn>`, `<mo>`, `<mtext>`), scripts (`_`, `^`, `_^`), fractions (`/`, `frac`), roots (`sqrt`, `root`), large operators (`sum`, `prod`, `int`, `oint`, `lim`), trigonometric/hyperbolic/logarithmic functions, `[[a,b],[c,d]]` matrices, Greek letters, set/logic operators, accents (`hat`, `bar`, `vec`, `tilde`, `dot`, `ddot`, `ul`), primes (`f'`, `f''`, `f'''`), `del`/`grad`, `stackrel`, and performance benchmarks (`tests/performance/`).
