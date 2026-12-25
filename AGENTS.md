@@ -1,3 +1,9 @@
+# Agent Guide (`asciimath2mathml`)
+
+* **Verification:** Run `.\bin\verify.ps1` (LF check, `ruff format --check .`, `ruff check .`, `mypy src`, `pytest -q --tb=short`) before review or commit.
+* **Grammar & Parser Learnings:** Read [docs/grammar-learnings.md](docs/grammar-learnings.md) on demand whenever editing `src/asciimath2mathml/grammar.lark` or `src/asciimath2mathml/transformer.py`.
+* **Standing Instruction (Grammar Learnings):** When you solve a grammar problem, do not leave `grammar.lark` as the only record—append an explanation as prose to `docs/grammar-learnings.md`, including what you tried that *didn't* work and why.
+
 <!-- trail:start -->
 ## Trail — repo context graph
 
