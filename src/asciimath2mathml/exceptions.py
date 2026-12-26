@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+__all__ = ["AsciiMathError", "AsciiMathSyntaxError"]
+
 
 class AsciiMathError(Exception):
     """Base exception for asciimath2mathml."""

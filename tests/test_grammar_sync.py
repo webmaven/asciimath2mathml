@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import xml.etree.ElementTree as ET
 from importlib.resources import files
+from pathlib import Path
 from types import MappingProxyType
 
 import asciimath2mathml
-from asciimath2mathml import CacheInfo, ConvertCallable, convert
+from asciimath2mathml import MATHML_NS, CacheInfo, convert
 from asciimath2mathml.transformer import (
     _ACCENT_MAP,
     _LARGE_OP_IDENT_MAP,
@@ -99,9 +101,11 @@ def test_grammar_and_transformer_operators_in_identifier_lookahead() -> None:
     # Every transformer lookup key must correspond to a grammar token.
     assert transformer_ident_like <= (unary_ops | symbol_consts | operators)
 
-    missing_from_lookahead = (grammar_ident_like | transformer_ident_like) - lookahead_entries
-    assert not missing_from_lookahead, (
-        f"Missing from IDENTIFIER negative lookahead: {sorted(missing_from_lookahead)}"
+    expected_lookahead = grammar_ident_like | transformer_ident_like
+    assert lookahead_entries == expected_lookahead, (
+        "IDENTIFIER negative lookahead drifted from grammar/transformer operators: "
+        f"missing={sorted(expected_lookahead - lookahead_entries)}, "
+        f"extra={sorted(lookahead_entries - expected_lookahead)}"
     )
 
     for sym in sorted(grammar_ident_like | transformer_ident_like):
@@ -153,12 +157,38 @@ def test_pruned_dead_and_duplicate_entries() -> None:
     assert diff_elem[0][1].text == "∖"
 
 
-def test_public_protocol_exports() -> None:
-    """CacheInfo and ConvertCallable must be re-exported from asciimath2mathml."""
+def test_public_exports_all_and_zero_type_ignores() -> None:
+    """Public modules declare __all__, ConvertCallable is removed, and src/ has zero type: ignore."""
     assert "CacheInfo" in asciimath2mathml.__all__
-    assert "ConvertCallable" in asciimath2mathml.__all__
+    assert "MATHML_NS" in asciimath2mathml.__all__
+    assert "ConvertCallable" not in asciimath2mathml.__all__
     assert asciimath2mathml.CacheInfo is CacheInfo
-    assert asciimath2mathml.ConvertCallable is ConvertCallable
+    assert asciimath2mathml.MATHML_NS == MATHML_NS
+
+    pkg_dir = Path(asciimath2mathml.__file__).parent
+    missing_all: list[str] = []
+    type_ignores: list[str] = []
+    for py_file in sorted(pkg_dir.glob("*.py")):
+        src = py_file.read_text(encoding="utf-8")
+        if re.search(r"#\s*type:\s*ignore", src):
+            type_ignores.append(py_file.name)
+        if py_file.name == "__main__.py":
+            continue
+        tree = ast.parse(src)
+        has_all = any(
+            isinstance(node, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets)
+            for node in tree.body
+        )
+        if not has_all:
+            missing_all.append(py_file.name)
+
+    assert not missing_all, f"Public modules missing __all__: {missing_all}"
+    assert not type_ignores, f"Unexpected '# type: ignore' comments in: {type_ignores}"
+
+    cli_src = (pkg_dir / "cli.py").read_text(encoding="utf-8")
+    assert "convert_to_element" not in cli_src
+    assert "ElementTree" not in cli_src
 
 
 def test_syntax_reference_doc_covers_all_grammar_and_symbol_tokens() -> None:

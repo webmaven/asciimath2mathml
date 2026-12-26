@@ -114,6 +114,62 @@ def test_convert_display_block_rejected() -> None:
         convert("x", display_block=True)  # type: ignore[call-arg]
 
 
+def test_convert_display_is_keyword_only() -> None:
+    with pytest.raises(TypeError):
+        convert("x", "block")  # type: ignore[misc]
+
+
+def test_convert_unified_options_strict_indent_xmlns() -> None:
+    # strict=True raises AsciiMathSyntaxError directly from convert()
+    with pytest.raises(AsciiMathSyntaxError) as excinfo:
+        convert("(", strict=True)
+    assert excinfo.value.line == 1
+    assert excinfo.value.column == 2
+
+    # strict=True syntax errors are not cached
+    clear_cache()
+    with pytest.raises(AsciiMathSyntaxError):
+        convert("(", strict=True)
+    assert get_cache_info().currsize == 0
+
+    # indent pretty-prints XML string
+    pretty = convert("x^2", indent=2)
+    assert isinstance(pretty, MathMLResult)
+    assert "\n  <msup>" in pretty
+
+    # xmlns=None and xmlns="" omit xmlns and share a cache slot
+    clear_cache()
+    no_ns_none = convert("x^2", xmlns=None)
+    no_ns_empty = convert("x^2", xmlns="")
+    assert no_ns_none == no_ns_empty == "<math><msup><mi>x</mi><mn>2</mn></msup></math>"
+    info = get_cache_info()
+    assert info.currsize == 1
+    assert info.hits == 1
+    assert info.misses == 1
+
+
+@pytest.mark.parametrize("bad_display", ["", "INLINE", "center", "none"])
+def test_invalid_display_raises_value_error(bad_display: str) -> None:
+    with pytest.raises(ValueError, match="Invalid display mode"):
+        convert("x", display=bad_display)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="Invalid display mode"):
+        convert_to_element("x", display=bad_display)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("bad_indent", [-1, -4, True, False])
+def test_invalid_indent_raises_value_error(bad_indent: int) -> None:
+    with pytest.raises(ValueError, match="indent"):
+        convert("x", indent=bad_indent)
+    with pytest.raises(ValueError, match="indent"):
+        convert_to_element("x", indent=bad_indent)
+
+
+@pytest.mark.parametrize("bad_maxsize", [-1, -100, True, False])
+def test_configure_cache_invalid_maxsize_raises_value_error(bad_maxsize: int) -> None:
+    with pytest.raises(ValueError, match="maxsize"):
+        configure_cache(bad_maxsize)
+
+
 def test_convert_to_element_parent_attachment() -> None:
     parent = ET.Element("div")
     elem = convert_to_element("x", parent=parent)
@@ -266,6 +322,9 @@ def test_py_typed_file_exists() -> None:
 
 def test_top_level_exports() -> None:
     for symbol in (
+        "MATHML_NS",
+        "CacheInfo",
+        "convert",
         "convert_to_element",
         "AsciiMathError",
         "AsciiMathSyntaxError",
@@ -276,6 +335,8 @@ def test_top_level_exports() -> None:
     ):
         assert hasattr(asciimath2mathml, symbol)
         assert symbol in asciimath2mathml.__all__
+    assert not hasattr(asciimath2mathml, "ConvertCallable")
+    assert "ConvertCallable" not in asciimath2mathml.__all__
 
 
 def test_top_level_imports() -> None:
@@ -388,30 +449,51 @@ def test_configure_cache_default_reset() -> None:
     assert get_cache_info().maxsize == 512
 
 
-def test_convert_cache_clear_and_cache_info_attributes() -> None:
-    convert.cache_clear()
-    assert convert.cache_info().currsize == 0
-    convert("gamma")
-    assert convert.cache_info().currsize == 1
-    convert.cache_clear()
-    assert convert.cache_info().currsize == 0
+def test_convert_has_no_monkey_patched_cache_attributes() -> None:
+    assert not hasattr(convert, "cache_clear")
+    assert not hasattr(convert, "cache_info")
+    assert not hasattr(convert, "__wrapped__")
 
 
-def test_convert_cache_methods_reflect_configure_cache() -> None:
-    configure_cache(maxsize=42)
-    assert convert.cache_info().maxsize == 42
-    convert("delta")
-    assert convert.cache_info().currsize == 1
-    convert.cache_clear()
-    assert convert.cache_info().currsize == 0
+def test_convert_lru_eviction_and_concurrent_access() -> None:
+    configure_cache(maxsize=3)
+    convert("a")
+    convert("b")
+    convert("c")
+    # Touch "a" so "b" becomes least recently used
+    convert("a")
+    convert("d")
+    info = get_cache_info()
+    assert info.currsize == 3
+    assert info.hits == 1
+    assert info.misses == 4
+    # "a" should still hit, "b" should have been evicted
+    convert("a")
+    assert get_cache_info().hits == 2
+    convert("b")
+    assert get_cache_info().misses == 5
+
+    # Concurrent multi-threaded convert + clear/configure must remain consistent
+    configure_cache(maxsize=16)
+
+    def worker(idx: int) -> str:
+        return convert(f"x_{idx % 8}^2", display="block" if idx % 2 else "inline")
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(worker, range(64)))
+    assert len(results) == 64
+    assert all(isinstance(r, MathMLResult) for r in results)
+    assert get_cache_info().currsize <= 16
 
 
-def test_display_block_keyed_separately_in_cache() -> None:
-    convert.cache_clear()
+def test_options_keyed_separately_in_cache() -> None:
+    clear_cache()
     r_inline = convert("x", display="inline")
     r_block = convert("x", display="block")
-    assert r_inline != r_block
-    assert convert.cache_info().currsize == 2
+    r_pretty = convert("x", indent=2)
+    r_no_ns = convert("x", xmlns=None)
+    assert len({r_inline, r_block, r_pretty, r_no_ns}) == 4
+    assert get_cache_info().currsize == 4
 
 
 def test_convert_returns_mathml_result() -> None:

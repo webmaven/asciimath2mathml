@@ -47,14 +47,14 @@ assert "xmlns" not in no_ns.attrib
 
 == Error Handling (`AsciiMathError` / `AsciiMathSyntaxError`)
 
-By default (`strict=False`), unparseable input falls back to `<mtext>` instead of raising. Pass `strict=True` to `convert_to_element()` to raise `AsciiMathSyntaxError` (subclass of `AsciiMathError`) with `.line`, `.column`, `.token`, and `.details`:
+By default (`strict=False`), unparseable input falls back to `<mtext>` instead of raising. Pass `strict=True` to `convert()` or `convert_to_element()` to raise `AsciiMathSyntaxError` (subclass of `AsciiMathError`) with `.line`, `.column`, `.token`, and `.details`:
 
 [source,python]
 ----
-from asciimath2mathml import AsciiMathError, AsciiMathSyntaxError, convert_to_element
+from asciimath2mathml import AsciiMathError, AsciiMathSyntaxError, convert
 
 try:
-    convert_to_element("x +\n)", strict=True)
+    convert("x +\n)", strict=True)
 except AsciiMathSyntaxError as err:
     assert isinstance(err, AsciiMathError)
     assert err.line == 2
@@ -63,7 +63,7 @@ except AsciiMathSyntaxError as err:
 
 == Cache Control
 
-`convert()` memoizes up to 512 `(asciimath_string, display)` pairs by default. Inspect, flush, or resize the LRU cache at runtime:
+`convert()` memoizes up to 512 `(asciimath_string, display, strict, indent, xmlns)` combinations in a thread-safe LRU cache by default. Inspect, flush, or resize the LRU cache at runtime:
 
 [source,python]
 ----

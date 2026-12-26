@@ -8,6 +8,8 @@ from types import MappingProxyType
 
 from lark import Token, Transformer
 
+__all__ = ["MathMLTransformer"]
+
 _ScriptSpec = tuple[str, list[ET.Element]]
 _Child = ET.Element | Token | str | list[ET.Element] | _ScriptSpec
 

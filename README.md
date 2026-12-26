@@ -136,11 +136,14 @@ Quick category overview:
 
 ## API Reference
 
-### `convert(asciimath_string, *, display="inline") → MathMLResult`
+### `convert(asciimath_string, *, display="inline", strict=False, indent=None, xmlns=MATHML_NS) → MathMLResult`
 
-Converts an AsciiMath string to serialized MathML. Results are LRU-cached.
+Converts an AsciiMath string to serialized MathML. Results are memoized in a thread-safe LRU cache.
 
-- `display`: `"inline"` (default) or `"block"` (wraps in `<mstyle displaystyle="true">`)
+- `display`: `"inline"` (default) or `"block"` (keyword-only; sets `display="block"` and wraps in `<mstyle displaystyle="true">`)
+- `strict`: raise `AsciiMathSyntaxError` instead of falling back to `<mtext>`
+- `indent`: pretty-print with `indent` spaces per level (non-negative `int` or `None`)
+- `xmlns`: namespace URI on `<math>` (defaults to `MATHML_NS`), or `None`/`""` to omit
 - Returns `MathMLResult`, a `str` subclass with Jupyter rich-display hooks.
 
 ### `convert_to_element(asciimath_string, *, display="inline", parent=None, strict=False, indent=None, xmlns="http://www.w3.org/1998/Math/MathML") → ET.Element`
@@ -167,9 +170,9 @@ Converts an AsciiMath string to an `xml.etree.ElementTree.Element`.
 
 | Function | Description |
 |---|---|
-| `configure_cache(maxsize)` | Set LRU cache capacity (`int`, `None` for unbounded, `0` to disable) |
-| `clear_cache()` | Flush all cached entries (also `convert.cache_clear()`) |
-| `get_cache_info()` | Return `CacheInfo(hits, misses, maxsize, currsize)` (also `convert.cache_info()`) |
+| `configure_cache(maxsize)` | Set LRU cache capacity (non-negative `int`, `None` for unbounded, `0` to disable) |
+| `clear_cache()` | Flush all cached entries and reset statistics |
+| `get_cache_info()` | Return `CacheInfo(hits, misses, maxsize, currsize)` |
 
 ### `__version__`
 

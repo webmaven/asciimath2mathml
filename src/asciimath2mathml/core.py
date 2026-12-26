@@ -5,18 +5,40 @@ from __future__ import annotations
 import re
 import threading
 import xml.etree.ElementTree as ET
-from functools import lru_cache
+from collections import OrderedDict
 from importlib.resources import files
-from typing import Any, Literal, Protocol, cast
+from typing import Literal, NamedTuple
 
 from lark import Lark, UnexpectedInput
 
 from asciimath2mathml.exceptions import AsciiMathSyntaxError
 from asciimath2mathml.transformer import MathMLTransformer
 
+__all__ = [
+    "MATHML_NS",
+    "CacheInfo",
+    "MathMLResult",
+    "clear_cache",
+    "configure_cache",
+    "convert",
+    "convert_to_element",
+    "get_cache_info",
+]
+
+MATHML_NS: str = "http://www.w3.org/1998/Math/MathML"
+_VALID_DISPLAY_MODES: frozenset[str] = frozenset({"inline", "block"})
+
 # Module-level parser instance (lazy-loaded, guarded by _PARSER_LOCK)
 _parser: Lark | None = None
 _PARSER_LOCK = threading.Lock()
+
+
+def _validate_options(display: str, indent: int | None) -> None:
+    """Validate `display` and `indent` options fail-fast."""
+    if display not in _VALID_DISPLAY_MODES:
+        raise ValueError(f"Invalid display mode {display!r}; expected 'inline' or 'block'.")
+    if indent is not None and (isinstance(indent, bool) or indent < 0):
+        raise ValueError(f"indent must be a non-negative integer or None, got {indent!r}.")
 
 
 def _get_parser() -> Lark:
@@ -54,7 +76,7 @@ def convert_to_element(
     parent: ET.Element | None = None,
     strict: bool = False,
     indent: int | None = None,
-    xmlns: str | None = "http://www.w3.org/1998/Math/MathML",
+    xmlns: str | None = MATHML_NS,
 ) -> ET.Element:
     """Compile an AsciiMath string into an XML ElementTree Element.
 
@@ -62,10 +84,12 @@ def convert_to_element(
     :param display: Display mode, "inline" (default) or "block".
     :param parent: Optional parent element to which the <math> element is appended.
     :param strict: If True, raise AsciiMathSyntaxError when input cannot be parsed.
-    :param indent: Optional indentation level in spaces for pretty-printing.
+    :param indent: Optional non-negative indentation level in spaces for pretty-printing.
     :param xmlns: XML namespace for the <math> element, or None/"" to omit.
+    :raises ValueError: If ``display`` is not ``"inline"``/``"block"`` or ``indent`` is negative.
     :return: The root <math> ET.Element.
     """
+    _validate_options(display=display, indent=indent)
     asciimath_string = _sanitize_xml_chars(asciimath_string)
     is_block = display == "block"
 
@@ -149,87 +173,120 @@ class MathMLResult(str):
         return {"text/html": self, "text/plain": str(self)}
 
 
-def _convert_uncached(
-    asciimath_string: str, display: Literal["inline", "block"] = "inline"
-) -> MathMLResult:
-    elem = convert_to_element(asciimath_string, display=display)
-    return MathMLResult(ET.tostring(elem, encoding="unicode", method="xml"))
+class CacheInfo(NamedTuple):
+    """Cache statistics for ``convert()``."""
+
+    hits: int
+    misses: int
+    maxsize: int | None
+    currsize: int
 
 
-_cached_convert = lru_cache(maxsize=512)(_convert_uncached)
-
-
-class CacheInfo(Protocol):
-    """Public protocol matching functools._CacheInfo."""
-
-    @property
-    def hits(self) -> int: ...
-
-    @property
-    def misses(self) -> int: ...
-
-    @property
-    def maxsize(self) -> int | None: ...
-
-    @property
-    def currsize(self) -> int: ...
+_CacheKey = tuple[str, Literal["inline", "block"], bool, int | None, str | None]
+_CACHE_LOCK = threading.Lock()
+_CACHE: OrderedDict[_CacheKey, MathMLResult] = OrderedDict()
+_CACHE_MAXSIZE: int | None = 512
+_CACHE_HITS = 0
+_CACHE_MISSES = 0
+_CACHE_GENERATION = 0
 
 
 def clear_cache() -> None:
-    """Clear the convert() LRU cache."""
-    _cached_convert.cache_clear()
+    """Clear the convert() LRU cache and reset statistics."""
+    global _CACHE_HITS, _CACHE_MISSES, _CACHE_GENERATION
+    with _CACHE_LOCK:
+        _CACHE.clear()
+        _CACHE_HITS = 0
+        _CACHE_MISSES = 0
+        _CACHE_GENERATION += 1
 
 
 def get_cache_info() -> CacheInfo:
     """Return cache statistics (hits, misses, maxsize, currsize) for convert()."""
-    return _cached_convert.cache_info()
+    with _CACHE_LOCK:
+        return CacheInfo(
+            hits=_CACHE_HITS,
+            misses=_CACHE_MISSES,
+            maxsize=_CACHE_MAXSIZE,
+            currsize=len(_CACHE),
+        )
 
 
 def configure_cache(maxsize: int | None = 512) -> None:
     """Reconfigure the conversion LRU cache capacity.
 
     :param maxsize: Maximum cache size. Pass None for unlimited, or 0 to disable caching.
+    :raises ValueError: If ``maxsize`` is negative or a ``bool``.
     """
-    global _cached_convert
-    if maxsize is not None and maxsize < 0:
-        maxsize = 0
-    _cached_convert = lru_cache(maxsize=maxsize)(_convert_uncached)
+    global _CACHE_MAXSIZE, _CACHE_HITS, _CACHE_MISSES, _CACHE_GENERATION
+    if maxsize is not None and (isinstance(maxsize, bool) or maxsize < 0):
+        raise ValueError(f"maxsize must be a non-negative integer or None, got {maxsize!r}.")
+    with _CACHE_LOCK:
+        _CACHE_MAXSIZE = maxsize
+        _CACHE.clear()
+        _CACHE_HITS = 0
+        _CACHE_MISSES = 0
+        _CACHE_GENERATION += 1
 
 
-class ConvertCallable(Protocol):
-    """Protocol for convert() callable with cache management methods."""
+def convert(
+    asciimath_string: str,
+    *,
+    display: Literal["inline", "block"] = "inline",
+    strict: bool = False,
+    indent: int | None = None,
+    xmlns: str | None = MATHML_NS,
+) -> MathMLResult:
+    """Compile an AsciiMath string into valid Presentation MathML markup.
 
-    def __call__(
-        self, asciimath_string: str, display: Literal["inline", "block"] = "inline"
-    ) -> MathMLResult: ...
-
-    def cache_clear(self) -> None: ...
-
-    def cache_info(self) -> CacheInfo: ...
-
-    @property
-    def __wrapped__(self) -> Any: ...
-
-
-def _convert(asciimath_string: str, display: Literal["inline", "block"] = "inline") -> MathMLResult:
-    """Compiles an AsciiMath string into valid presentational MathML markup.
-
-    Results are memoized via an LRU cache (capacity: 512 unique
-    ``(asciimath_string, display)`` pairs by default). Cache hits return in
-    sub-microsecond time. Call ``convert.cache_clear()`` or ``clear_cache()``
-    to flush the cache if needed, or ``configure_cache()`` to adjust cache capacity.
+    Results are memoized via a thread-safe bounded LRU cache (capacity: 512 unique
+    ``(asciimath_string, display, strict, indent, xmlns)`` combinations by default).
+    Cache hits return in sub-microsecond time. Use ``clear_cache()``,
+    ``get_cache_info()``, and ``configure_cache()`` to manage cache state.
 
     :param asciimath_string: Raw text formula notation input string.
     :param display: Display mode, "inline" (default) or "block". If "block",
-        enables paragraph block centering via ``<mstyle displaystyle="true">``.
-    :return: Validated XML/XHTML string (as MathMLResult) with proper MathML namespace declarations.
+        sets ``display="block"`` and wraps content in ``<mstyle displaystyle="true">``.
+    :param strict: If True, raise ``AsciiMathSyntaxError`` when input cannot be parsed.
+    :param indent: Optional non-negative indentation level in spaces for pretty-printing.
+    :param xmlns: XML namespace for the ``<math>`` element, or ``None``/``""`` to omit.
+    :raises ValueError: If ``display`` is invalid or ``indent`` is negative.
+    :raises AsciiMathSyntaxError: If ``strict=True`` and input cannot be parsed.
+    :return: Validated XML/XHTML string (as ``MathMLResult``).
     """
-    return _cached_convert(asciimath_string, display)
+    global _CACHE_HITS, _CACHE_MISSES
+    _validate_options(display=display, indent=indent)
+    normalized_xmlns = xmlns if xmlns else None
+    key: _CacheKey = (asciimath_string, display, strict, indent, normalized_xmlns)
 
+    with _CACHE_LOCK:
+        generation = _CACHE_GENERATION
+        maxsize = _CACHE_MAXSIZE
+        if maxsize != 0:
+            cached = _CACHE.get(key)
+            if cached is not None:
+                _CACHE.move_to_end(key)
+                _CACHE_HITS += 1
+                return cached
+        _CACHE_MISSES += 1
 
-_convert.cache_clear = clear_cache  # type: ignore[attr-defined]
-_convert.cache_info = get_cache_info  # type: ignore[attr-defined]
-_convert.__wrapped__ = _convert_uncached  # type: ignore[attr-defined]
+    elem = convert_to_element(
+        asciimath_string,
+        display=display,
+        strict=strict,
+        indent=indent,
+        xmlns=normalized_xmlns,
+    )
+    result = MathMLResult(ET.tostring(elem, encoding="unicode", method="xml"))
 
-_convert.__name__ = "convert"
-convert: ConvertCallable = cast(ConvertCallable, _convert)
+    if maxsize != 0:
+        with _CACHE_LOCK:
+            if _CACHE_GENERATION == generation and _CACHE_MAXSIZE != 0:
+                if key in _CACHE:
+                    _CACHE.move_to_end(key)
+                else:
+                    _CACHE[key] = result
+                    if _CACHE_MAXSIZE is not None:
+                        while len(_CACHE) > _CACHE_MAXSIZE:
+                            _CACHE.popitem(last=False)
+    return result

@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 import io
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Literal
 
-from asciimath2mathml import __version__, convert_to_element
+from asciimath2mathml import MATHML_NS, __version__, convert
 from asciimath2mathml.exceptions import AsciiMathSyntaxError
+
+__all__ = ["main"]
 
 
 def main(args: list[str] | None = None) -> int:
@@ -107,13 +108,13 @@ def main(args: list[str] | None = None) -> int:
         parser.print_help(sys.stderr)
         return 1
 
-    # Convert AsciiMath to MathML Element
+    # Convert AsciiMath to MathML string
     indent = 2 if parsed.pretty else None
     display: Literal["inline", "block"] = "block" if parsed.block else "inline"
-    xmlns = None if parsed.no_xmlns else "http://www.w3.org/1998/Math/MathML"
+    xmlns = None if parsed.no_xmlns else MATHML_NS
 
     try:
-        element = convert_to_element(
+        output_str = convert(
             raw_input.strip(),
             xmlns=xmlns,
             display=display,
@@ -123,8 +124,6 @@ def main(args: list[str] | None = None) -> int:
     except AsciiMathSyntaxError as err:
         sys.stderr.write(f"Error: {err}\n")
         return 1
-
-    output_str = ET.tostring(element, encoding="unicode", method="xml")
 
     if parsed.output is not None:
         try:
