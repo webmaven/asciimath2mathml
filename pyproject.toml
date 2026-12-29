@@ -28,6 +28,8 @@ dev = [
     "pre-commit",
     "hypothesis>=6.100",
 ]
+
+[dependency-groups]
 docs = ["golem-docs>=0.2.0a1"]
 
 [tool.pytest.ini_options]

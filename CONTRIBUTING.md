@@ -9,7 +9,7 @@ git clone https://github.com/webmaven/asciimath2mathml.git
 cd asciimath2mathml
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,docs]"
+pip install -e ".[dev]" --group docs
 ```
 
 > **Note:** the package must be installed in editable mode (`pip install -e .`)
